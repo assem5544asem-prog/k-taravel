@@ -127,13 +127,13 @@
                     <span class="ak-sub">TRAVEL</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-2">تسجيل الدخول للنظام</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">أصحاب الشغل (أحمد عادل وقاسم عادل) والمشرفون</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">سجّل الدخول بحسابك</p>
             </div>
 
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold text-slate-700 mb-1.5">اسم المستخدم</label>
-                    <input id="login-username" type="text" required placeholder="مثال: admin1 أو sup1"
+                    <input id="login-username" type="text" required placeholder="اسم المستخدم أو الإيميل"
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-bold" />
                 </div>
 
@@ -151,28 +151,6 @@
                 </button>
             </form>
 
-            <!-- Quick Demo Login Buttons -->
-            <div class="mt-6 pt-5 border-t border-slate-100">
-                <div class="text-[11px] font-extrabold text-slate-400 text-center mb-2.5">دخول سريع للتجربة (كلمة المرور: 1234)</div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="quickLogin('admin1', '1234')"
-                        class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-right transition cursor-pointer">
-                        صاحب شغل 1: أحمد عادل
-                    </button>
-                    <button type="button" onclick="quickLogin('admin2', '1234')"
-                        class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-right transition cursor-pointer">
-                        صاحب شغل 2: قاسم عادل
-                    </button>
-                    <button type="button" onclick="quickLogin('sup1', '1234')"
-                        class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold text-right transition cursor-pointer">
-                        مشرف 1: كريم حسن
-                    </button>
-                    <button type="button" onclick="quickLogin('sup2', '1234')"
-                        class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold text-right transition cursor-pointer">
-                        مشرف 2: سارة محمود
-                    </button>
-                </div>
-            </div>
         </div>
     </main>
 
@@ -437,12 +415,12 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-black text-slate-900">حسابات أصحاب الشغل</h3>
-                        <p class="text-xs text-slate-500 font-semibold">الحد الأقصى حسابان (2) فقط لأصحاب الشغل.</p>
+                        <p class="text-xs text-slate-500 font-semibold">حسابان ثابتان لأصحاب الشغل (لا يمكن إضافة أو حذف).</p>
                     </div>
                     <span id="owners-limit-badge" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-800 text-xs font-black">2 / 2</span>
                 </div>
 
-                <form onsubmit="handleAddOwnerAccount(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <form style="display:none" onsubmit="handleAddOwnerAccount(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <input id="new-owner-name" type="text" required placeholder="الاسم"
                         class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none" />
                     <input id="new-owner-user" type="text" required placeholder="اسم المستخدم"
@@ -470,7 +448,7 @@
                     <input id="new-sup-user" type="text" required placeholder="اسم المستخدم"
                         class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none" />
                     <div class="flex gap-1.5">
-                        <input id="new-sup-pass" type="password" required placeholder="كلمة السر"
+                        <input id="new-sup-pass" type="password" minlength="6" required placeholder="كلمة السر"
                             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none" />
                         <button type="submit" class="px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shrink-0 cursor-pointer">إضافة</button>
                     </div>
@@ -697,24 +675,16 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
         const STORAGE_KEY = 'ak_travel_transit_system_v4';
         const MAX_OWNERS = 2;
         const FIXED_RETURN_OPTIONS = ['ذهاب فقط', 'عودة فقط'];
         const APPROVED_UNIVERSITIES = ['إعلام', 'البريطانية', 'الأكاديمية'];
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ak-travel-default-app';
-        const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
-        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
-        let db = null;
-        let auth = null;
-        let cloudDocRef = null;
         let cloudUser = null;
-        let unsubscribeCloud = null;
+        let cloudChannel = null;
         let isApplyingRemoteSnapshot = false;
         let cloudSaveTimer = null;
 
@@ -741,12 +711,7 @@
         function createDefaultState() {
             const today = getTodayStr();
             return {
-                users: [
-                    { id: 'u-admin-1', name: 'أحمد عادل', username: 'admin1', password: '1234', role: 'owner' },
-                    { id: 'u-admin-2', name: 'قاسم عادل', username: 'admin2', password: '1234', role: 'owner' },
-                    { id: 'u-sup-1', name: 'كريم حسن', username: 'sup1', password: '1234', role: 'supervisor' },
-                    { id: 'u-sup-2', name: 'سارة محمود', username: 'sup2', password: '1234', role: 'supervisor' }
-                ],
+                users: [],
                 dailyReturnTimes: [
                     { id: 'rt-1', time: '02:00 م', active: true },
                     { id: 'rt-2', time: '04:00 م', active: true },
@@ -840,7 +805,7 @@
             if (!Array.isArray(candidate.users) || !Array.isArray(candidate.logs)) return fallback;
 
             return {
-                users: candidate.users,
+                users: candidate.users.map(({ password, ...u }) => u),
                 dailyReturnTimes: Array.isArray(candidate.dailyReturnTimes) ? candidate.dailyReturnTimes : fallback.dailyReturnTimes,
                 subscribers: Array.isArray(candidate.subscribers) ? candidate.subscribers : fallback.subscribers,
                 logs: candidate.logs.map(l => ({
@@ -873,15 +838,22 @@
             scheduleCloudSync();
         }
 
+        const SUPABASE_URL = 'https://zkkkmgmjmyneftygzsjh.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro';
+        const ROW_ID = 'main_workspace';
+        const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
         async function pushStateToCloud(stateObj) {
-            if (!cloudDocRef || !cloudUser) return;
+            if (!cloudUser) return;
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
-                await setDoc(cloudDocRef, {
-                    updatedAt: Date.now(),
-                    updatedBy: currentUser?.name || cloudUser.uid,
-                    payloadJson: JSON.stringify(stateObj)
-                }, { merge: true });
+                const { error } = await sb.from('app_state').upsert({
+                    id: ROW_ID,
+                    payload_json: JSON.stringify(stateObj),
+                    updated_at: new Date().toISOString(),
+                    updated_by: currentUser?.name || cloudUser.id
+                });
+                if (error) throw error;
                 setSyncStatus('مزامنة حية نشطة', 'live');
             } catch (err) {
                 console.error('Cloud write error:', err);
@@ -890,74 +862,47 @@
         }
 
         function scheduleCloudSync() {
-            if (!cloudDocRef || !cloudUser || isApplyingRemoteSnapshot) return;
+            if (!cloudUser || isApplyingRemoteSnapshot) return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
-            cloudSaveTimer = setTimeout(() => {
-                pushStateToCloud(appState);
-            }, 120);
+            cloudSaveTimer = setTimeout(() => pushStateToCloud(appState), 120);
+        }
+
+        function applyRemoteState(text) {
+            try {
+                const remoteObj = normalizeLoadedState(JSON.parse(text));
+                const remoteSerialized = JSON.stringify(remoteObj);
+                if (remoteSerialized !== JSON.stringify(appState)) {
+                    isApplyingRemoteSnapshot = true;
+                    appState = remoteObj;
+                    try { localStorage.setItem(STORAGE_KEY, remoteSerialized); } catch (e) {}
+                    refreshActiveViewsAfterSync();
+                    isApplyingRemoteSnapshot = false;
+                }
+            } catch (e) {
+                isApplyingRemoteSnapshot = false;
+                console.error('Snapshot parse error:', e);
+            }
         }
 
         async function initLiveCloudSync() {
-            if (!rawFirebaseConfig) {
-                setSyncStatus('وضع محلي مباشر', 'offline');
-                return;
-            }
+            if (!cloudUser) { setSyncStatus('وضع محلي مباشر', 'offline'); return; }
             try {
                 setSyncStatus('جاري الاتصال...', 'syncing');
-                const firebaseConfig = typeof rawFirebaseConfig === 'string'
-                    ? JSON.parse(rawFirebaseConfig)
-                    : rawFirebaseConfig;
+                const { data, error } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                if (error) throw error;
+                if (data && data.payload_json) applyRemoteState(data.payload_json);
+                else await pushStateToCloud(appState);
 
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (initialAuthToken) {
-                    const cred = await signInWithCustomToken(auth, initialAuthToken);
-                    cloudUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    cloudUser = cred.user;
-                }
-
-                if (!cloudUser) {
-                    setSyncStatus('وضع محلي مباشر', 'offline');
-                    return;
-                }
-
-                cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ak_travel_shared_state', 'main_workspace');
-                if (unsubscribeCloud) unsubscribeCloud();
-
-                unsubscribeCloud = onSnapshot(cloudDocRef, (snapshot) => {
-                    if (!snapshot.exists()) {
-                        pushStateToCloud(appState);
-                        setSyncStatus('مزامنة حية نشطة', 'live');
-                        return;
-                    }
-                    const data = snapshot.data();
-                    if (!data || !data.payloadJson) return;
-
-                    try {
-                        const remoteObj = normalizeLoadedState(JSON.parse(data.payloadJson));
-                        const remoteSerialized = JSON.stringify(remoteObj);
-                        const localSerialized = JSON.stringify(appState);
-                        if (remoteSerialized !== localSerialized) {
-                            isApplyingRemoteSnapshot = true;
-                            appState = remoteObj;
-                            try {
-                                localStorage.setItem(STORAGE_KEY, remoteSerialized);
-                            } catch (e) {}
-                            refreshActiveViewsAfterSync();
-                            isApplyingRemoteSnapshot = false;
-                        }
-                        setSyncStatus('مزامنة حية نشطة', 'live');
-                    } catch (e) {
-                        console.error('Snapshot parse error:', e);
-                    }
-                }, () => {
-                    setSyncStatus('وضع محلي مباشر', 'offline');
-                });
+                if (cloudChannel) sb.removeChannel(cloudChannel);
+                cloudChannel = sb.channel('app_state_live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
+                        (p) => { if (p.new && p.new.payload_json) applyRemoteState(p.new.payload_json); })
+                    .subscribe((st) => {
+                        if (st === 'SUBSCRIBED') setSyncStatus('مزامنة حية نشطة', 'live');
+                        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setSyncStatus('وضع محلي مباشر', 'offline');
+                    });
             } catch (e) {
+                console.error('Cloud init error:', e);
                 setSyncStatus('وضع محلي مباشر', 'offline');
             }
         }
@@ -985,27 +930,36 @@
         }
 
         // ==================== AUTHENTICATION ====================
-        window.quickLogin = function(username, password) {
-            document.getElementById('login-username').value = username;
-            document.getElementById('login-password').value = password;
-            const user = appState.users.find(u => u.username === username && u.password === password);
-            if (user) completeLogin(user);
-        };
+        const toEmail = (u) => u.includes('@') ? u : `${u.toLowerCase()}@ak-travel.app`;
 
-        window.handleLoginSubmit = function(e) {
+        async function startSession(authUser) {
+            const role = authUser.app_metadata?.role;
+            if (role !== 'owner' && role !== 'supervisor') { await sb.auth.signOut(); return false; }
+            cloudUser = authUser;
+            const md = authUser.user_metadata || {};
+            completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
+            await initLiveCloudSync();
+            if (!appState.users.some(u => u.id === currentUser.id)) {
+                appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
+                saveState();
+                refreshActiveViewsAfterSync();
+            }
+            return true;
+        }
+
+        window.handleLoginSubmit = async function(e) {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value.trim();
+            const password = document.getElementById('login-password').value;
             const errEl = document.getElementById('login-error');
-
-            const user = appState.users.find(u => u.username === username && u.password === password);
-            if (!user) {
+            const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(username), password });
+            if (error || !data.user || !(await startSession(data.user))) {
                 errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
                 errEl.classList.remove('hidden');
                 return;
             }
             errEl.classList.add('hidden');
-            completeLogin(user);
+            document.getElementById('login-password').value = '';
         };
 
         function completeLogin(user) {
@@ -1041,7 +995,12 @@
             lucide.createIcons();
         }
 
-        window.logoutUser = function() {
+        window.logoutUser = async function() {
+            if (cloudChannel) { sb.removeChannel(cloudChannel); cloudChannel = null; }
+            cloudUser = null;
+            await sb.auth.signOut();
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            appState = createDefaultState();
             stopOwnerCameraScanner();
             stopSupervisorCameraScanner();
             currentUser = null;
@@ -1521,67 +1480,51 @@
         };
 
         // ==================== ACCOUNTS MANAGEMENT ====================
-        window.handleAddOwnerAccount = function(e) {
-            e.preventDefault();
-            const ownersCount = appState.users.filter(u => u.role === 'owner').length;
-            if (ownersCount >= MAX_OWNERS) {
-                alert('الحد الأقصى حسابان (2) فقط لأصحاب الشغل.');
-                return;
-            }
-            const name = document.getElementById('new-owner-name').value.trim();
-            const username = document.getElementById('new-owner-user').value.trim();
-            const password = document.getElementById('new-owner-pass').value.trim();
+        window.handleAddOwnerAccount = function(e) { e.preventDefault(); };
 
-            if (appState.users.some(u => u.username === username)) {
-                alert('اسم المستخدم موجود بالفعل.');
-                return;
+        async function callManageUsers(body) {
+            const { data, error } = await sb.functions.invoke('manage-users', { body });
+            if (error) {
+                let msg = error.message;
+                try { msg = (await error.context.json()).error || msg; } catch (_) {}
+                throw new Error(msg);
             }
-            appState.users.push({ id: 'u-admin-' + Date.now(), name, username, password, role: 'owner' });
-            document.getElementById('new-owner-name').value = '';
-            document.getElementById('new-owner-user').value = '';
-            document.getElementById('new-owner-pass').value = '';
-            saveState();
-            renderAccountsLists();
-        };
+            return data;
+        }
 
-        window.handleAddSupervisorAccount = function(e) {
+        window.handleAddSupervisorAccount = async function(e) {
             e.preventDefault();
             const name = document.getElementById('new-sup-name').value.trim();
-            const username = document.getElementById('new-sup-user').value.trim();
-            const password = document.getElementById('new-sup-pass').value.trim();
-
-            if (appState.users.some(u => u.username === username)) {
-                alert('اسم المستخدم موجود بالفعل.');
-                return;
+            const username = document.getElementById('new-sup-user').value.trim().toLowerCase();
+            const password = document.getElementById('new-sup-pass').value;
+            if (!/^[a-z0-9._-]+$/.test(username)) { alert('اسم المستخدم: حروف إنجليزية وأرقام فقط بدون مسافات.'); return; }
+            if (password.length < 6) { alert('كلمة السر 6 أحرف على الأقل.'); return; }
+            if (appState.users.some(u => u.username === username)) { alert('اسم المستخدم موجود بالفعل.'); return; }
+            try {
+                const res = await callManageUsers({ action: 'create', name, username, password });
+                appState.users.push({ id: res.id, name, username, role: 'supervisor' });
+                ['name', 'user', 'pass'].forEach(k => document.getElementById('new-sup-' + k).value = '');
+                saveState();
+                renderAccountsLists();
+                populateSupervisorFilter();
+            } catch (err) {
+                alert('تعذّر إنشاء الحساب: ' + err.message);
             }
-            appState.users.push({ id: 'u-sup-' + Date.now(), name, username, password, role: 'supervisor' });
-            document.getElementById('new-sup-name').value = '';
-            document.getElementById('new-sup-user').value = '';
-            document.getElementById('new-sup-pass').value = '';
-            saveState();
-            renderAccountsLists();
-            populateSupervisorFilter();
         };
 
-        window.deleteUserAccount = function(userId) {
-            if (currentUser && currentUser.id === userId) {
-                alert('لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول.');
-                return;
-            }
+        window.deleteUserAccount = async function(userId) {
             const target = appState.users.find(u => u.id === userId);
-            if (!target) return;
-            if (target.role === 'owner') {
-                const ownersCount = appState.users.filter(u => u.role === 'owner').length;
-                if (ownersCount <= 1) {
-                    alert('يجب بقاء حساب صاحب شغل واحد على الأقل.');
-                    return;
-                }
-            }
+            if (!target || target.role !== 'supervisor') return;
             if (!confirm(`حذف الحساب (${target.name})؟`)) return;
-            appState.users = appState.users.filter(u => u.id !== userId);
-            saveState();
-            renderAccountsLists();
-            populateSupervisorFilter();
+            try {
+                await callManageUsers({ action: 'delete', id: userId });
+                appState.users = appState.users.filter(u => u.id !== userId);
+                saveState();
+                renderAccountsLists();
+                populateSupervisorFilter();
+            } catch (err) {
+                alert('تعذّر الحذف: ' + err.message);
+            }
         };
 
         function renderAccountsLists() {
@@ -1596,7 +1539,6 @@
                         <div class="text-xs sm:text-sm font-black text-slate-900">${o.name}</div>
                         <div class="text-xs text-slate-500 font-bold">مستخدم: ${o.username}</div>
                     </div>
-                    <button onclick="deleteUserAccount('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
                 </div>
             `).join('');
 
@@ -1932,7 +1874,9 @@
         window.addEventListener('DOMContentLoaded', async () => {
             loadState();
             lucide.createIcons();
-            await initLiveCloudSync();
+            const { data } = await sb.auth.getSession();
+            if (data.session) await startSession(data.session.user);
+            else setSyncStatus('وضع محلي مباشر', 'offline');
         });
     </script>
 </body>
