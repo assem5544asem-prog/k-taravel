@@ -87,6 +87,8 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-black"><span>🕒</span><span id="nav-clock" class="tabular-nums"></span></div>
+
                 <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="sync-status-text">مزامنة حية نشطة</span>
@@ -483,7 +485,6 @@
                 <div class="flex gap-2">
                     <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="ابحث بكود QR أو رقم الهاتف أو الاسم..."
                         class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                    <button type="button" onclick="lookupSubscriberLive()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">بحث</button>
                 </div>
 
                 <div id="sup-selected-subscriber-card" class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">
@@ -1689,6 +1690,7 @@
                 return true;
             });
 
+            filtered.sort((a, b) => (a.returned ? 1 : 0) - (b.returned ? 1 : 0));
             const returnedCount = filtered.filter(l => l.returned).length;
             if (statsEl) {
                 statsEl.textContent = `المعروض: ${filtered.length} | سجل عودة: ${returnedCount}`;
@@ -1776,6 +1778,9 @@
         window.addEventListener('DOMContentLoaded', async () => {
             loadState();
             lucide.createIcons();
+            const tickClock = () => { const c = document.getElementById('nav-clock'); if (c) c.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); };
+            tickClock();
+            setInterval(tickClock, 1000);
             const { data } = await sb.auth.getSession();
             if (data.session) await startSession(data.session.user);
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
