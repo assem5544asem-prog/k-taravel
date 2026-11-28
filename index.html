@@ -756,7 +756,7 @@
 
         async function pushStateToCloud(stateObj) {
             if (!cloudUser) return;
-            if (!cloudReady) { setSyncStatus('غير متصل بقاعدة البيانات', 'offline'); return; }
+            if (!cloudReady) return;
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
                 const { error } = await sb.from('app_state').upsert({
@@ -775,6 +775,7 @@
 
         function scheduleCloudSync() {
             if (!cloudUser || isApplyingRemoteSnapshot) return;
+            window.__lastSave = Date.now();
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             cloudSaveTimer = setTimeout(() => pushStateToCloud(appState), 120);
         }
@@ -812,8 +813,13 @@
                         (p) => { if (p.new && p.new.payload_json) applyRemoteState(p.new.payload_json); })
                     .subscribe((st) => {
                         if (st === 'SUBSCRIBED') setSyncStatus('مزامنة حية نشطة', 'live');
-                        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setSyncStatus('غير متصل', 'offline');
+                        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') console.warn('realtime:', st);
                     });
+                if (!window.__poll) window.__poll = setInterval(async () => {
+                    if (!cloudReady || !cloudUser || Date.now() - (window.__lastSave || 0) < 4000) return;
+                    const r = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                    if (r.data && r.data.payload_json) applyRemoteState(r.data.payload_json);
+                }, 8000);
             } catch (e) {
                 console.error('Cloud init error:', e);
                 cloudReady = false;
@@ -853,7 +859,7 @@
             const md = authUser.user_metadata || {};
             completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
             await initLiveCloudSync();
-            if (!appState.users.some(u => u.id === currentUser.id)) {
+            if (cloudReady && !appState.users.some(u => u.id === currentUser.id)) {
                 appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
                 saveState();
                 refreshActiveViewsAfterSync();
