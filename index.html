@@ -339,10 +339,10 @@
 
                     <input id="sub-guardian-input" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                     <input id="sub-faculty-input" type="text" placeholder="الكلية (كتابة يدوية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                    <input id="sub-dropoff-input" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <select id="sub-dropoff-input" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     <input id="sub-price-input" type="number" min="0" step="0.5" placeholder="سعر الاشتراك (ج.م)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                     <select id="sub-uni-select" required
-                        class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600 bg-white">
+                        class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600 bg-white"><option value="">اختر الجامعة</option>
                         <option value="إعلام">إعلام</option>
                         <option value="البريطانية">البريطانية</option>
                         <option value="الأكاديمية">الأكاديمية</option>
@@ -520,52 +520,39 @@
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب غير مشترك (جيست)</h2>
 
-                <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب</label>
-                            <input id="guest-name-input" type="text" required placeholder="الاسم الثلاثي"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">رقم التليفون</label>
-                            <input id="guest-phone-input" type="tel" required placeholder="010..."
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        </div>
+                <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-3" autocomplete="off">
+                    <div class="relative">
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب (ابدأ الكتابة وهتظهر الأسماء السابقة)</label>
+                        <input id="guest-name-input" type="text" required placeholder="الاسم" oninput="guestSuggest('name')" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" />
+                        <div id="guest-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto"></div>
                     </div>
-
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">رقم التليفون</label>
+                        <input id="guest-phone-input" type="tel" required placeholder="010..." oninput="guestSuggest('phone')" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" />
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-extrabold text-slate-700 mb-1">الجامعة</label>
-                            <select id="guest-uni-select" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                                <option value="إعلام">إعلام</option>
-                                <option value="البريطانية">البريطانية</option>
-                                <option value="الأكاديمية">الأكاديمية</option>
-                            </select>
+                            <select id="guest-uni-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">اختر الجامعة</option><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
                         </div>
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد العودة</label>
-                            <select id="guest-return-time" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">نوع الرحلة</label>
+                            <select id="guest-trip-type" onchange="onGuestTripTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="ذهاب وعودة">ذهاب وعودة</option><option value="ذهاب فقط">ذهاب فقط</option><option value="عودة فقط">عودة فقط</option></select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input id="guest-guardian-input" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        <input id="guest-faculty-input" type="text" placeholder="الكلية (كتابة يدوية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        <input id="guest-dropoff-input" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <div id="guest-time-wrap">
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد العودة</label>
+                        <select id="guest-return-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
-
+                    <div id="guest-dropoff-wrap" class="hidden">
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">مكان النزول (اختياري)</label>
+                        <select id="guest-dropoff-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                    </div>
                     <div>
                         <label class="block text-xs font-extrabold text-purple-700 mb-1">خانة الدفع للجيست (ج.م)</label>
-                        <input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 bg-purple-50/40 text-xs sm:text-sm font-black text-purple-900 outline-none focus:border-purple-600" />
+                        <input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 bg-purple-50/40 text-xs sm:text-sm font-black text-purple-900 outline-none focus:border-purple-600" />
                     </div>
-
-                    <button type="submit"
-                        class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
-                        تسجيل رحلة الجيست
-                    </button>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-black shadow cursor-pointer">تسجيل رحلة الجيست</button>
                 </form>
             </div>
         </div>
@@ -661,7 +648,7 @@
             <input id="edit-phone" type="tel" required placeholder="رقم الطالب" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
             <input id="edit-guardian" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
             <input id="edit-faculty" type="text" placeholder="الكلية" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
-            <input id="edit-dropoff" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <select id="edit-dropoff" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
             <select id="edit-uni" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%"><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
             <label id="edit-paid-label" class="block text-xs font-extrabold text-emerald-700"></label>
             <input id="edit-paid" type="number" min="0" step="0.5" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
@@ -705,6 +692,7 @@
         const paidBadge = (amt) => Number(amt) > 0
             ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ دفع</span>'
             : '<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">❌ لم يدفع</span>';
+        const DROPOFF_LOCATIONS = ["مصر ايران", "التونى", "شارع عمر", "شارع عثمان", "براعم", "ابراهيم نافع", "الاسعاف", "الاستقامة", "المميز", "بتروجيت", "شارع ناصر", "ابراج الصفوة", "منتخب السويس", "البان فرحة", "مصراوى", "التلت سمكات", "مواقف السلام", "مواقف برتوفيق", "الاربعين", "كنتاكى", "الفرنسيسكان", "موبيل", "برادايس", "الكيال", "الرخاوى"];
         const STORAGE_KEY = 'ak_travel_transit_system_v4';
         const MAX_OWNERS = 2;
         const FIXED_RETURN_OPTIONS = ['ذهاب فقط', 'عودة فقط'];
@@ -748,7 +736,8 @@
                 ],
                 subscribers: [],
                 logs: [],
-                chatMessages: []
+                chatMessages: [],
+                guests: []
             };
         }
 
@@ -792,7 +781,8 @@
                     ...l,
                     tripType: l.tripType || inferTripType(l.returnTime)
                 })),
-                chatMessages: Array.isArray(candidate.chatMessages) ? candidate.chatMessages : fallback.chatMessages
+                chatMessages: Array.isArray(candidate.chatMessages) ? candidate.chatMessages : fallback.chatMessages,
+                guests: Array.isArray(candidate.guests) ? candidate.guests : []
             };
         }
 
@@ -1280,6 +1270,7 @@
             const qrCode = document.getElementById('sub-qr-input').value.trim();
 
             if (!name || !phone || !qrCode || !APPROVED_UNIVERSITIES.includes(university)) return;
+            if (!gv('sub-dropoff-input')) { toast('اختر مكان النزول من القائمة.'); return; }
 
             const duplicateQr = appState.subscribers.some(s => s.qrCode.toLowerCase() === qrCode.toLowerCase());
             if (duplicateQr) {
@@ -1305,6 +1296,7 @@
             document.getElementById('sub-phone-input').value = '';
             document.getElementById('sub-qr-input').value = '';
             ['guardian', 'faculty', 'dropoff', 'price'].forEach(k => document.getElementById('sub-' + k + '-input').value = '');
+            document.getElementById('sub-uni-select').value = '';
             stopOwnerCameraScanner();
             saveState();
             renderSubscribersTable();
@@ -1353,7 +1345,10 @@
             set('edit-kind', kind); set('edit-id', id);
             set('edit-name', kind === 'sub' ? rec.name : rec.studentName);
             set('edit-phone', rec.phone); set('edit-guardian', rec.guardianPhone);
-            set('edit-faculty', rec.faculty); set('edit-dropoff', rec.dropoff); set('edit-uni', rec.university);
+            set('edit-faculty', rec.faculty);
+            const dd = document.getElementById('edit-dropoff');
+            if (rec.dropoff && ![...dd.options].some(o => o.value === rec.dropoff)) dd.add(new Option(rec.dropoff, rec.dropoff));
+            set('edit-dropoff', rec.dropoff); set('edit-uni', rec.university);
             set('edit-paid', kind === 'sub' ? rec.totalPaid : rec.paidAmount);
             document.getElementById('edit-paid-label').textContent = kind === 'sub' ? 'إجمالي المدفوع (ج.م)' : 'المدفوع في هذه الرحلة (ج.م)';
             document.getElementById('edit-price-wrap').classList.toggle('hidden', kind !== 'sub');
@@ -1369,6 +1364,7 @@
             const kind = gv('edit-kind'), id = gv('edit-id');
             const f = { name: gv('edit-name'), phone: gv('edit-phone'), guardianPhone: gv('edit-guardian'), faculty: gv('edit-faculty'), dropoff: gv('edit-dropoff'), university: gv('edit-uni') };
             const paid = Math.max(0, Number(gv('edit-paid')) || 0);
+            if (kind === 'sub' && !f.dropoff) { toast('اختر مكان النزول من القائمة.'); return; }
             if (kind === 'sub') {
                 const sub = appState.subscribers.find(x => x.id === id);
                 if (!sub) return;
@@ -1610,8 +1606,9 @@
             }
             if (guestSel) {
                 const prev = guestSel.value;
-                guestSel.innerHTML = html;
-                if (choices.includes(prev)) guestSel.value = prev;
+                const gTimes = appState.dailyReturnTimes.filter(t => t.active).map(t => t.time);
+                guestSel.innerHTML = gTimes.map(c => `<option value="${c}">${c}</option>`).join('');
+                if (gTimes.includes(prev)) guestSel.value = prev;
             }
         }
 
@@ -1700,15 +1697,54 @@
             toast('تم تسجيل الطالب المشترك بنجاح.');
         };
 
+        window.onGuestTripTypeChange = function() {
+            const k = gv('guest-trip-type');
+            document.getElementById('guest-time-wrap').classList.toggle('hidden', k !== 'ذهاب وعودة');
+            document.getElementById('guest-dropoff-wrap').classList.toggle('hidden', k !== 'عودة فقط');
+        };
+
+        window.guestSuggest = function(src) {
+            const box = document.getElementById('guest-suggest');
+            if (!box) return;
+            const q = (src === 'phone' ? gv('guest-phone-input') : gv('guest-name-input')).toLowerCase();
+            if (!q || (src === 'phone' && q.length < 3)) { box.classList.add('hidden'); return; }
+            const m = (appState.guests || []).filter(g => src === 'phone' ? (g.phone || '').includes(q) : (g.name || '').toLowerCase().includes(q)).slice(0, 6);
+            if (!m.length) { box.classList.add('hidden'); return; }
+            box.innerHTML = m.map(g => `<button type="button" onclick="pickGuest('${g.id}')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50 border-b border-slate-100 cursor-pointer"><div class="font-black text-sm text-slate-900">${esc(g.name)}</div><div class="text-xs text-slate-500 font-bold">${esc(g.phone)} — ${esc(g.university || '')}</div></button>`).join('');
+            box.classList.remove('hidden');
+        };
+
+        window.pickGuest = function(id) {
+            const g = (appState.guests || []).find(x => x.id === id);
+            if (!g) return;
+            const set = (i, v) => { document.getElementById(i).value = v ?? ''; };
+            set('guest-name-input', g.name); set('guest-phone-input', g.phone);
+            if (g.university) set('guest-uni-select', g.university);
+            set('guest-trip-type', g.tripType || 'ذهاب وعودة');
+            onGuestTripTypeChange();
+            if (g.returnTime) set('guest-return-time', g.returnTime);
+            if (g.tripType === 'عودة فقط') set('guest-dropoff-input', g.dropoff || '');
+            document.getElementById('guest-suggest').classList.add('hidden');
+        };
+
         window.handleGuestMorningSubmit = function(e) {
             e.preventDefault();
-            const studentName = document.getElementById('guest-name-input').value.trim();
-            const phone = document.getElementById('guest-phone-input').value.trim();
-            const university = document.getElementById('guest-uni-select').value;
-            const returnTime = document.getElementById('guest-return-time').value;
-            const paidAmount = Math.max(0, Number(document.getElementById('guest-paid-input').value) || 0);
+            const studentName = gv('guest-name-input');
+            const phone = gv('guest-phone-input');
+            const university = gv('guest-uni-select');
+            const tripKind = gv('guest-trip-type');
+            const returnTime = tripKind === 'ذهاب وعودة' ? gv('guest-return-time') : tripKind;
+            const dropoff = tripKind === 'عودة فقط' ? gv('guest-dropoff-input') : '';
+            const paidAmount = Math.max(0, Number(gv('guest-paid-input')) || 0);
 
             if (!studentName || !phone || !APPROVED_UNIVERSITIES.includes(university)) return;
+            if (!returnTime) { toast('اختر ميعاد العودة (يضيف المواعيد صاحب الشغل).'); return; }
+
+            appState.guests = appState.guests || [];
+            const digits = phone.replace(/\D/g, '');
+            let g = appState.guests.find(x => (x.phone || '').replace(/\D/g, '') === digits);
+            if (!g) { g = { id: 'g-' + Date.now() }; appState.guests.push(g); }
+            Object.assign(g, { name: studentName, phone, university, tripType: tripKind, returnTime: tripKind === 'ذهاب وعودة' ? returnTime : '', dropoff, lastDate: getTodayStr() });
 
             appState.logs.unshift({
                 id: 'log-' + Date.now(),
@@ -1720,9 +1756,9 @@
                 phone,
                 university,
                 qrCode: null,
-                guardianPhone: gv('guest-guardian-input'),
-                faculty: gv('guest-faculty-input'),
-                dropoff: gv('guest-dropoff-input'),
+                guardianPhone: '',
+                faculty: '',
+                dropoff,
                 tripType: inferTripType(returnTime),
                 returnTime,
                 paidAmount,
@@ -1733,16 +1769,16 @@
                 returnedBy: returnTime === 'عودة فقط' ? currentUser.name : null
             });
 
-            document.getElementById('guest-name-input').value = '';
-            document.getElementById('guest-phone-input').value = '';
-            ['guardian', 'faculty', 'dropoff'].forEach(k => document.getElementById('guest-' + k + '-input').value = '');
+            ['guest-name-input', 'guest-phone-input', 'guest-uni-select'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('guest-dropoff-input').value = '';
             document.getElementById('guest-paid-input').value = '0';
+            document.getElementById('guest-suggest').classList.add('hidden');
             saveState();
             populateReturnPageTimeFilter();
             toast('تم تسجيل رحلة الطالب الجيست بنجاح.');
         };
 
-        // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
+                // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
         function populateReturnPageTimeFilter() {
             const sel = document.getElementById('sup-return-time-filter');
             if (!sel) return;
@@ -1912,6 +1948,14 @@
             loadState();
             lucide.createIcons();
             const tickClock = () => { const c = document.getElementById('nav-clock'); if (c) c.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); };
+            const dropHtml = (ph) => `<option value="">${ph}</option>` + DROPOFF_LOCATIONS.map(x => `<option value="${x}">${x}</option>`).join('');
+            document.getElementById('sub-dropoff-input').innerHTML = dropHtml('مكان النزول (إجباري)');
+            document.getElementById('guest-dropoff-input').innerHTML = dropHtml('اختر مكان النزول');
+            document.getElementById('edit-dropoff').innerHTML = dropHtml('— بدون —');
+            document.addEventListener('click', (ev) => {
+                const b = document.getElementById('guest-suggest');
+                if (b && !ev.target.closest('#guest-suggest') && ev.target.id !== 'guest-name-input' && ev.target.id !== 'guest-phone-input') b.classList.add('hidden');
+            });
             tickClock();
             setInterval(tickClock, 1000);
             const { data } = await sb.auth.getSession();
