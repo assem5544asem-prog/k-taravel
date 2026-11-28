@@ -337,6 +337,10 @@
                     <input id="sub-phone-input" type="tel" required placeholder="رقم الهاتف (مثال: 01012345678)"
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
 
+                    <input id="sub-guardian-input" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <input id="sub-faculty-input" type="text" placeholder="الكلية (كتابة يدوية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <input id="sub-dropoff-input" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <input id="sub-price-input" type="number" min="0" step="0.5" placeholder="سعر الاشتراك (ج.م)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                     <select id="sub-uni-select" required
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600 bg-white">
                         <option value="إعلام">إعلام</option>
@@ -546,6 +550,11 @@
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="guest-guardian-input" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                        <input id="guest-faculty-input" type="text" placeholder="الكلية (كتابة يدوية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                        <input id="guest-dropoff-input" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    </div>
 
                     <div>
                         <label class="block text-xs font-extrabold text-purple-700 mb-1">خانة الدفع للجيست (ج.م)</label>
@@ -644,6 +653,33 @@
         </div>
     </div>
 
+    <div id="edit-modal" onclick="if(event.target===this) closeEditModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+        <form onsubmit="saveEditStudent(event)" class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3 my-auto">
+            <div class="flex items-center justify-between"><span class="font-black text-slate-900">تعديل بيانات الطالب</span><button type="button" onclick="closeEditModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
+            <input id="edit-kind" type="hidden" /><input id="edit-id" type="hidden" />
+            <input id="edit-name" type="text" required placeholder="اسم الطالب" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <input id="edit-phone" type="tel" required placeholder="رقم الطالب" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <input id="edit-guardian" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <input id="edit-faculty" type="text" placeholder="الكلية" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <input id="edit-dropoff" type="text" placeholder="مكان النزول" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <select id="edit-uni" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%"><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
+            <label id="edit-paid-label" class="block text-xs font-extrabold text-emerald-700"></label>
+            <input id="edit-paid" type="number" min="0" step="0.5" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <div id="edit-price-wrap" class="hidden space-y-1"><label class="block text-xs font-extrabold text-blue-700">سعر الاشتراك (ج.م)</label><input id="edit-price" type="number" min="0" step="0.5" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" /></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-black cursor-pointer">حفظ التعديل</button>
+        </form>
+    </div>
+
+    <div id="pay-modal" onclick="if(event.target===this) closePayModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <form onsubmit="savePayment(event)" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between"><span class="font-black text-slate-900">إضافة دفعة اشتراك</span><button type="button" onclick="closePayModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
+            <div id="pay-info" class="text-xs font-bold text-slate-600"></div>
+            <input id="pay-id" type="hidden" />
+            <input id="pay-amount" type="number" min="1" step="0.5" required placeholder="المبلغ المدفوع (ج.م)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل الدفعة</button>
+        </form>
+    </div>
+
     <script type="module">
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
@@ -663,6 +699,12 @@
             setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, ok ? 2200 : 4500);
         }
 
+        const gv = (id) => document.getElementById(id).value.trim();
+        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const telBtn = (num, label) => num ? `<a href="tel:${esc(num)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">📞 ${label}</a>` : '';
+        const paidBadge = (amt) => Number(amt) > 0
+            ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ دفع</span>'
+            : '<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">❌ لم يدفع</span>';
         const STORAGE_KEY = 'ak_travel_transit_system_v4';
         const MAX_OWNERS = 2;
         const FIXED_RETURN_OPTIONS = ['ذهاب فقط', 'عودة فقط'];
@@ -1040,7 +1082,9 @@
                     <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${l.date} — ${l.checkInTime || ''}</td>
                     <td class="py-3 px-3">
                         <div class="text-slate-900 font-black">${l.studentName}</div>
-                        <div class="text-xs text-slate-500">${l.phone || ''}</div>
+                        <div class="text-xs text-slate-500">${esc(l.phone || '')}${l.guardianPhone ? ' | ولي الأمر: ' + esc(l.guardianPhone) : ''}</div>
+                        <div class="text-xs text-slate-500">${l.faculty ? esc(l.faculty) : ''}${l.dropoff ? ' — نزول: ' + esc(l.dropoff) : ''}</div>
+                        <div class="flex flex-wrap gap-1 pt-1 no-print">${telBtn(l.phone, 'الطالب')}${telBtn(l.guardianPhone, 'ولي الأمر')}<button onclick="openEditStudent('log','${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button></div>
                     </td>
                     <td class="py-3 px-3">
                         ${l.studentType === 'subscriber'
@@ -1050,7 +1094,7 @@
                     <td class="py-3 px-3">${l.university}</td>
                     <td class="py-3 px-3">${l.tripType || inferTripType(l.returnTime)}</td>
                     <td class="py-3 px-3">${l.returnTime || '-'}</td>
-                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م</td>
+                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م<div class="pt-1">${paidBadge(l.paidAmount)}</div></td>
                     <td class="py-3 px-3">
                         ${l.returned
                             ? `<span class="text-emerald-700 font-extrabold">عاد (${l.returnTimeActual || ''})</span>`
@@ -1247,6 +1291,11 @@
                 id: 'sub-' + Date.now(),
                 name,
                 phone,
+                guardianPhone: gv('sub-guardian-input'),
+                faculty: gv('sub-faculty-input'),
+                dropoff: gv('sub-dropoff-input'),
+                subscriptionPrice: Math.max(0, Number(gv('sub-price-input')) || 0),
+                payments: [],
                 university,
                 qrCode,
                 totalPaid: 0
@@ -1255,6 +1304,7 @@
             document.getElementById('sub-name-input').value = '';
             document.getElementById('sub-phone-input').value = '';
             document.getElementById('sub-qr-input').value = '';
+            ['guardian', 'faculty', 'dropoff', 'price'].forEach(k => document.getElementById('sub-' + k + '-input').value = '');
             stopOwnerCameraScanner();
             saveState();
             renderSubscribersTable();
@@ -1267,6 +1317,74 @@
             renderSubscribersTable();
         };
 
+        window.openAddPayment = function(id) {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const sub = appState.subscribers.find(x => x.id === id);
+            if (!sub) return;
+            const p = Number(sub.subscriptionPrice) || 0, t = Number(sub.totalPaid) || 0;
+            document.getElementById('pay-id').value = id;
+            document.getElementById('pay-amount').value = '';
+            document.getElementById('pay-info').textContent = `${sub.name} — المدفوع: ${t} ج.م` + (p > 0 ? ` | سعر الاشتراك: ${p} ج.م | المتبقي: ${Math.max(0, p - t)} ج.م` : ' | لم يُحدد سعر الاشتراك بعد');
+            document.getElementById('pay-modal').classList.remove('hidden');
+        };
+
+        window.closePayModal = function() { document.getElementById('pay-modal').classList.add('hidden'); };
+
+        window.savePayment = function(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const sub = appState.subscribers.find(x => x.id === gv('pay-id'));
+            const amount = Number(gv('pay-amount')) || 0;
+            if (!sub || amount <= 0) return;
+            sub.totalPaid = (Number(sub.totalPaid) || 0) + amount;
+            sub.payments = sub.payments || [];
+            sub.payments.push({ id: 'pay-' + Date.now(), date: getTodayStr(), time: getNowTimeStr(), amount, by: currentUser.name });
+            saveState();
+            renderSubscribersTable();
+            closePayModal();
+            toast('تم تسجيل الدفعة بنجاح');
+        };
+
+        window.openEditStudent = function(kind, id) {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const rec = kind === 'sub' ? appState.subscribers.find(x => x.id === id) : appState.logs.find(x => x.id === id);
+            if (!rec) return;
+            const set = (i, v) => { document.getElementById(i).value = v ?? ''; };
+            set('edit-kind', kind); set('edit-id', id);
+            set('edit-name', kind === 'sub' ? rec.name : rec.studentName);
+            set('edit-phone', rec.phone); set('edit-guardian', rec.guardianPhone);
+            set('edit-faculty', rec.faculty); set('edit-dropoff', rec.dropoff); set('edit-uni', rec.university);
+            set('edit-paid', kind === 'sub' ? rec.totalPaid : rec.paidAmount);
+            document.getElementById('edit-paid-label').textContent = kind === 'sub' ? 'إجمالي المدفوع (ج.م)' : 'المدفوع في هذه الرحلة (ج.م)';
+            document.getElementById('edit-price-wrap').classList.toggle('hidden', kind !== 'sub');
+            if (kind === 'sub') set('edit-price', rec.subscriptionPrice || 0);
+            document.getElementById('edit-modal').classList.remove('hidden');
+        };
+
+        window.closeEditModal = function() { document.getElementById('edit-modal').classList.add('hidden'); };
+
+        window.saveEditStudent = function(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const kind = gv('edit-kind'), id = gv('edit-id');
+            const f = { name: gv('edit-name'), phone: gv('edit-phone'), guardianPhone: gv('edit-guardian'), faculty: gv('edit-faculty'), dropoff: gv('edit-dropoff'), university: gv('edit-uni') };
+            const paid = Math.max(0, Number(gv('edit-paid')) || 0);
+            if (kind === 'sub') {
+                const sub = appState.subscribers.find(x => x.id === id);
+                if (!sub) return;
+                Object.assign(sub, { name: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, dropoff: f.dropoff, university: f.university, totalPaid: paid, subscriptionPrice: Math.max(0, Number(gv('edit-price')) || 0) });
+                appState.logs.filter(l => l.subscriberId === id).forEach(l => Object.assign(l, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, dropoff: f.dropoff, university: f.university }));
+            } else {
+                const log = appState.logs.find(x => x.id === id);
+                if (!log) return;
+                Object.assign(log, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, dropoff: f.dropoff, university: f.university, paidAmount: paid });
+            }
+            saveState();
+            refreshActiveViewsAfterSync();
+            closeEditModal();
+            toast('تم حفظ التعديل بنجاح');
+        };
+
         window.openStudentCardModal = function(subId) {
             const sub = appState.subscribers.find(s => s.id === subId);
             if (!sub) return;
@@ -1277,7 +1395,8 @@
                 <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 font-black text-sm text-slate-900 tracking-wide">
                     QR: ${sub.qrCode}
                 </div>
-                <div class="text-xs font-extrabold text-emerald-700">إجمالي المدفوع: ${Number(sub.totalPaid) || 0} ج.م</div>
+                <div class="text-xs font-extrabold text-emerald-700">إجمالي المدفوع: ${Number(sub.totalPaid) || 0} ج.م${Number(sub.subscriptionPrice) > 0 ? ' من ' + Number(sub.subscriptionPrice) + ' ج.م' : ''}</div>
+                ${(sub.payments || []).slice(-5).reverse().map(p => `<div class="text-xs text-slate-500">${p.date} — ${p.amount} ج.م (${esc(p.by)})</div>`).join('')}
             `;
             document.getElementById('student-card-modal').classList.remove('hidden');
         };
@@ -1295,12 +1414,15 @@
             }
             tbody.innerHTML = appState.subscribers.map(s => `
                 <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-3 font-black text-slate-900">${s.name}</td>
-                    <td class="py-3 px-3">${s.phone}</td>
+                    <td class="py-3 px-3 font-black text-slate-900">${esc(s.name)}<div class="text-xs text-slate-500 font-bold">${s.faculty ? esc(s.faculty) : ""}${s.dropoff ? " — نزول: " + esc(s.dropoff) : ""}</div></td>
+                    <td class="py-3 px-3">${esc(s.phone)}${s.guardianPhone ? `<div class="text-xs text-slate-500">ولي الأمر: ${esc(s.guardianPhone)}</div>` : ""}</td>
                     <td class="py-3 px-3">${s.university}</td>
                     <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-lg bg-slate-100 font-mono text-xs font-bold">${s.qrCode}</span></td>
-                    <td class="py-3 px-3 font-black text-emerald-700">${Number(s.totalPaid) || 0} ج.م</td>
-                    <td class="py-3 px-3 flex items-center gap-1.5">
+                    <td class="py-3 px-3 font-black text-emerald-700">${(() => { const p = Number(s.subscriptionPrice) || 0, t = Number(s.totalPaid) || 0; return t + ' ج.م' + (p > 0 ? `<div class="text-xs text-slate-600 font-bold">الاشتراك: ${p} ج.م</div>` + (t >= p ? '<div class="text-xs text-emerald-700">✅ مسدد بالكامل</div>' : `<div class="text-xs text-rose-600">متبقي: ${p - t} ج.م</div>`) : '<div class="text-xs text-slate-400">لم يُحدد السعر</div>'); })()}</td>
+                    <td class="py-3 px-3 flex flex-wrap items-center gap-1.5">
+                        ${telBtn(s.phone, 'الطالب')}${telBtn(s.guardianPhone, 'ولي الأمر')}
+                        <button onclick="openAddPayment('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
+                        <button onclick="openEditStudent('sub','${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
                         <button onclick="openStudentCardModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
                         <button onclick="deleteSubscriber('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
                     </td>
@@ -1527,6 +1649,8 @@
                 </div>
                 <div class="font-bold text-slate-700">الجامعة: <span class="font-black">${match.university}</span> | الهاتف: ${match.phone}</div>
                 <div class="font-bold text-slate-600">كود QR: <span class="font-mono font-black">${match.qrCode}</span> | إجمالي مدفوعاته: ${Number(match.totalPaid) || 0} ج.م</div>
+                <div class="font-bold text-slate-600">${match.faculty ? 'الكلية: ' + esc(match.faculty) + ' | ' : ''}${match.dropoff ? 'النزول: ' + esc(match.dropoff) : ''}</div>
+                <div class="pt-1">${telBtn(match.phone, 'اتصال بالطالب')}</div>
             `;
         };
 
@@ -1554,6 +1678,9 @@
                 phone: selectedSubscriberForTrip.phone,
                 university: selectedSubscriberForTrip.university,
                 qrCode: selectedSubscriberForTrip.qrCode,
+                guardianPhone: selectedSubscriberForTrip.guardianPhone || '',
+                faculty: selectedSubscriberForTrip.faculty || '',
+                dropoff: selectedSubscriberForTrip.dropoff || '',
                 tripType: inferTripType(returnTime),
                 returnTime,
                 paidAmount,
@@ -1593,6 +1720,9 @@
                 phone,
                 university,
                 qrCode: null,
+                guardianPhone: gv('guest-guardian-input'),
+                faculty: gv('guest-faculty-input'),
+                dropoff: gv('guest-dropoff-input'),
                 tripType: inferTripType(returnTime),
                 returnTime,
                 paidAmount,
@@ -1605,6 +1735,7 @@
 
             document.getElementById('guest-name-input').value = '';
             document.getElementById('guest-phone-input').value = '';
+            ['guardian', 'faculty', 'dropoff'].forEach(k => document.getElementById('guest-' + k + '-input').value = '');
             document.getElementById('guest-paid-input').value = '0';
             saveState();
             populateReturnPageTimeFilter();
@@ -1712,6 +1843,8 @@
                         </div>
                         <div class="text-xs font-bold text-slate-600">الجامعة: <span class="text-slate-900 font-black">${l.university}</span> | هاتف: ${l.phone || '-'}</div>
                         <div class="text-xs font-bold text-slate-600">الرحلة: <span class="text-slate-900 font-black">${l.tripType || inferTripType(l.returnTime)}</span> | ميعاد العودة: <span class="text-blue-800 font-black">${l.returnTime || '-'}</span></div>
+                        <div class="text-xs font-bold text-slate-600">${l.faculty ? 'الكلية: <span class="text-slate-900 font-black">' + esc(l.faculty) + '</span> | ' : ''}${l.dropoff ? 'النزول: <span class="text-slate-900 font-black">' + esc(l.dropoff) + '</span>' : ''}</div>
+                        <div class="flex items-center gap-2 pt-1">${paidBadge(l.paidAmount)}${telBtn(l.phone, 'اتصال بالطالب')}</div>
                         ${l.returned
                             ? `<div class="text-xs font-extrabold text-emerald-700 pt-0.5">تم تسجيل العودة الساعة ${l.returnTimeActual || ''} (${l.returnedBy || ''})</div>`
                             : '<div class="text-xs font-bold text-slate-400 pt-0.5">بانتظار تسجيل العودة</div>'}
