@@ -646,6 +646,22 @@
     <script type="module">
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
+        function toast(msg) {
+            const ok = /نجاح/.test(msg);
+            let box = document.getElementById('toast-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'toast-box';
+                box.style.cssText = 'position:fixed;top:12px;left:0;right:0;z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px';
+                document.body.appendChild(box);
+            }
+            const t = document.createElement('div');
+            t.textContent = (ok ? '✅ ' : '⚠️ ') + msg;
+            t.style.cssText = 'background:' + (ok ? '#059669' : '#e11d48') + ';color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;transition:opacity .3s';
+            box.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, ok ? 2200 : 4500);
+        }
+
         const STORAGE_KEY = 'ak_travel_transit_system_v4';
         const MAX_OWNERS = 2;
         const FIXED_RETURN_OPTIONS = ['ذهاب فقط', 'عودة فقط'];
@@ -748,10 +764,11 @@
 
         function explainErr(e) {
             const m = (e && e.message) || String(e);
-            if (/app_state|schema cache|does not exist/i.test(m)) return 'جدول app_state غير موجود — شغّل ملف SQL';
-            if (/row-level|permission|policy|JWT/i.test(m)) return 'لا توجد صلاحية — اخرج وادخل تاني أو شغّل ملف SQL';
-            if (/fetch|network/i.test(m)) return 'لا يوجد اتصال بالإنترنت';
-            return m;
+            let hint = '';
+            if (/row-level|permission|policy|JWT/i.test(m)) hint = 'مشكلة صلاحيات — ';
+            else if (/schema cache|does not exist|relation/i.test(m)) hint = 'الجدول غير ظاهر — ';
+            else if (/fetch|network/i.test(m)) hint = 'لا يوجد اتصال بالإنترنت — ';
+            return hint + '(' + m + ')';
         }
 
         async function pushStateToCloud(stateObj) {
@@ -1151,7 +1168,7 @@
             const val = input.value.trim();
             if (!val) return;
             if (FIXED_RETURN_OPTIONS.includes(val)) {
-                alert('هذا الخيار ضمن الخيارات الثابتة دائماً.');
+                toast('هذا الخيار ضمن الخيارات الثابتة دائماً.');
                 return;
             }
             appState.dailyReturnTimes.push({
@@ -1221,7 +1238,7 @@
 
             const duplicateQr = appState.subscribers.some(s => s.qrCode.toLowerCase() === qrCode.toLowerCase());
             if (duplicateQr) {
-                alert('كود QR هذا مسجل لطالب آخر بالفعل.');
+                toast('كود QR هذا مسجل لطالب آخر بالفعل.');
                 return;
             }
 
@@ -1310,7 +1327,7 @@
                     () => {}
                 );
             } catch (err) {
-                alert('تعذر فتح الكاميرا. تأكد من السماح بالوصول للكاميرا أو أدخل كود QR يدوياً.');
+                toast('تعذر فتح الكاميرا. تأكد من السماح بالوصول للكاميرا أو أدخل كود QR يدوياً.');
                 stopOwnerCameraScanner();
             }
         };
@@ -1347,7 +1364,7 @@
                     () => {}
                 );
             } catch (err) {
-                alert('تعذر فتح الكاميرا. يمكنك البحث برقم الهاتف أو كود QR يدوياً.');
+                toast('تعذر فتح الكاميرا. يمكنك البحث برقم الهاتف أو كود QR يدوياً.');
                 stopSupervisorCameraScanner();
             }
         };
@@ -1381,9 +1398,9 @@
             const name = document.getElementById('new-sup-name').value.trim();
             const username = document.getElementById('new-sup-user').value.trim().toLowerCase();
             const password = document.getElementById('new-sup-pass').value;
-            if (!/^[a-z0-9._-]+$/.test(username)) { alert('اسم المستخدم: حروف إنجليزية وأرقام فقط بدون مسافات.'); return; }
-            if (password.length < 6) { alert('كلمة السر 6 أحرف على الأقل.'); return; }
-            if (appState.users.some(u => u.username === username)) { alert('اسم المستخدم موجود بالفعل.'); return; }
+            if (!/^[a-z0-9._-]+$/.test(username)) { toast('اسم المستخدم: حروف إنجليزية وأرقام فقط بدون مسافات.'); return; }
+            if (password.length < 6) { toast('كلمة السر 6 أحرف على الأقل.'); return; }
+            if (appState.users.some(u => u.username === username)) { toast('اسم المستخدم موجود بالفعل.'); return; }
             try {
                 const res = await callManageUsers({ action: 'create', name, username, password });
                 appState.users.push({ id: res.id, name, username, role: 'supervisor' });
@@ -1392,7 +1409,7 @@
                 renderAccountsLists();
                 populateSupervisorFilter();
             } catch (err) {
-                alert('تعذّر إنشاء الحساب: ' + err.message);
+                toast('تعذّر إنشاء الحساب: ' + err.message);
             }
         };
 
@@ -1407,7 +1424,7 @@
                 renderAccountsLists();
                 populateSupervisorFilter();
             } catch (err) {
-                alert('تعذّر الحذف: ' + err.message);
+                toast('تعذّر الحذف: ' + err.message);
             }
         };
 
@@ -1515,7 +1532,7 @@
         window.handleSubscriberMorningSubmit = function(e) {
             e.preventDefault();
             if (!selectedSubscriberForTrip) {
-                alert('يرجى اختيار طالب مشترك أولاً عبر QR أو رقم الهاتف.');
+                toast('يرجى اختيار طالب مشترك أولاً عبر QR أو رقم الهاتف.');
                 return;
             }
             const returnTime = document.getElementById('sup-sub-return-time').value;
@@ -1552,7 +1569,7 @@
             lookupSubscriberLive();
             saveState();
             populateReturnPageTimeFilter();
-            alert('تم تسجيل الطالب المشترك بنجاح.');
+            toast('تم تسجيل الطالب المشترك بنجاح.');
         };
 
         window.handleGuestMorningSubmit = function(e) {
@@ -1590,7 +1607,7 @@
             document.getElementById('guest-paid-input').value = '0';
             saveState();
             populateReturnPageTimeFilter();
-            alert('تم تسجيل رحلة الطالب الجيست بنجاح.');
+            toast('تم تسجيل رحلة الطالب الجيست بنجاح.');
         };
 
         // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
@@ -1656,7 +1673,8 @@
             if (!listEl) return;
 
             const today = getTodayStr();
-            const q = (document.getElementById('sup-return-search')?.value || '').trim().toLowerCase();
+            let q = (document.getElementById('sup-return-search')?.value || '').trim().toLowerCase();
+            if (q.length < 3) q = '';
             const uni = document.getElementById('sup-return-uni-filter')?.value || '';
             const stType = document.getElementById('sup-return-type-filter')?.value || '';
             const retTime = document.getElementById('sup-return-time-filter')?.value || '';
