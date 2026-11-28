@@ -214,7 +214,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 no-print">
-                    <input id="owner-filter-search" type="text" oninput="renderOwnerLogs()" placeholder="بحث بالاسم أو الهاتف..."
+                    <input id="owner-filter-search" type="text" oninput="renderOwnerLogs()" placeholder="🔍 بحث بالاسم أو الهاتف..."
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600" />
 
                     <select id="owner-filter-uni" onchange="renderOwnerLogs()"
@@ -443,6 +443,15 @@
         <div id="owner-tab-chat" class="owner-tab-panel hidden">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
                 <h2 class="text-base sm:text-lg font-black text-slate-900">شات الفريق المباشر (يراه الجميع)</h2>
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                    <div class="text-xs font-black text-amber-800">📌 ملاحظة اليوم للمشرفين (تختفي تلقائيًا بنهاية اليوم)</div>
+                    <textarea id="owner-note-input" rows="2" placeholder="اكتب ملاحظة تظهر لكل المشرفين..." class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-bold outline-none"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="saveNote()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold cursor-pointer">نشر الملاحظة</button>
+                        <button type="button" onclick="clearNote()" class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 text-xs font-extrabold cursor-pointer">مسح الملاحظة</button>
+                        <button type="button" onclick="clearChat()" class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">🗑️ مسح الشات</button>
+                    </div>
+                </div>
                 <div id="owner-chat-messages" class="h-72 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"></div>
                 <form onsubmit="handleSendChat(event, 'owner')" class="flex gap-2">
                     <input id="owner-chat-input" type="text" required placeholder="اكتب رسالة للمشرفين وأصحاب الشغل..."
@@ -455,20 +464,27 @@
 
     <!-- ==================== SUPERVISOR DASHBOARD ==================== -->
     <section id="supervisor-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-28 sm:pb-5 space-y-5">
+        <div id="sup-note-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 text-sm font-extrabold p-3"></div>
+
         <!-- Supervisor Page Switcher -->
-        <div class="grid grid-cols-3 gap-2 bg-white p-2 border-t sm:border border-slate-200 shadow-lg fixed bottom-0 inset-x-0 z-30 sm:static sm:rounded-2xl sm:p-1.5">
+        <div class="grid grid-cols-4 gap-1 bg-white p-1.5 border-t sm:border border-slate-200 shadow-lg fixed bottom-0 inset-x-0 z-30 sm:static sm:rounded-2xl sm:p-1.5">
             <button data-sup-page="morning" onclick="switchSupervisorPage('morning')"
                 class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer bg-blue-700 text-white shadow"><span class="block text-xl leading-none mb-0.5">🚌</span>تسجيل الذهاب</button>
             <button data-sup-page="return" onclick="switchSupervisorPage('return')"
                 class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">✅</span>تسجيل العودة</button>
+            <button data-sup-page="stations" onclick="switchSupervisorPage('stations')" class="sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">🚏</span>المحطات</button>
             <button data-sup-page="chat" onclick="switchSupervisorPage('chat')"
                 class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">💬</span>الشات</button>
         </div>
 
         <!-- PAGE 1: MORNING CHECK-IN -->
-        <div id="sup-page-morning" class="sup-page-panel grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div id="sup-page-morning" class="sup-page-panel space-y-4 w-full max-w-2xl mx-auto">
+            <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl">
+                <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-3 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
+                <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-3 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 جيست</button>
+            </div>
             <!-- Subscriber Check-in -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+            <div id="sup-card-sub" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب مشترك</h2>
                     <button type="button" onclick="toggleSupervisorCameraScanner()"
@@ -487,7 +503,7 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="ابحث بكود QR أو رقم الهاتف أو الاسم..."
+                    <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="🔍 ابحث بكود QR أو رقم الهاتف أو الاسم..."
                         class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                 </div>
 
@@ -517,7 +533,7 @@
             </div>
 
             <!-- Guest Check-in -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+            <div id="sup-card-guest" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب غير مشترك (جيست)</h2>
 
                 <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-3" autocomplete="off">
@@ -568,6 +584,8 @@
                     <div id="sup-return-stats" class="text-xs font-black text-blue-800 bg-blue-50 px-3 py-1.5 rounded-xl"></div>
                 </div>
 
+                <div class="rounded-2xl border border-blue-200 bg-blue-50 p-3 flex items-center gap-3"><span class="text-sm font-black text-blue-900 shrink-0">🚌 رقم العربية</span><select id="sup-car-select" onchange="setSupCar()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+
                 <!-- Quick Trip Type Pills -->
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-extrabold text-slate-500">نوع الرحلة:</span>
@@ -583,10 +601,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="relative">
-                        <input id="sup-return-search" type="text" oninput="renderSupervisorRoster()" placeholder="ابحث بالاسم بسرعة..."
+                        <input id="sup-return-search" type="text" oninput="renderSupervisorRoster(); returnSuggest()" autocomplete="off" placeholder="🔍 ابحث بالاسم (اختر من المسجلين)"
                             class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                         <button type="button" onclick="clearSupReturnSearch()" title="مسح البحث"
                             class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-black cursor-pointer">✕</button>
+                        <div id="sup-return-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto"></div>
                     </div>
 
                     <select id="sup-return-uni-filter" onchange="renderSupervisorRoster()"
@@ -612,6 +631,20 @@
 
                 <div id="sup-return-roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
+        </div>
+
+        <!-- PAGE: STATIONS -->
+        <div id="sup-page-stations" class="sup-page-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <h2 class="text-base sm:text-lg font-black text-slate-900">🚏 المحطات وأماكن النزول</h2>
+                <div class="text-xs font-extrabold text-slate-500">عدد الطلاب في المواعيد (اليوم):</div>
+                <div id="st-times-summary" class="flex flex-wrap gap-2"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="st-car" onchange="renderStations()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                    <select id="st-time" onchange="renderStations()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                </div>
+            </div>
+            <div id="st-list" class="space-y-3"></div>
         </div>
 
         <!-- PAGE 3: SUPERVISOR CHAT -->
@@ -702,6 +735,7 @@
         let cloudUser = null;
         let cloudChannel = null;
         let cloudReady = false;
+        let supCar = '';
         let isApplyingRemoteSnapshot = false;
         let cloudSaveTimer = null;
 
@@ -737,7 +771,8 @@
                 subscribers: [],
                 logs: [],
                 chatMessages: [],
-                guests: []
+                guests: [],
+                note: null
             };
         }
 
@@ -782,7 +817,8 @@
                     tripType: l.tripType || inferTripType(l.returnTime)
                 })),
                 chatMessages: Array.isArray(candidate.chatMessages) ? candidate.chatMessages : fallback.chatMessages,
-                guests: Array.isArray(candidate.guests) ? candidate.guests : []
+                guests: Array.isArray(candidate.guests) ? candidate.guests : [],
+                note: candidate.note || null
             };
         }
 
@@ -893,9 +929,11 @@
                 populateSupervisorReturnDropdowns();
                 populateReturnPageTimeFilter();
                 renderSupervisorRoster();
+                renderStations();
                 lookupSubscriberLive();
                 renderChatMessages();
             }
+            renderNote();
             lucide.createIcons();
         }
 
@@ -1087,7 +1125,7 @@
                     <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م<div class="pt-1">${paidBadge(l.paidAmount)}</div></td>
                     <td class="py-3 px-3">
                         ${l.returned
-                            ? `<span class="text-emerald-700 font-extrabold">عاد (${l.returnTimeActual || ''})</span>`
+                            ? `<span class="text-emerald-700 font-extrabold">عاد (${l.returnTimeActual || ''})${l.carNumber ? ' — عربية ' + esc(l.carNumber) : ''}</span>`
                             : '<span class="text-slate-400">لم يسجل عودة</span>'}
                     </td>
                     <td class="py-3 px-3 text-xs text-slate-700">${l.supervisorName || ''}</td>
@@ -1594,6 +1632,14 @@
             return [...activeDaily, ...FIXED_RETURN_OPTIONS];
         }
 
+function dupToday(match, trip) {
+            return appState.logs.some(l => {
+                if (l.date !== getTodayStr() || !match(l)) return false;
+                const t = l.tripType || inferTripType(l.returnTime);
+                return t === trip || t === 'ذهاب وعودة' || trip === 'ذهاب وعودة';
+            });
+        }
+
         function populateSupervisorReturnDropdowns() {
             const choices = getAvailableReturnChoices();
             const html = choices.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -1660,6 +1706,7 @@
             const returnTime = document.getElementById('sup-sub-return-time').value;
             const paidAmount = Math.max(0, Number(document.getElementById('sup-sub-paid-input').value) || 0);
 
+            if (dupToday(l => l.subscriberId === selectedSubscriberForTrip.id, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
             const subRecord = appState.subscribers.find(s => s.id === selectedSubscriberForTrip.id);
             if (subRecord && paidAmount > 0) {
                 subRecord.totalPaid = (Number(subRecord.totalPaid) || 0) + paidAmount;
@@ -1740,6 +1787,8 @@
             if (!studentName || !phone || !APPROVED_UNIVERSITIES.includes(university)) return;
             if (!returnTime) { toast('اختر ميعاد العودة (يضيف المواعيد صاحب الشغل).'); return; }
 
+            const dg = phone.replace(/\D/g, '');
+            if (dupToday(l => l.studentType === 'guest' && (l.phone || '').replace(/\D/g, '') === dg, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
             appState.guests = appState.guests || [];
             const digits = phone.replace(/\D/g, '');
             let g = appState.guests.find(x => (x.phone || '').replace(/\D/g, '') === digits);
@@ -1818,6 +1867,8 @@
         window.markStudentReturned = function(logId) {
             const log = appState.logs.find(l => l.id === logId);
             if (!log) return;
+            if (!supCar) { toast('اختر رقم العربية أولًا.'); return; }
+            log.carNumber = supCar;
             log.returned = true;
             log.returnTimeActual = getNowTimeStr();
             log.returnedBy = currentUser?.name || 'مشرف';
@@ -1829,6 +1880,7 @@
             const log = appState.logs.find(l => l.id === logId);
             if (!log) return;
             log.returned = false;
+            log.carNumber = null;
             log.returnTimeActual = null;
             log.returnedBy = null;
             saveState();
@@ -1882,7 +1934,7 @@
                         <div class="text-xs font-bold text-slate-600">${l.faculty ? 'الكلية: <span class="text-slate-900 font-black">' + esc(l.faculty) + '</span> | ' : ''}${l.dropoff ? 'النزول: <span class="text-slate-900 font-black">' + esc(l.dropoff) + '</span>' : ''}</div>
                         <div class="flex items-center gap-2 pt-1">${paidBadge(l.paidAmount)}${telBtn(l.phone, 'اتصال بالطالب')}</div>
                         ${l.returned
-                            ? `<div class="text-xs font-extrabold text-emerald-700 pt-0.5">تم تسجيل العودة الساعة ${l.returnTimeActual || ''} (${l.returnedBy || ''})</div>`
+                            ? `<div class="text-xs font-extrabold text-emerald-700 pt-0.5">تم تسجيل العودة الساعة ${l.returnTimeActual || ''} (${l.returnedBy || ''})${l.carNumber ? ' — 🚌 عربية ' + esc(l.carNumber) : ''}</div>`
                             : '<div class="text-xs font-bold text-slate-400 pt-0.5">بانتظار تسجيل العودة</div>'}
                     </div>
 
@@ -1902,6 +1954,98 @@
         }
 
         // ==================== SHARED TEAM CHAT ====================
+        window.switchMorningMode = function(m) {
+            document.getElementById('sup-card-sub').classList.toggle('hidden', m !== 'sub');
+            document.getElementById('sup-card-guest').classList.toggle('hidden', m !== 'guest');
+            const on = 'py-3 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow';
+            const off = 'py-3 rounded-xl text-sm font-black cursor-pointer text-slate-700';
+            document.getElementById('mode-btn-sub').className = m === 'sub' ? on : off;
+            document.getElementById('mode-btn-guest').className = m === 'guest' ? on : off;
+        };
+
+        window.setSupCar = function() {
+            supCar = document.getElementById('sup-car-select').value;
+            try { sessionStorage.setItem('ak_car', supCar); } catch (e) {}
+        };
+
+        window.returnSuggest = function() {
+            const box = document.getElementById('sup-return-suggest');
+            if (!box) return;
+            const q = (document.getElementById('sup-return-search').value || '').trim().toLowerCase();
+            const m = q ? appState.logs.filter(l => l.date === getTodayStr() && (l.studentName || '').toLowerCase().includes(q)).slice(0, 6) : [];
+            if (!m.length) { box.classList.add('hidden'); return; }
+            box.innerHTML = m.map(l => `<button type="button" onclick="pickReturnStudent('${l.id}')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50 border-b border-slate-100 cursor-pointer"><div class="font-black text-sm text-slate-900">${esc(l.studentName)}</div><div class="text-xs text-slate-500 font-bold">${esc(l.tripType || inferTripType(l.returnTime))} — ${esc(l.returnTime || '')}${l.returned ? ' — ✅ عاد' : ''}</div></button>`).join('');
+            box.classList.remove('hidden');
+        };
+
+        window.pickReturnStudent = function(id) {
+            const l = appState.logs.find(x => x.id === id);
+            if (!l) return;
+            document.getElementById('sup-return-search').value = l.studentName;
+            document.getElementById('sup-return-suggest').classList.add('hidden');
+            renderSupervisorRoster();
+        };
+
+        window.renderStations = function() {
+            const listEl = document.getElementById('st-list');
+            if (!listEl) return;
+            const all = appState.logs.filter(l => l.date === getTodayStr());
+            const byTime = {};
+            all.forEach(l => { const k = l.returnTime || '-'; byTime[k] = byTime[k] || { total: 0, back: 0 }; byTime[k].total++; if (l.returned) byTime[k].back++; });
+            document.getElementById('st-times-summary').innerHTML = Object.keys(byTime).length
+                ? Object.entries(byTime).map(([t, v]) => `<div class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-black text-slate-800">${esc(t)}: <span class="text-blue-700">${v.total}</span> طالب${v.back ? ' (عاد ' + v.back + ')' : ''}</div>`).join('')
+                : '<div class="text-xs text-slate-400 font-bold">لا يوجد طلاب مسجلين اليوم.</div>';
+            const tSel = document.getElementById('st-time');
+            const prevT = tSel.value;
+            tSel.innerHTML = '<option value="">كل المواعيد</option>' + Object.keys(byTime).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+            tSel.value = prevT;
+            const car = document.getElementById('st-car').value, time = tSel.value;
+            const rows = all.filter(l => (l.tripType || inferTripType(l.returnTime)) !== 'ذهاب فقط')
+                .filter(l => !car || String(l.carNumber) === car)
+                .filter(l => !time || l.returnTime === time);
+            const groups = {};
+            rows.forEach(l => { const k = l.dropoff || 'بدون مكان نزول'; (groups[k] = groups[k] || []).push(l); });
+            const names = Object.keys(groups).sort((a, b) => (a === 'بدون مكان نزول') - (b === 'بدون مكان نزول') || groups[b].length - groups[a].length);
+            if (!names.length) { listEl.innerHTML = '<div class="py-8 text-center text-slate-400 text-sm font-bold">لا توجد محطات مطابقة.</div>'; return; }
+            listEl.innerHTML = names.map(n => {
+                const g = groups[n], back = g.filter(x => x.returned).length;
+                return `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
+                        <div class="font-black text-slate-900">📍 ${esc(n)}</div>
+                        <div class="text-xs font-black"><span class="px-2 py-1 rounded-lg bg-blue-700 text-white">${g.length} طالب</span>${back ? ` <span class="text-emerald-700">(سجلوا عودة ${back})</span>` : ''}</div>
+                    </div>
+                    <div class="divide-y divide-slate-100">${g.map(x => `<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold"><span class="text-slate-900 font-black">${esc(x.studentName)}</span><span class="text-slate-500">${esc(x.returnTime || '')}${x.carNumber ? ' — 🚌 ' + esc(x.carNumber) : ''}${x.returned ? ' ✅' : ''}</span></div>`).join('')}</div>
+                </div>`;
+            }).join('');
+        };
+
+        window.renderNote = function() {
+            const n = appState.note && appState.note.date === getTodayStr() ? appState.note : null;
+            const b = document.getElementById('sup-note-banner');
+            if (b) { b.classList.toggle('hidden', !n); if (n) b.innerHTML = '📌 ' + esc(n.text) + ' <span class="text-xs text-amber-700">— ' + esc(n.by) + '</span>'; }
+            const inp = document.getElementById('owner-note-input');
+            if (inp && document.activeElement !== inp) inp.value = n ? n.text : '';
+        };
+
+        window.saveNote = function() {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const text = gv('owner-note-input');
+            appState.note = text ? { text, date: getTodayStr(), by: currentUser.name } : null;
+            saveState(); renderNote();
+            toast(text ? 'تم نشر الملاحظة بنجاح' : 'تم مسح الملاحظة');
+        };
+
+        window.clearNote = function() {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            appState.note = null; saveState(); renderNote();
+        };
+
+        window.clearChat = function() {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            if (!confirm('مسح كل رسائل الشات؟')) return;
+            appState.chatMessages = []; saveState(); renderChatMessages();
+        };
+
         window.handleSendChat = function(e, source) {
             e.preventDefault();
             const inputId = source === 'owner' ? 'owner-chat-input' : 'sup-chat-input';
@@ -1909,8 +2053,10 @@
             const text = input.value.trim();
             if (!text || !currentUser) return;
 
+            appState.chatMessages = appState.chatMessages.filter(m => m.date === getTodayStr());
             appState.chatMessages.push({
                 id: 'msg-' + Date.now(),
+                date: getTodayStr(),
                 senderName: currentUser.name,
                 senderRole: currentUser.role === 'owner' ? 'صاحب شغل' : 'مشرف',
                 text,
@@ -1922,9 +2068,10 @@
         };
 
         function renderChatMessages() {
-            const html = !appState.chatMessages.length
+            const todays = appState.chatMessages.filter(m => m.date === getTodayStr());
+            const html = !todays.length
                 ? '<div class="text-center text-xs text-slate-400 font-bold py-8">لا توجد رسائل بعد. ابدأ المحادثة مع الفريق.</div>'
-                : appState.chatMessages.map(m => `
+                : todays.map(m => `
                     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
                         <div class="flex items-center justify-between text-[11px] font-extrabold">
                             <span class="${m.senderRole === 'صاحب شغل' ? 'text-blue-800' : 'text-emerald-700'}">${m.senderName} (${m.senderRole})</span>
@@ -1955,6 +2102,14 @@
             document.addEventListener('click', (ev) => {
                 const b = document.getElementById('guest-suggest');
                 if (b && !ev.target.closest('#guest-suggest') && ev.target.id !== 'guest-name-input' && ev.target.id !== 'guest-phone-input') b.classList.add('hidden');
+            });
+            const carHtml = (ph) => `<option value="">${ph}</option>` + Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+            document.getElementById('sup-car-select').innerHTML = carHtml('— اختر العربية —');
+            document.getElementById('st-car').innerHTML = carHtml('كل العربيات');
+            try { supCar = sessionStorage.getItem('ak_car') || ''; document.getElementById('sup-car-select').value = supCar; } catch (e) {}
+            document.addEventListener('click', (ev) => {
+                const b = document.getElementById('sup-return-suggest');
+                if (b && !ev.target.closest('#sup-return-suggest') && ev.target.id !== 'sup-return-search') b.classList.add('hidden');
             });
             tickClock();
             setInterval(tickClock, 1000);
