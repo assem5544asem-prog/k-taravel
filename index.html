@@ -544,7 +544,7 @@
                         <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد العودة</label>
                         <select id="guest-return-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
-                    <div id="guest-dropoff-wrap" class="hidden">
+                    <div id="guest-dropoff-wrap">
                         <label class="block text-xs font-extrabold text-slate-700 mb-1">مكان النزول (اختياري)</label>
                         <select id="guest-dropoff-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
@@ -1700,7 +1700,7 @@
         window.onGuestTripTypeChange = function() {
             const k = gv('guest-trip-type');
             document.getElementById('guest-time-wrap').classList.toggle('hidden', k !== 'ذهاب وعودة');
-            document.getElementById('guest-dropoff-wrap').classList.toggle('hidden', k !== 'عودة فقط');
+            document.getElementById('guest-dropoff-wrap').classList.toggle('hidden', k === 'ذهاب فقط');
         };
 
         window.guestSuggest = function(src) {
@@ -1723,7 +1723,7 @@
             set('guest-trip-type', g.tripType || 'ذهاب وعودة');
             onGuestTripTypeChange();
             if (g.returnTime) set('guest-return-time', g.returnTime);
-            if (g.tripType === 'عودة فقط') set('guest-dropoff-input', g.dropoff || '');
+            if (g.tripType !== 'ذهاب فقط') set('guest-dropoff-input', g.dropoff || '');
             document.getElementById('guest-suggest').classList.add('hidden');
         };
 
@@ -1734,7 +1734,7 @@
             const university = gv('guest-uni-select');
             const tripKind = gv('guest-trip-type');
             const returnTime = tripKind === 'ذهاب وعودة' ? gv('guest-return-time') : tripKind;
-            const dropoff = tripKind === 'عودة فقط' ? gv('guest-dropoff-input') : '';
+            const dropoff = tripKind !== 'ذهاب فقط' ? gv('guest-dropoff-input') : '';
             const paidAmount = Math.max(0, Number(gv('guest-paid-input')) || 0);
 
             if (!studentName || !phone || !APPROVED_UNIVERSITIES.includes(university)) return;
