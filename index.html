@@ -491,7 +491,7 @@
                     <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب مشترك</h2>
                     <button type="button" onclick="toggleSupervisorCameraScanner()"
                         class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">
-                        مسح QR بالكاميرا
+                        <svg aria-label="QR" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v2m-3 4h4v-3m-7 4v-2"/></svg>
                     </button>
                 </div>
 
@@ -505,8 +505,12 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="🔍 ابحث بكود QR أو رقم الهاتف أو الاسم..."
+                    <input id="sup-lookup-input" type="text" placeholder="ابحث بكود QR أو رقم الهاتف كامل..."
                         class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <button type="button" onclick="lookupSubscriberLive()" aria-label="بحث" title="بحث"
+                        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black flex items-center justify-center">
+                        🔍 بحث
+                    </button>
                 </div>
 
                 <div id="sup-selected-subscriber-card" class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">
@@ -578,27 +582,13 @@
         <!-- PAGE 2: RETURN ROSTER (ALL STUDENTS) -->
         <div id="sup-page-return" class="sup-page-panel hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slate-900">صفحة تسجيل عودة جميع الطلاب</h2>
-                        <p class="text-xs text-slate-500 font-semibold">يظهر هنا جميع الطلاب المسجلين لليوم مع إمكانية البحث السريع وتسجيل أو إلغاء العودة.</p>
-                    </div>
-                    <div id="sup-return-stats" class="text-xs font-black text-blue-800 bg-blue-50 px-3 py-1.5 rounded-xl"></div>
-                </div>
+                
 
                 <div class="rounded-2xl border border-blue-200 bg-blue-50 p-3 flex items-center gap-3"><span class="text-sm font-black text-blue-900 shrink-0">🚌 رقم العربية</span><select id="sup-car-select" onchange="setSupCar()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
 
-                <!-- Quick Trip Type Pills -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-extrabold text-slate-500">نوع الرحلة:</span>
-                    <button type="button" data-sup-trip-pill="" onclick="setSupTripFilter('')"
-                        class="sup-trip-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-700 text-white cursor-pointer">الكل</button>
-                    <button type="button" data-sup-trip-pill="ذهاب وعودة" onclick="setSupTripFilter('ذهاب وعودة')"
-                        class="sup-trip-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ذهاب وعودة</button>
-                    <button type="button" data-sup-trip-pill="ذهاب فقط" onclick="setSupTripFilter('ذهاب فقط')"
-                        class="sup-trip-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ذهاب فقط</button>
-                    <button type="button" data-sup-trip-pill="عودة فقط" onclick="setSupTripFilter('عودة فقط')"
-                        class="sup-trip-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">عودة فقط</button>
+                <!-- STILL ON BUS COUNT -->
+                <div id="sup-still-on-bus-box" class="inline-flex rounded-lg border border-amber-200 bg-amber-50 px-2 py-1">
+                    <div id="sup-still-on-bus-count" class="text-sm font-black text-amber-800">0 طالب</div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -629,34 +619,22 @@
                         <option value="الأكاديمية">الأكاديمية</option>
                     </select>
 
-                    <select id="sup-return-type-filter" onchange="renderSupervisorRoster()"
-                        class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                        <option value="">مشتركين وجيست (الكل)</option>
-                        <option value="subscriber">المشتركين فقط</option>
-                        <option value="guest">الجيست فقط</option>
-                    </select>
+                    
 
                     <select id="sup-return-time-filter" onchange="renderSupervisorRoster()"
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
                         <option value="">كل المواعيد المسجلة</option>
                     </select>
+                    <div id="ret-times-summary" class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2"></div>
                 </div>
 
-                <div id="sup-return-roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                <div id="sup-return-roster-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
             </div>
         </div>
 
         <!-- PAGE: STATIONS -->
         <div id="sup-page-stations" class="sup-page-panel hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                <h2 class="text-base sm:text-lg font-black text-slate-900">🚏 المحطات وأماكن النزول</h2>
-                <div class="text-xs font-extrabold text-slate-500">عدد الطلاب في المواعيد (اليوم):</div>
-                <div id="st-times-summary" class="flex flex-wrap gap-2"></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <select id="st-car" onchange="renderStations()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
-                    <select id="st-time" onchange="renderStations()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
-                </div>
-            </div>
+            <div class="flex items-center gap-2"><span class="text-lg">🚌</span><select id="st-car" onchange="renderStations()" class="w-36 px-2 py-2 rounded-xl border border-blue-300 bg-white text-xs font-black text-blue-900 outline-none"></select></div>
             <div id="st-list" class="space-y-3"></div>
             <div id="st-account" class="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm space-y-2"></div>
         </div>
@@ -769,6 +747,7 @@
         let cloudReady = false;
         let supCar = '';
         let stOpen = new Set();
+        let accOpen = new Set();
         let supSearchForce = false;
         let supOnlyLogId = '';
         let returnHtml5QrCode = null;
@@ -1127,7 +1106,8 @@
                 if (uni && l.university !== uni) return false;
                 if (stType && l.studentType !== stType) return false;
                 if (ownerTripFilter && (l.tripType || inferTripType(l.returnTime)) !== ownerTripFilter) return false;
-                if (retTime && l.returnTime !== retTime) return false;
+                if (retTime === '__all__') { if ((l.tripType || inferTripType(l.returnTime)) === 'ذهاب فقط') return false; }
+                else if (retTime && l.returnTime !== retTime) return false;
                 if (supId && l.supervisorId !== supId) return false;
                 return true;
             });
@@ -1711,10 +1691,10 @@ function dupToday(match, trip) {
                 return;
             }
 
+            const digitsOnly = value => (value || '').toString().replace(/\D/g, '');
             const match = appState.subscribers.find(s =>
                 (s.qrCode && s.qrCode.toLowerCase() === q) ||
-                (s.phone && s.phone.toLowerCase().includes(q)) ||
-                (s.name && s.name.toLowerCase().includes(q))
+                (s.phone && digitsOnly(s.phone) === digitsOnly(q))
             );
 
             if (!match) {
@@ -1877,11 +1857,12 @@ function dupToday(match, trip) {
             const today = getTodayStr();
             const todayLogs = appState.logs.filter(l => l.date === today);
             const timesSet = new Set([
-                ...FIXED_RETURN_OPTIONS,
+                'ذهاب فقط',
                 ...appState.dailyReturnTimes.map(t => t.time),
                 ...todayLogs.map(l => l.returnTime).filter(Boolean)
             ]);
-            sel.innerHTML = '<option value="">كل المواعيد المسجلة</option>' +
+            timesSet.delete('عودة فقط');
+            sel.innerHTML = '<option value="">كل المواعيد المسجلة</option><option value="__all__">عودة للكل</option>' +
                 Array.from(timesSet).map(t => `<option value="${t}">${t}</option>`).join('');
             sel.value = prev;
         }
@@ -1930,7 +1911,45 @@ function dupToday(match, trip) {
             renderSupervisorRoster();
         };
 
+        window.setReturnTimeFilter = function(t) {
+            const sel = document.getElementById('sup-return-time-filter');
+            if (!sel) return;
+            sel.value = sel.value === t ? '' : t;
+            renderSupervisorRoster();
+        };
+
+        function renderReturnTimesSummary() {
+            const box = document.getElementById('ret-times-summary');
+            if (!box) return;
+            const cur = document.getElementById('sup-return-time-filter')?.value || '';
+            if (!cur) { box.innerHTML = ''; return; }
+            const todays = appState.logs.filter(l => l.date === getTodayStr());
+            const isAll = cur === '__all__';
+            const rows = isAll ? todays.filter(l => (l.tripType || inferTripType(l.returnTime)) !== 'ذهاب فقط') : todays.filter(l => l.returnTime === cur);
+            const label = isAll ? 'عودة للكل' : cur;
+            const total = rows.length, back = rows.filter(l => l.returned).length;
+            box.innerHTML = cur === 'ذهاب فقط'
+                ? `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-slate-800">🕒 ${esc(label)} — معايا ${total}</div>`
+                : `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm font-black">
+                    <span class="text-slate-900">🕒 ${esc(label)}</span>
+                    <span class="text-slate-800">معايا: ${total}</span>
+                    <span class="text-emerald-700">✅ روّح: ${back}</span>
+                    <span class="text-rose-600">⏳ فاضل: ${total - back}</span>
+                </div>`;
+        }
+
+
+        function renderStillOnBusBox() {
+            const today = getTodayStr();
+            const stillHere = appState.logs.filter(l => l.date === today && !l.returned && (l.tripType || inferTripType(l.returnTime)) !== 'عودة فقط');
+            const countEl = document.getElementById('sup-still-on-bus-count');
+            if (!countEl) return;
+            countEl.textContent = `${stillHere.length} طالب`;
+        }
+
         function renderSupervisorRoster() {
+            renderReturnTimesSummary();
+            renderStillOnBusBox();
             const listEl = document.getElementById('sup-return-roster-list');
             const statsEl = document.getElementById('sup-return-stats');
             if (!listEl) return;
@@ -1965,37 +1984,19 @@ function dupToday(match, trip) {
             }
 
             listEl.innerHTML = filtered.map(l => `
-                <div class="p-4 rounded-2xl border ${l.returned ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-3 shadow-2xs">
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-black text-slate-900 text-sm sm:text-base">${l.studentName}</span>
-                            ${l.studentType === 'subscriber'
-                                ? '<span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-extrabold">مشترك</span>'
-                                : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">جيست</span>'}
-                        </div>
-                        <div class="text-xs font-bold text-slate-600">الجامعة: <span class="text-slate-900 font-black">${l.university}</span> | هاتف: ${l.phone || '-'}</div>
-                        <div class="text-xs font-bold text-slate-600">الرحلة: <span class="text-slate-900 font-black">${l.tripType || inferTripType(l.returnTime)}</span> | ميعاد العودة: <span class="text-blue-800 font-black">${l.returnTime || '-'}</span></div>
-                        <div class="text-xs font-bold text-slate-600">${l.faculty ? 'الكلية: <span class="text-slate-900 font-black">' + esc(l.faculty) + '</span> | ' : ''}${l.dropoff ? 'النزول: <span class="text-slate-900 font-black">' + esc(l.dropoff) + '</span>' : ''}</div>
-                        <div class="flex flex-wrap items-center gap-2 pt-1">${logPayBadge(l)}${telBtn(l.phone, 'اتصال بالطالب')}${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-extrabold cursor-pointer">💰 دفع اشتراك</button>` : ''}</div>
-                        ${l.studentType === 'subscriber' && l.subscriberId ? subBalanceLine(l.subscriberId) : ''}
-                        ${l.returned
-                            ? `<div class="text-xs font-extrabold text-emerald-700 pt-0.5">تم تسجيل العودة الساعة ${l.returnTimeActual || ''} (${l.returnedBy || ''})${l.carNumber ? ' — 🚌 عربية ' + esc(l.carNumber) : ''}</div>`
-                            : '<div class="text-xs font-bold text-slate-400 pt-0.5">بانتظار تسجيل العودة</div>'}
+                <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl border ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
+                    <div class="min-w-0">
+                        <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}</div>
+                        <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}</div>
                     </div>
-
-                    <div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
+                        ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" title="دفع اشتراك" class="w-10 h-10 rounded-xl bg-amber-100 text-lg cursor-pointer">💰</button>` : ''}
                         ${!l.returned
-                            ? `<button onclick="markStudentReturned('${l.id}')"
-                                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">
-                                تسجيل حضور العودة الآن
-                              </button>`
-                            : `<button onclick="cancelStudentReturned('${l.id}')"
-                                class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">
-                                إلغاء تسجيل العودة (تم بالخطأ)
-                              </button>`}
+                            ? `<button onclick="markStudentReturned('${l.id}')" class="px-4 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
+                            : `<button onclick="if(confirm('إلغاء تسجيل العودة؟')) cancelStudentReturned('${l.id}')" class="px-3 h-10 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">إلغاء</button>`}
                     </div>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
 
         // ==================== SHARED TEAM CHAT ====================
@@ -2114,19 +2115,32 @@ function dupToday(match, trip) {
             if (el.open) stOpen.add(n); else stOpen.delete(n);
         };
 
+        window.accToggle = function(el) {
+            if (el.open) accOpen.add(el.dataset.k); else accOpen.delete(el.dataset.k);
+        };
+
         function renderSupAccount() {
             const box = document.getElementById('st-account');
             if (!box || !currentUser) return;
             const today = getTodayStr();
-            let subAmt = 0, subCnt = 0;
+            const subRows = [];
             appState.subscribers.forEach(sb => (sb.payments || []).forEach(p => {
-                if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) { subAmt += Number(p.amount) || 0; subCnt++; }
+                if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) subRows.push({ name: sb.name, amount: Number(p.amount) || 0, time: p.time || '' });
             }));
-            const mine = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0);
-            const fareAmt = mine.reduce((a, l) => a + (Number(l.paidAmount) || 0), 0);
+            const fareRows = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0)
+                .map(l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', type: l.studentType === 'subscriber' ? 'مشترك' : 'جيست' }));
+            const subAmt = subRows.reduce((a, r) => a + r.amount, 0);
+            const fareAmt = fareRows.reduce((a, r) => a + r.amount, 0);
+            const rowsHtml = (rows, withType) => rows.length
+                ? rows.map(r => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><span class="text-slate-900 font-black">${esc(r.name)}${withType ? ` <span class="text-slate-400 font-bold">(${r.type})</span>` : ''}</span><span class="text-slate-500 shrink-0">${esc(r.time)} — <b class="text-slate-900">${r.amount} ج.م</b></span></div>`).join('')
+                : '<div class="py-2 text-xs font-bold text-slate-400">لا يوجد.</div>';
+            const section = (key, label, cnt, amt, color, rows, withType) => `<details data-k="${key}" ${accOpen.has(key) ? 'open' : ''} ontoggle="accToggle(this)">
+                    <summary class="flex items-center justify-between text-sm font-bold cursor-pointer py-1.5"><span>${label} (${cnt}) <span class="text-slate-400 text-xs">▾</span></span><span class="font-black ${color}">${amt} ج.م</span></summary>
+                    <div class="rounded-xl bg-slate-50 px-3 divide-y divide-slate-100">${rowsHtml(rows, withType)}</div>
+                </details>`;
             box.innerHTML = `<div class="font-black text-slate-900">🧾 حسابي اليوم (${esc(currentUser.name)})</div>
-                <div class="flex justify-between text-sm font-bold"><span>🎫 اشتراكات (${subCnt} دفعة)</span><span class="font-black text-amber-700">${subAmt} ج.م</span></div>
-                <div class="flex justify-between text-sm font-bold"><span>🚌 أجرة (${mine.length} طالب)</span><span class="font-black text-blue-700">${fareAmt} ج.م</span></div>
+                ${section('subs', '🎫 اشتراكات', subRows.length + ' دفعة', subAmt, 'text-amber-700', subRows, false)}
+                ${section('fares', '🚌 أجرة', fareRows.length + ' طالب', fareAmt, 'text-blue-700', fareRows, true)}
                 <div class="flex justify-between text-base font-black border-t border-slate-200 pt-2"><span>💵 الحساب الكلي</span><span class="text-emerald-700">${subAmt + fareAmt} ج.م</span></div>`;
         }
 
@@ -2137,14 +2151,7 @@ function dupToday(match, trip) {
             const all = appState.logs.filter(l => l.date === getTodayStr());
             const byTime = {};
             all.forEach(l => { const k = l.returnTime || '-'; byTime[k] = byTime[k] || { total: 0, back: 0 }; byTime[k].total++; if (l.returned) byTime[k].back++; });
-            document.getElementById('st-times-summary').innerHTML = Object.keys(byTime).length
-                ? Object.entries(byTime).map(([t, v]) => `<div class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-black text-slate-800">${esc(t)}: <span class="text-blue-700">${v.total}</span> طالب${v.back ? ' (عاد ' + v.back + ')' : ''}</div>`).join('')
-                : '<div class="text-xs text-slate-400 font-bold">لا يوجد طلاب مسجلين اليوم.</div>';
-            const tSel = document.getElementById('st-time');
-            const prevT = tSel.value;
-            tSel.innerHTML = '<option value="">كل المواعيد</option>' + Object.keys(byTime).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-            tSel.value = prevT;
-            const car = document.getElementById('st-car').value, time = tSel.value;
+            const car = document.getElementById('st-car').value, time = '';
             const rows = all.filter(l => (l.tripType || inferTripType(l.returnTime)) !== 'ذهاب فقط')
                 .filter(l => !car || String(l.carNumber) === car)
                 .filter(l => !time || l.returnTime === time);
