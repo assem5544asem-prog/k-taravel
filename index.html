@@ -1539,6 +1539,16 @@
             if (box) box.classList.add('hidden');
         };
 
+        // عودة فقط + مسح QR = تسجيل العودة مباشرة (روّح) بدون خطوات إضافية
+        function autoRegisterReturnOnlyByQr() {
+            if (!selectedSubscriberForTrip) return;
+            if (gv('sup-sub-return-time') !== 'عودة فقط') return;
+            document.getElementById('sup-sub-ro-status').value = 'went';
+            onRoStatusChange('sub');
+            if (!gv('sup-sub-ro-car')) { toast('اختر رقم العربية ثم أكّد التسجيل (عودة فقط).'); return; }
+            handleSubscriberMorningSubmit({ preventDefault() {} });
+        }
+
         window.toggleSupervisorCameraScanner = async function() {
             const box = document.getElementById('sup-qr-camera-box');
             if (!box.classList.contains('hidden')) {
@@ -1556,6 +1566,7 @@
                         document.getElementById('sup-lookup-input').value = clean;
                         lookupSubscriberLive();
                         stopSupervisorCameraScanner();
+                        autoRegisterReturnOnlyByQr();
                     },
                     () => {}
                 );
