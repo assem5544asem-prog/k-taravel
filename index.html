@@ -629,6 +629,7 @@
                             <div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('ret-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="stopReturnScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div>
                         </div>
                         <div id="ret-qr-reader" class="rounded-xl overflow-hidden bg-black"></div>
+                        <div id="ret-scan-status" class="rounded-xl px-3 py-2 text-sm font-black text-center bg-slate-800 text-slate-300">الكاميرا شغالة — امسح الأكواد ورا بعض</div>
                     </div>
 
                     <select id="sup-return-uni-filter" onchange="renderSupervisorRoster()"
@@ -2109,8 +2110,8 @@ function dupToday(match, trip) {
                 returnHtml5QrCode = new Html5Qrcode('ret-qr-reader');
                 await returnHtml5QrCode.start(
                     { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
-                    (decoded) => { handleReturnQr(decoded.trim()); stopReturnScanner(); },
+                    { fps: 15, qrbox: { width: 240, height: 240 } },
+                    (decoded) => handleReturnQr(decoded.trim()),
                     () => {}
                 );
             } catch (err) {
@@ -2131,24 +2132,40 @@ function dupToday(match, trip) {
             if (box) box.classList.add('hidden');
         };
 
+        // مسح متواصل: الكاميرا تفضل مفتوحة وكل كود يتسجّل "روّح" فورًا
+        let lastRetScan = { code: '', t: 0 };
+        function retScanFeedback(ok, msg) {
+            const el = document.getElementById('ret-scan-status');
+            if (el) {
+                el.textContent = msg;
+                el.className = 'rounded-xl px-3 py-2 text-sm font-black text-center ' + (ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
+            }
+            try { navigator.vibrate && navigator.vibrate(ok ? 60 : [80, 60, 80]); } catch (e) {}
+            try {
+                const C = window.AudioContext || window.webkitAudioContext;
+                if (C) {
+                    const ctx = window.__retAudio || (window.__retAudio = new C());
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.frequency.value = ok ? 880 : 300; g.gain.value = 0.08;
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(); o.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
+                }
+            } catch (e) {}
+        }
+
         function handleReturnQr(code) {
+            const now = Date.now();
+            // تجاهل نفس الكود لو اتقرا تاني خلال 3 ثواني (منع التكرار)
+            if (code === lastRetScan.code && now - lastRetScan.t < 3000) return;
+            lastRetScan = { code, t: now };
+
             const log = appState.logs.find(l => l.date === getTodayStr() && l.qrCode && l.qrCode.toLowerCase() === code.toLowerCase());
-            if (!log) { toast('هذا الكود غير مسجّل اليوم في الذهاب.'); return; }
-            if (!isReturnEligible(log)) { toast('هذا الطالب مسجّل "ذهاب فقط" ولا يظهر في تسجيل العودة.'); return; }
-            document.getElementById('sup-return-search').value = log.studentName;
-            supOnlyLogId = log.id;
-            if (log.returned) {
-                renderSupervisorRoster();
-                toast('الطالب ' + log.studentName + ' مسجّل عودة بالفعل.');
-                return;
-            }
-            if (!supCar) {
-                renderSupervisorRoster();
-                toast('اختر رقم العربية أولًا ثم اضغط تسجيل العودة.');
-                return;
-            }
+            if (!log) { retScanFeedback(false, '❌ الكود غير مسجّل اليوم في الذهاب'); return; }
+            if (!isReturnEligible(log)) { retScanFeedback(false, '❌ ' + log.studentName + ' — ذهاب فقط'); return; }
+            if (log.returned) { retScanFeedback(false, '⚠️ ' + log.studentName + ' — مسجّل عودة بالفعل'); return; }
+            if (!supCar) { retScanFeedback(false, '🚌 اختر رقم العربية أولًا'); return; }
             markStudentReturned(log.id);
-            toast('✅ تم تسجيل عودة ' + log.studentName + ' (روّح)');
+            retScanFeedback(true, '✅ ' + log.studentName + ' — روّح');
         }
 
         window.switchMorningMode = function(m) {
