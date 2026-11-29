@@ -1539,16 +1539,6 @@
             if (box) box.classList.add('hidden');
         };
 
-        // عودة فقط + مسح QR = تسجيل العودة مباشرة (روّح) بدون خطوات إضافية
-        function autoRegisterReturnOnlyByQr() {
-            if (!selectedSubscriberForTrip) return;
-            if (gv('sup-sub-return-time') !== 'عودة فقط') return;
-            document.getElementById('sup-sub-ro-status').value = 'went';
-            onRoStatusChange('sub');
-            if (!gv('sup-sub-ro-car')) { toast('اختر رقم العربية ثم أكّد التسجيل (عودة فقط).'); return; }
-            handleSubscriberMorningSubmit({ preventDefault() {} });
-        }
-
         window.toggleSupervisorCameraScanner = async function() {
             const box = document.getElementById('sup-qr-camera-box');
             if (!box.classList.contains('hidden')) {
@@ -1566,7 +1556,6 @@
                         document.getElementById('sup-lookup-input').value = clean;
                         lookupSubscriberLive();
                         stopSupervisorCameraScanner();
-                        autoRegisterReturnOnlyByQr();
                     },
                     () => {}
                 );
@@ -2148,8 +2137,18 @@ function dupToday(match, trip) {
             if (!isReturnEligible(log)) { toast('هذا الطالب مسجّل "ذهاب فقط" ولا يظهر في تسجيل العودة.'); return; }
             document.getElementById('sup-return-search').value = log.studentName;
             supOnlyLogId = log.id;
-            renderSupervisorRoster();
-            toast('تم العثور على الطالب بنجاح: ' + log.studentName);
+            if (log.returned) {
+                renderSupervisorRoster();
+                toast('الطالب ' + log.studentName + ' مسجّل عودة بالفعل.');
+                return;
+            }
+            if (!supCar) {
+                renderSupervisorRoster();
+                toast('اختر رقم العربية أولًا ثم اضغط تسجيل العودة.');
+                return;
+            }
+            markStudentReturned(log.id);
+            toast('✅ تم تسجيل عودة ' + log.studentName + ' (روّح)');
         }
 
         window.switchMorningMode = function(m) {
