@@ -1850,6 +1850,11 @@ function dupToday(match, trip) {
         };
 
                 // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
+        // طلاب "ذهاب فقط" لا يظهرون في صفحة تسجيل العودة نهائيًا
+        function isReturnEligible(l) {
+            return (l.tripType || inferTripType(l.returnTime)) !== 'ذهاب فقط';
+        }
+
         function populateReturnPageTimeFilter() {
             const sel = document.getElementById('sup-return-time-filter');
             if (!sel) return;
@@ -1857,11 +1862,11 @@ function dupToday(match, trip) {
             const today = getTodayStr();
             const todayLogs = appState.logs.filter(l => l.date === today);
             const timesSet = new Set([
-                'ذهاب فقط',
                 ...appState.dailyReturnTimes.map(t => t.time),
-                ...todayLogs.map(l => l.returnTime).filter(Boolean)
+                ...todayLogs.filter(isReturnEligible).map(l => l.returnTime).filter(Boolean)
             ]);
             timesSet.delete('عودة فقط');
+            timesSet.delete('ذهاب فقط');
             sel.innerHTML = '<option value="">كل المواعيد المسجلة</option><option value="__all__">عودة للكل</option>' +
                 Array.from(timesSet).map(t => `<option value="${t}">${t}</option>`).join('');
             sel.value = prev;
@@ -1923,14 +1928,12 @@ function dupToday(match, trip) {
             if (!box) return;
             const cur = document.getElementById('sup-return-time-filter')?.value || '';
             if (!cur) { box.innerHTML = ''; return; }
-            const todays = appState.logs.filter(l => l.date === getTodayStr());
+            const todays = appState.logs.filter(l => l.date === getTodayStr() && isReturnEligible(l));
             const isAll = cur === '__all__';
-            const rows = isAll ? todays.filter(l => (l.tripType || inferTripType(l.returnTime)) !== 'ذهاب فقط') : todays.filter(l => l.returnTime === cur);
+            const rows = isAll ? todays : todays.filter(l => l.returnTime === cur);
             const label = isAll ? 'عودة للكل' : cur;
             const total = rows.length, back = rows.filter(l => l.returned).length;
-            box.innerHTML = cur === 'ذهاب فقط'
-                ? `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-slate-800">🕒 ${esc(label)} — معايا ${total}</div>`
-                : `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm font-black">
+            box.innerHTML = `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm font-black">
                     <span class="text-slate-900">🕒 ${esc(label)}</span>
                     <span class="text-slate-800">معايا: ${total}</span>
                     <span class="text-emerald-700">✅ روّح: ${back}</span>
@@ -1941,7 +1944,7 @@ function dupToday(match, trip) {
 
         function renderStillOnBusBox() {
             const today = getTodayStr();
-            const stillHere = appState.logs.filter(l => l.date === today && !l.returned && (l.tripType || inferTripType(l.returnTime)) !== 'عودة فقط');
+            const stillHere = appState.logs.filter(l => l.date === today && !l.returned && (l.tripType || inferTripType(l.returnTime)) !== 'عودة فقط' && isReturnEligible(l));
             const countEl = document.getElementById('sup-still-on-bus-count');
             if (!countEl) return;
             countEl.textContent = `${stillHere.length} طالب`;
@@ -1961,14 +1964,14 @@ function dupToday(match, trip) {
             const stType = document.getElementById('sup-return-type-filter')?.value || '';
             const retTime = document.getElementById('sup-return-time-filter')?.value || '';
 
-            const todayLogs = appState.logs.filter(l => l.date === today);
+            const todayLogs = appState.logs.filter(l => l.date === today && isReturnEligible(l));
             const filtered = todayLogs.filter(l => {
                 if (supOnlyLogId && l.id !== supOnlyLogId) return false;
                 if (q && !(l.studentName || '').toLowerCase().includes(q) && !(l.phone || '').includes(q)) return false;
                 if (uni && l.university !== uni) return false;
                 if (stType && l.studentType !== stType) return false;
                 if (supTripFilter && (l.tripType || inferTripType(l.returnTime)) !== supTripFilter) return false;
-                if (retTime && l.returnTime !== retTime) return false;
+                if (retTime && retTime !== '__all__' && l.returnTime !== retTime) return false;
                 return true;
             });
 
@@ -1986,7 +1989,7 @@ function dupToday(match, trip) {
             listEl.innerHTML = filtered.map(l => `
                 <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl border ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
                     <div class="min-w-0">
-                        <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}</div>
+                        <div class="font-black text-slate-900 text-base break-words leading-snug">${esc(l.studentName)}</div>
                         <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -2071,6 +2074,7 @@ function dupToday(match, trip) {
         function handleReturnQr(code) {
             const log = appState.logs.find(l => l.date === getTodayStr() && l.qrCode && l.qrCode.toLowerCase() === code.toLowerCase());
             if (!log) { toast('هذا الكود غير مسجّل اليوم في الذهاب.'); return; }
+            if (!isReturnEligible(log)) { toast('هذا الطالب مسجّل "ذهاب فقط" ولا يظهر في تسجيل العودة.'); return; }
             document.getElementById('sup-return-search').value = log.studentName;
             supOnlyLogId = log.id;
             renderSupervisorRoster();
@@ -2095,7 +2099,7 @@ function dupToday(match, trip) {
             const box = document.getElementById('sup-return-suggest');
             if (!box) return;
             const q = (document.getElementById('sup-return-search').value || '').trim().toLowerCase();
-            const m = q ? appState.logs.filter(l => l.date === getTodayStr() && (l.studentName || '').toLowerCase().includes(q)).slice(0, 6) : [];
+            const m = q ? appState.logs.filter(l => l.date === getTodayStr() && isReturnEligible(l) && (l.studentName || '').toLowerCase().includes(q)).slice(0, 6) : [];
             if (!m.length) { box.classList.add('hidden'); return; }
             box.innerHTML = m.map(l => `<button type="button" onclick="pickReturnStudent('${l.id}')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50 border-b border-slate-100 cursor-pointer"><div class="font-black text-sm text-slate-900">${esc(l.studentName)}</div><div class="text-xs text-slate-500 font-bold">${esc(l.tripType || inferTripType(l.returnTime))} — ${esc(l.returnTime || '')}${l.returned ? ' — ✅ عاد' : ''}</div></button>`).join('');
             box.classList.remove('hidden');
