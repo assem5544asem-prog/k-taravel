@@ -567,7 +567,7 @@
                         <select id="guest-return-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
                     <div id="guest-dropoff-wrap">
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">مكان النزول (اختياري)</label>
+                        <label id="guest-dropoff-label" class="block text-xs font-extrabold text-slate-700 mb-1">مكان النزول (اختياري)</label>
                         <select id="guest-dropoff-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
                     <div>
@@ -628,7 +628,7 @@
                     <div id="ret-times-summary" class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2"></div>
                 </div>
 
-                <div id="sup-return-roster-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                <div id="sup-return-roster-list" class="grid grid-cols-1 gap-2"></div>
             </div>
         </div>
 
@@ -1753,6 +1753,7 @@ function dupToday(match, trip) {
                 supervisorId: currentUser.id,
                 supervisorName: currentUser.name,
                 returned: returnTime === 'عودة فقط',
+                carNumber: returnTime === 'عودة فقط' ? (supCar || null) : null,
                 returnTimeActual: returnTime === 'عودة فقط' ? getNowTimeStr() : null,
                 returnedBy: returnTime === 'عودة فقط' ? currentUser.name : null
             });
@@ -1770,6 +1771,8 @@ function dupToday(match, trip) {
             const k = gv('guest-trip-type');
             document.getElementById('guest-time-wrap').classList.toggle('hidden', k !== 'ذهاب وعودة');
             document.getElementById('guest-dropoff-wrap').classList.toggle('hidden', k === 'ذهاب فقط');
+            const lbl = document.getElementById('guest-dropoff-label');
+            if (lbl) lbl.textContent = k === 'عودة فقط' ? 'مكان النزول (إجباري)' : 'مكان النزول (اختياري)';
         };
 
         window.guestSuggest = function(src) {
@@ -1808,6 +1811,7 @@ function dupToday(match, trip) {
 
             if (!studentName || !phone || !APPROVED_UNIVERSITIES.includes(university)) return;
             if (!returnTime) { toast('اختر ميعاد العودة (يضيف المواعيد صاحب الشغل).'); return; }
+            if (tripKind === 'عودة فقط' && !dropoff) { toast('اختر مكان النزول للطالب الجيست (عودة فقط).'); return; }
 
             const dg = phone.replace(/\D/g, '');
             if (dupToday(l => l.studentType === 'guest' && (l.phone || '').replace(/\D/g, '') === dg, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
@@ -1836,6 +1840,7 @@ function dupToday(match, trip) {
                 supervisorId: currentUser.id,
                 supervisorName: currentUser.name,
                 returned: returnTime === 'عودة فقط',
+                carNumber: returnTime === 'عودة فقط' ? (supCar || null) : null,
                 returnTimeActual: returnTime === 'عودة فقط' ? getNowTimeStr() : null,
                 returnedBy: returnTime === 'عودة فقط' ? currentUser.name : null
             });
@@ -1990,7 +1995,7 @@ function dupToday(match, trip) {
                 <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl border ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
                     <div class="min-w-0">
                         <div class="font-black text-slate-900 text-base break-words leading-snug">${esc(l.studentName)}</div>
-                        <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}</div>
+                        <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}${l.dropoff ? ` <span class="text-slate-600">📍 ${esc(l.dropoff)}</span>` : ''}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
