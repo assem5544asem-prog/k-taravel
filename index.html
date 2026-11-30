@@ -175,7 +175,7 @@
                 <div id="kpi-sub-count" class="text-2xl font-black text-blue-700 mt-1">0</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <div class="text-xs font-bold text-amber-600">طلاب جيست</div>
+                <div class="text-xs font-bold text-amber-600">طلاب أجرة</div>
                 <div id="kpi-guest-count" class="text-2xl font-black text-amber-700 mt-1">0</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 shadow-sm">
@@ -183,7 +183,7 @@
                 <div id="kpi-sub-paid" class="text-xl sm:text-2xl font-black text-emerald-800 mt-1">0 ج.م</div>
             </div>
             <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 border border-purple-200 bg-purple-50/40 shadow-sm">
-                <div class="text-xs font-extrabold text-purple-700">مدفوعات الجيست</div>
+                <div class="text-xs font-extrabold text-purple-700">مدفوعات الأجرة</div>
                 <div id="kpi-guest-paid" class="text-xl sm:text-2xl font-black text-purple-800 mt-1">0 ج.م</div>
             </div>
         </div>
@@ -232,7 +232,7 @@
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600 bg-white">
                         <option value="">مشتركين وغير مشتركين (الكل)</option>
                         <option value="subscriber">المشتركين فقط</option>
-                        <option value="guest">غير المشتركين (جيست)</option>
+                        <option value="guest">غير المشتركين (أجرة)</option>
                     </select>
 
                     <select id="owner-filter-return-time" onchange="renderOwnerLogs()"
@@ -484,7 +484,7 @@
         <div id="sup-page-morning" class="sup-page-panel space-y-2.5 w-full max-w-2xl mx-auto">
             <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl">
                 <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-3 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
-                <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-3 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 جيست</button>
+                <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-3 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 أجرة</button>
             </div>
             <!-- Subscriber Check-in -->
             <div id="sup-card-sub" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
@@ -528,6 +528,7 @@
                         </div>
                     </div>
 
+                    <input id="sub-note-input" type="text" maxlength="80" placeholder="📝 ملاحظة صغيرة على الطالب (اختياري)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm font-bold outline-none focus:border-amber-500" />
                     <button type="submit"
                         class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
                         تأكيد تسجيل الطالب المشترك
@@ -537,7 +538,7 @@
 
             <!-- Guest Check-in -->
             <div id="sup-card-guest" class="hidden bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
-                <h2 class="text-sm font-black text-slate-900">تسجيل طالب غير مشترك (جيست)</h2>
+                <h2 class="text-sm font-black text-slate-900">تسجيل طالب غير مشترك (أجرة)</h2>
 
                 <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-2" autocomplete="off">
                     <div class="relative">
@@ -557,7 +558,9 @@
                         <div id="guest-dropoff-wrap"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">مكان النزول (اختياري)</label><select id="guest-dropoff-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
                         <div><label class="block text-[11px] font-extrabold text-purple-700 mb-0.5">الأجرة (ج.م)</label><input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50/40 text-sm font-black text-purple-900 outline-none focus:border-purple-600" /></div>
                     </div>
-                    <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-black shadow cursor-pointer">تسجيل رحلة الجيست</button>
+                    <input id="guest-note-input" type="text" maxlength="80" placeholder="📝 ملاحظة صغيرة على الطالب (اختياري)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm font-bold outline-none focus:border-amber-500" />
+                    <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">طريقة الدفع</label><select id="guest-pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="تحويل لقاسم">تحويل لقاسم</option><option value="تحويل لأحمد">تحويل لأحمد</option></select></div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-black shadow cursor-pointer">تسجيل رحلة الأجرة</button>
                 </form>
             </div>
         
@@ -663,6 +666,7 @@
             <select id="edit-uni" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%"><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
             <label id="edit-paid-label" class="block text-xs font-extrabold text-emerald-700"></label>
             <input id="edit-paid" type="number" min="0" step="0.5" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
+            <div id="edit-method-wrap" class="hidden"><label class="block text-xs font-extrabold text-slate-600 mb-1">طريقة الدفع</label><select id="edit-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="تحويل لقاسم">تحويل لقاسم</option><option value="تحويل لأحمد">تحويل لأحمد</option></select></div>
             <div id="edit-price-wrap" class="hidden space-y-1"><label class="block text-xs font-extrabold text-blue-700">سعر الاشتراك (ج.م)</label><input id="edit-price" type="number" min="0" step="0.5" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" /></div>
             <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-black cursor-pointer">حفظ التعديل</button>
         </form>
@@ -675,6 +679,20 @@
             <input id="pay-id" type="hidden" />
             <input id="pay-amount" type="number" min="1" step="0.5" required placeholder="المبلغ المدفوع (ج.م)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
             <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل الدفعة</button>
+        </form>
+    </div>
+
+    <div id="snote-modal" onclick="if(event.target===this) closeStudentNote()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <form onsubmit="saveStudentNote(event)" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between"><span class="font-black text-slate-900">📝 ملاحظة على الطالب</span><button type="button" onclick="closeStudentNote()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
+            <div id="snote-name" class="text-sm font-black text-slate-700"></div>
+            <input id="snote-id" type="hidden" />
+            <input id="snote-text" type="text" maxlength="80" placeholder="اكتب ملاحظة صغيرة..." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/50 text-sm font-bold outline-none" />
+            <div class="text-[11px] font-bold text-slate-400">الملاحظة بتتمسح تلقائيًا بنهاية اليوم.</div>
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-black cursor-pointer">حفظ</button>
+                <button type="button" onclick="saveStudentNote(null, true)" class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-extrabold cursor-pointer">مسح</button>
+            </div>
         </form>
     </div>
 
@@ -964,6 +982,11 @@
                 saveState();
                 refreshActiveViewsAfterSync();
             }
+            if (cloudReady) {
+                let changed = false;
+                appState.logs.forEach(l => { if (l.note && l.date !== getTodayStr()) { delete l.note; changed = true; } });
+                if (changed) saveState();
+            }
             return true;
         }
 
@@ -1132,12 +1155,12 @@
                     <td class="py-3 px-3">
                         ${l.studentType === 'subscriber'
                             ? '<span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold">مشترك</span>'
-                            : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">جيست</span>'}
+                            : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">أجرة</span>'}
                     </td>
                     <td class="py-3 px-3">${l.university}</td>
                     <td class="py-3 px-3">${l.tripType || inferTripType(l.returnTime)}</td>
                     <td class="py-3 px-3">${l.returnTime || '-'}</td>
-                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م<div class="pt-1">${logPayBadge(l)}</div></td>
+                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م${l.payMethod ? `<div class="text-xs text-slate-500 font-bold">${esc(l.payMethod)}</div>` : ''}<div class="pt-1">${logPayBadge(l)}</div></td>
                     <td class="py-3 px-3">
                         ${l.returned
                             ? `<span class="text-emerald-700 font-extrabold">عاد (${l.returnTimeActual || ''})${l.carNumber ? ' — عربية ' + esc(l.carNumber) : ''}</span>`
@@ -1158,7 +1181,7 @@
                     l.checkInTime || '',
                     `"${l.studentName}"`,
                     l.phone || '',
-                    l.studentType === 'subscriber' ? 'مشترك' : 'جيست',
+                    l.studentType === 'subscriber' ? 'مشترك' : 'أجرة',
                     l.university,
                     l.tripType || inferTripType(l.returnTime),
                     `"${l.returnTime || ''}"`,
@@ -1211,7 +1234,7 @@
                             <div>إجمالي الرحلات: <span class="font-black">${dayLogs.length}</span></div>
                             <div>حضور العودة: <span class="font-black">${returnedCount}</span></div>
                             <div class="text-blue-700">مشتركين (${subCount}): <span class="font-black">${subPaid} ج.م</span></div>
-                            <div class="text-purple-700">جيست (${guestCount}): <span class="font-black">${guestPaid} ج.م</span></div>
+                            <div class="text-purple-700">أجرة (${guestCount}): <span class="font-black">${guestPaid} ج.م</span></div>
                         </div>
                         <button onclick="openArchiveDayDetail('${d}')"
                             class="w-full py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold cursor-pointer">
@@ -1232,7 +1255,7 @@
             tbody.innerHTML = dayLogs.map(l => `
                 <tr>
                     <td class="py-2.5 px-3 font-black">${l.studentName}</td>
-                    <td class="py-2.5 px-3">${l.studentType === 'subscriber' ? 'مشترك' : 'جيست'}</td>
+                    <td class="py-2.5 px-3">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'}</td>
                     <td class="py-2.5 px-3">${l.university}</td>
                     <td class="py-2.5 px-3">${l.tripType || inferTripType(l.returnTime)}</td>
                     <td class="py-2.5 px-3">${l.returnTime || '-'}</td>
@@ -1405,6 +1428,8 @@
             set('edit-paid', kind === 'sub' ? rec.totalPaid : rec.paidAmount);
             document.getElementById('edit-paid-label').textContent = kind === 'sub' ? 'إجمالي المدفوع (ج.م)' : 'المدفوع في هذه الرحلة (ج.م)';
             document.getElementById('edit-price-wrap').classList.toggle('hidden', kind !== 'sub');
+            document.getElementById('edit-method-wrap').classList.toggle('hidden', kind === 'sub');
+            if (kind !== 'sub') set('edit-method', rec.payMethod || 'كاش');
             if (kind === 'sub') set('edit-price', rec.subscriptionPrice || 0);
             document.getElementById('edit-modal').classList.remove('hidden');
         };
@@ -1426,7 +1451,7 @@
             } else {
                 const log = appState.logs.find(x => x.id === id);
                 if (!log) return;
-                Object.assign(log, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, dropoff: f.dropoff, university: f.university, paidAmount: paid });
+                Object.assign(log, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, dropoff: f.dropoff, university: f.university, paidAmount: paid, payMethod: paid > 0 ? gv('edit-method') : '' });
             }
             saveState();
             refreshActiveViewsAfterSync();
@@ -1741,6 +1766,7 @@ function dupToday(match, trip) {
                 phone: selectedSubscriberForTrip.phone,
                 university: selectedSubscriberForTrip.university,
                 qrCode: selectedSubscriberForTrip.qrCode,
+                note: gv('sub-note-input'),
                 guardianPhone: selectedSubscriberForTrip.guardianPhone || '',
                 faculty: selectedSubscriberForTrip.faculty || '',
                 dropoff: selectedSubscriberForTrip.dropoff || '',
@@ -1755,6 +1781,7 @@ function dupToday(match, trip) {
             });
 
             document.getElementById('sup-sub-paid-input').value = '0';
+            document.getElementById('sub-note-input').value = '';
             document.getElementById('sup-lookup-input').value = '';
             selectedSubscriberForTrip = null;
             lookupSubscriberLive();
@@ -1807,6 +1834,7 @@ function dupToday(match, trip) {
             const returnTime = tripKind === 'ذهاب وعودة' ? gv('guest-return-time') : tripKind;
             const dropoff = tripKind !== 'ذهاب فقط' ? gv('guest-dropoff-input') : '';
             const paidAmount = Math.max(0, Number(gv('guest-paid-input')) || 0);
+            const payMethod = paidAmount > 0 ? gv('guest-pay-method') : '';
 
             if (!studentName) return;
             if (tripKind === 'ذهاب وعودة' && (!phone || !APPROVED_UNIVERSITIES.includes(university))) { toast('في ذهاب وعودة لازم الاسم والتليفون والجامعة.'); return; }
@@ -1833,6 +1861,8 @@ function dupToday(match, trip) {
                 qrCode: null,
                 guardianPhone: '',
                 faculty: '',
+                payMethod,
+                note: gv('guest-note-input'),
                 dropoff,
                 tripType: inferTripType(returnTime),
                 returnTime,
@@ -1847,11 +1877,13 @@ function dupToday(match, trip) {
             ['guest-name-input', 'guest-phone-input', 'guest-uni-select'].forEach(i => document.getElementById(i).value = '');
             document.getElementById('guest-dropoff-input').value = '';
             document.getElementById('guest-paid-input').value = '0';
+            document.getElementById('guest-pay-method').value = 'كاش';
+            document.getElementById('guest-note-input').value = '';
             document.getElementById('guest-suggest').classList.add('hidden');
             saveState();
             populateReturnPageTimeFilter();
             renderMyRegs();
-            toast('تم تسجيل رحلة الطالب الجيست بنجاح.');
+            toast('تم تسجيل رحلة الأجرة بنجاح.');
         };
 
                 // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
@@ -1983,9 +2015,11 @@ function dupToday(match, trip) {
                     <div class="min-w-0">
                         <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}</div>
                         <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}</div>
+                        ${l.note ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5">📝 ${esc(l.note)}</div>` : ''}
                     </div>
                     <div class="flex items-center gap-2">
                         ${!l.returned ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
+                        <button onclick="openStudentNote('${l.id}')" title="ملاحظة" class="w-10 h-10 shrink-0 rounded-xl ${l.note ? 'bg-amber-200' : 'bg-slate-100'} text-lg cursor-pointer">📝</button>
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
                         ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" title="دفع اشتراك" class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-lg cursor-pointer">💰</button>` : ''}
                         ${!l.returned
@@ -2078,6 +2112,30 @@ function dupToday(match, trip) {
             renderSupervisorRoster();
         };
 
+        window.openStudentNote = function(id) {
+            const l = appState.logs.find(x => x.id === id);
+            if (!l) return;
+            document.getElementById('snote-id').value = id;
+            document.getElementById('snote-name').textContent = l.studentName;
+            document.getElementById('snote-text').value = l.note || '';
+            document.getElementById('snote-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('snote-text').focus(), 50);
+        };
+
+        window.closeStudentNote = function() { document.getElementById('snote-modal').classList.add('hidden'); };
+
+        window.saveStudentNote = function(e, clear) {
+            if (e) e.preventDefault();
+            const l = appState.logs.find(x => x.id === gv('snote-id'));
+            if (!l) return;
+            const text = clear ? '' : gv('snote-text');
+            if (text) l.note = text; else delete l.note;
+            saveState();
+            refreshActiveViewsAfterSync();
+            closeStudentNote();
+            toast(text ? 'تم حفظ الملاحظة بنجاح' : 'تم مسح الملاحظة بنجاح');
+        };
+
         window.openChangeTime = function(id) {
             const l = appState.logs.find(x => x.id === id);
             if (!l) return;
@@ -2114,7 +2172,7 @@ function dupToday(match, trip) {
             const mine = appState.logs.filter(l => l.date === getTodayStr() && l.supervisorId === currentUser.id);
             const rows = uni ? mine.filter(l => (l.university || '') === uni) : mine;
             document.getElementById('my-reg-count').textContent = uni ? rows.length + ' من ' + mine.length : mine.length;
-            list.innerHTML = rows.length ? rows.map(l => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><div class="min-w-0"><div class="text-slate-900 font-black text-sm truncate">${esc(l.studentName)}</div><div class="text-slate-500">${l.studentType === 'subscriber' ? 'مشترك' : 'جيست'} — ${esc(l.tripType || inferTripType(l.returnTime))}${l.returnTime && !FIXED_RETURN_OPTIONS.includes(l.returnTime) ? ' — ' + esc(l.returnTime) : ''}</div></div><div class="text-slate-500 shrink-0 text-left">${esc(l.university || '—')}<div>${esc(l.checkInTime || '')}</div></div></div>`).join('') : '<div class="py-3 text-center text-xs text-slate-400 font-bold">لا يوجد.</div>';
+            list.innerHTML = rows.length ? rows.map(l => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><div class="min-w-0"><div class="text-slate-900 font-black text-sm truncate">${esc(l.studentName)}</div><div class="text-slate-500">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'} — ${esc(l.tripType || inferTripType(l.returnTime))}${l.returnTime && !FIXED_RETURN_OPTIONS.includes(l.returnTime) ? ' — ' + esc(l.returnTime) : ''}</div></div><div class="text-slate-500 shrink-0 text-left">${esc(l.university || '—')}<div>${esc(l.checkInTime || '')}</div></div></div>`).join('') : '<div class="py-3 text-center text-xs text-slate-400 font-bold">لا يوجد.</div>';
         };
 
         window.switchMorningMode = function(m) {
@@ -2168,20 +2226,24 @@ function dupToday(match, trip) {
                 if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) subRows.push({ name: sb.name, amount: Number(p.amount) || 0, time: p.time || '' });
             }));
             const fareRows = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0)
-                .map(l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', type: l.studentType === 'subscriber' ? 'مشترك' : 'جيست' }));
+                .map(l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', method: l.payMethod || '', type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة' }));
             const subAmt = subRows.reduce((a, r) => a + r.amount, 0);
             const fareAmt = fareRows.reduce((a, r) => a + r.amount, 0);
             const rowsHtml = (rows, withType) => rows.length
-                ? rows.map(r => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><span class="text-slate-900 font-black">${esc(r.name)}${withType ? ` <span class="text-slate-400 font-bold">(${r.type})</span>` : ''}</span><span class="text-slate-500 shrink-0">${esc(r.time)} — <b class="text-slate-900">${r.amount} ج.م</b></span></div>`).join('')
+                ? rows.map(r => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><span class="text-slate-900 font-black">${esc(r.name)}${withType ? ` <span class="text-slate-400 font-bold">(${r.type})</span>` : ''}</span><span class="text-slate-500 shrink-0">${esc(r.time)} — ${r.method ? esc(r.method) + ' — ' : ''}<b class="text-slate-900">${r.amount} ج.م</b></span></div>`).join('')
                 : '<div class="py-2 text-xs font-bold text-slate-400">لا يوجد.</div>';
             const section = (key, label, cnt, amt, color, rows, withType) => `<details data-k="${key}" ${accOpen.has(key) ? 'open' : ''} ontoggle="accToggle(this)">
                     <summary class="flex items-center justify-between text-sm font-bold cursor-pointer py-1.5"><span>${label} (${cnt}) <span class="text-slate-400 text-xs">▾</span></span><span class="font-black ${color}">${amt} ج.م</span></summary>
                     <div class="rounded-xl bg-slate-50 px-3 divide-y divide-slate-100">${rowsHtml(rows, withType)}</div>
                 </details>`;
+            const byM = {};
+            fareRows.forEach(r => { const k = r.method || 'غير محدد'; byM[k] = (byM[k] || 0) + r.amount; });
+            const breakdown = fareRows.length ? `<div class="text-xs font-bold text-slate-500">${Object.entries(byM).map(([k, v]) => esc(k) + ': ' + v).join(' | ')}</div>` : '';
             box.innerHTML = `<div class="font-black text-slate-900">🧾 حسابي اليوم (${esc(currentUser.name)})</div>
                 ${section('subs', '🎫 اشتراكات', subRows.length + ' دفعة', subAmt, 'text-amber-700', subRows, false)}
                 ${section('fares', '🚌 أجرة', fareRows.length + ' طالب', fareAmt, 'text-blue-700', fareRows, true)}
-                <div class="flex justify-between text-base font-black border-t border-slate-200 pt-2"><span>💵 الحساب الكلي</span><span class="text-emerald-700">${subAmt + fareAmt} ج.م</span></div>`;
+                <div class="flex justify-between text-base font-black border-t border-slate-200 pt-2"><span>💵 الحساب الكلي</span><span class="text-emerald-700">${subAmt + fareAmt} ج.م</span></div>
+                ${breakdown}`;
         }
 
         window.renderStations = function() {
