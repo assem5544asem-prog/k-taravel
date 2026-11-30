@@ -174,7 +174,7 @@
                 <div id="kpi-sub-count" class="text-2xl font-black text-blue-700 mt-1">0</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <div class="text-xs font-bold text-amber-600">طلاب جيست</div>
+                <div class="text-xs font-bold text-amber-600">طلاب أجرة</div>
                 <div id="kpi-guest-count" class="text-2xl font-black text-amber-700 mt-1">0</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 shadow-sm">
@@ -182,7 +182,7 @@
                 <div id="kpi-sub-paid" class="text-xl sm:text-2xl font-black text-emerald-800 mt-1">0 ج.م</div>
             </div>
             <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 border border-purple-200 bg-purple-50/40 shadow-sm">
-                <div class="text-xs font-extrabold text-purple-700">مدفوعات الجيست</div>
+                <div class="text-xs font-extrabold text-purple-700">مدفوعات الأجرة</div>
                 <div id="kpi-guest-paid" class="text-xl sm:text-2xl font-black text-purple-800 mt-1">0 ج.م</div>
             </div>
         </div>
@@ -231,7 +231,7 @@
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600 bg-white">
                         <option value="">مشتركين وغير مشتركين (الكل)</option>
                         <option value="subscriber">المشتركين فقط</option>
-                        <option value="guest">غير المشتركين (جيست)</option>
+                        <option value="guest">غير المشتركين (أجرة)</option>
                     </select>
 
                     <select id="owner-filter-return-time" onchange="renderOwnerLogs()"
@@ -444,7 +444,6 @@
         <!-- TAB 6: OWNER TEAM CHAT -->
         <div id="owner-tab-chat" class="owner-tab-panel hidden">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
-                <h2 class="text-base sm:text-lg font-black text-slate-900">شات الفريق المباشر (يراه الجميع)</h2>
                 <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
                     <div class="text-xs font-black text-amber-800">📌 ملاحظة اليوم للمشرفين (تختفي تلقائيًا بنهاية اليوم)</div>
                     <textarea id="owner-note-input" rows="2" placeholder="اكتب ملاحظة تظهر لكل المشرفين..." class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-bold outline-none"></textarea>
@@ -480,15 +479,15 @@
         </div>
 
         <!-- PAGE 1: MORNING CHECK-IN -->
-        <div id="sup-page-morning" class="sup-page-panel space-y-4 w-full max-w-2xl mx-auto">
+        <div id="sup-page-morning" class="sup-page-panel space-y-2 w-full max-w-2xl mx-auto">
             <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl">
-                <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-3 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
-                <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-3 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 جيست</button>
+                <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-2 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
+                <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-2 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 أجرة</button>
             </div>
             <!-- Subscriber Check-in -->
-            <div id="sup-card-sub" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+            <div id="sup-card-sub" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب مشترك</h2>
+                    <h2 class="text-sm sm:text-base font-black text-slate-900">تسجيل طالب مشترك</h2>
                     <button type="button" onclick="toggleSupervisorCameraScanner()"
                         class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">
                         <svg aria-label="QR" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v2m-3 4h4v-3m-7 4v-2"/></svg>
@@ -496,7 +495,7 @@
                 </div>
 
                 <!-- Supervisor Camera Box -->
-                <div id="sup-qr-camera-box" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white space-y-2.5">
+                <div id="sup-qr-camera-box" class="hidden p-2.5 rounded-2xl bg-slate-900 text-white space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-emerald-400">مسح كود QR للطالب المشترك</span>
                         <div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('sup-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="stopSupervisorCameraScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div>
@@ -506,95 +505,91 @@
 
                 <div class="flex gap-2">
                     <input id="sup-lookup-input" type="text" placeholder="ابحث بكود QR أو رقم الهاتف كامل..."
-                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                        class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600" />
                     <button type="button" onclick="lookupSubscriberLive()" aria-label="بحث" title="بحث"
-                        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black flex items-center justify-center">
+                        class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black flex items-center justify-center">
                         🔍 بحث
                     </button>
                 </div>
 
-                <div id="sup-selected-subscriber-card" class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">
+                <div id="sup-selected-subscriber-card" class="p-2.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">
                     لم يتم اختيار طالب مشترك بعد. ابحث بكود QR أو الهاتف أو الاسم.
                 </div>
 
-                <form onsubmit="handleSubscriberMorningSubmit(event)" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <form onsubmit="handleSubscriberMorningSubmit(event)" class="space-y-2">
+                    <div class="grid grid-cols-1 gap-2">
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد الرجوع</label>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">ميعاد الرجوع</label>
                             <select id="sup-sub-return-time" required onchange="onSubTripChange()"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold text-emerald-700 mb-1">خانة الدفع للمشترك (ج.م)</label>
-                            <input id="sup-sub-paid-input" type="number" min="0" step="0.5" value="0" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs sm:text-sm font-black text-emerald-900 outline-none focus:border-emerald-600" />
+                                class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"></select>
                         </div>
                     </div>
-                    <div id="sub-ro-wrap" class="hidden space-y-3 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div id="sub-ro-wrap" class="hidden space-y-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">حالة الطالب (عودة فقط)</label>
-                            <select id="sup-sub-ro-status" onchange="onRoStatusChange('sub')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="went">روّح</option><option value="pending">لسة مروحش</option></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">حالة الطالب (عودة فقط)</label>
+                            <select id="sup-sub-ro-status" onchange="onRoStatusChange('sub')" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"><option value="went">روّح</option><option value="pending">لسة مروحش</option></select>
                         </div>
                         <div id="sub-ro-car-wrap" class="hidden">
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">🚌 رقم العربية (إجباري)</label>
-                            <select id="sup-sub-ro-car" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">🚌 رقم العربية (إجباري)</label>
+                            <select id="sup-sub-ro-car" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"></select>
                         </div>
                     </div>
 
                     <button type="submit"
-                        class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
+                        class="w-full py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-black shadow cursor-pointer">
                         تأكيد تسجيل الطالب المشترك
                     </button>
                 </form>
             </div>
 
             <!-- Guest Check-in -->
-            <div id="sup-card-guest" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-                <h2 class="text-base sm:text-lg font-black text-slate-900">تسجيل طالب غير مشترك (جيست)</h2>
-
-                <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-3" autocomplete="off">
+            <div id="sup-card-guest" class="hidden bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
+                <form onsubmit="handleGuestMorningSubmit(event)" class="space-y-2" autocomplete="off">
                     <div class="relative">
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب (ابدأ الكتابة وهتظهر الأسماء السابقة)</label>
-                        <input id="guest-name-input" type="text" required placeholder="الاسم" oninput="guestSuggest('name')" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" />
+                        <input id="guest-name-input" type="text" required placeholder="اسم الطالب" oninput="guestSuggest('name')" autocomplete="off" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600" />
                         <div id="guest-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto"></div>
                     </div>
                     <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">رقم التليفون</label>
-                        <input id="guest-phone-input" type="tel" required placeholder="010..." oninput="guestSuggest('phone')" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" />
+                        <label class="block text-xs font-extrabold text-slate-700 mb-0.5">رقم التليفون</label>
+                        <input id="guest-phone-input" type="tel" required placeholder="010..." oninput="guestSuggest('phone')" autocomplete="off" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600" />
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">الجامعة</label>
-                            <select id="guest-uni-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">اختر الجامعة</option><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">الجامعة</label>
+                            <select id="guest-uni-select" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"><option value="">اختر الجامعة</option><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
                         </div>
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">نوع الرحلة</label>
-                            <select id="guest-trip-type" onchange="onGuestTripTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="ذهاب وعودة">ذهاب وعودة</option><option value="ذهاب فقط">ذهاب فقط</option><option value="عودة فقط">عودة فقط</option></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">نوع الرحلة</label>
+                            <select id="guest-trip-type" onchange="onGuestTripTypeChange()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"><option value="ذهاب وعودة">ذهاب وعودة</option><option value="ذهاب فقط">ذهاب فقط</option><option value="عودة فقط">عودة فقط</option></select>
                         </div>
                     </div>
                     <div id="guest-time-wrap">
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد العودة</label>
-                        <select id="guest-return-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-0.5">ميعاد العودة</label>
+                        <select id="guest-return-time" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
                     <div id="guest-dropoff-wrap">
-                        <label id="guest-dropoff-label" class="block text-xs font-extrabold text-slate-700 mb-1">مكان النزول (اختياري)</label>
-                        <select id="guest-dropoff-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                        <label id="guest-dropoff-label" class="block text-xs font-extrabold text-slate-700 mb-0.5">مكان النزول (اختياري)</label>
+                        <select id="guest-dropoff-input" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"></select>
                     </div>
-                    <div id="guest-ro-wrap" class="hidden space-y-3 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div id="guest-ro-wrap" class="hidden space-y-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">حالة الطالب (عودة فقط)</label>
-                            <select id="guest-ro-status" onchange="onRoStatusChange('guest')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="went">روّح</option><option value="pending">لسة مروحش</option></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">حالة الطالب (عودة فقط)</label>
+                            <select id="guest-ro-status" onchange="onRoStatusChange('guest')" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"><option value="went">روّح</option><option value="pending">لسة مروحش</option></select>
                         </div>
                         <div id="guest-ro-car-wrap" class="hidden">
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">🚌 رقم العربية (إجباري)</label>
-                            <select id="guest-ro-car" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-0.5">🚌 رقم العربية (إجباري)</label>
+                            <select id="guest-ro-car" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-blue-600"></select>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-extrabold text-purple-700 mb-1">خانة الدفع للجيست (ج.م)</label>
-                        <input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 bg-purple-50/40 text-xs sm:text-sm font-black text-purple-900 outline-none focus:border-purple-600" />
+                        <label class="block text-xs font-extrabold text-purple-700 mb-0.5">طريقة الدفع</label>
+                        <select id="guest-pay-method" class="w-full px-3 py-1.5 rounded-xl border border-purple-300 bg-white text-xs font-bold outline-none focus:border-purple-600"><option value="cash">💵 كاش</option><option value="insta_qasem">📲 انستا قاسم</option><option value="insta_ahmed">📲 انستا أحمد</option></select>
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-black shadow cursor-pointer">تسجيل رحلة الجيست</button>
+                    <div>
+                        <label class="block text-xs font-extrabold text-purple-700 mb-0.5">المبلغ (ج.م)</label>
+                        <input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50/40 text-xs font-black text-purple-900 outline-none focus:border-purple-600" />
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black shadow cursor-pointer">تسجيل رحلة الأجرة</button>
                 </form>
             </div>
         </div>
@@ -615,9 +610,9 @@
                     <div class="sm:col-span-2 lg:col-span-4 flex gap-2">
                         <div class="relative flex-1">
                         <input id="sup-return-search" type="text" oninput="onReturnSearchInput()" autocomplete="off" placeholder="🔍 ابحث بالاسم (اختر من المسجلين)"
-                            class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                            class="w-full pl-12 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                         <button type="button" onclick="clearSupReturnSearch()" title="مسح البحث"
-                            class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-black cursor-pointer">✕</button>
+                            class="absolute left-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xl leading-none font-black cursor-pointer">✕</button>
                         <div id="sup-return-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto"></div>
                     </div>
                         <button type="button" onclick="forceReturnSearch()" class="px-4 rounded-xl bg-blue-700 text-white text-lg cursor-pointer shrink-0">🔍</button>
@@ -663,7 +658,6 @@
         <!-- PAGE 3: SUPERVISOR CHAT -->
         <div id="sup-page-chat" class="sup-page-panel hidden">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
-                <h2 class="text-base sm:text-lg font-black text-slate-900">شات الفريق المباشر (يراه الجميع)</h2>
                 <div id="sup-chat-messages" class="h-72 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"></div>
                 <form onsubmit="handleSendChat(event, 'sup')" class="flex gap-2">
                     <input id="sup-chat-input" type="text" required placeholder="اكتب رسالة لصاحب الشغل أو المشرفين..."
@@ -746,6 +740,10 @@
             if (p <= 0) return `<div class="text-xs font-bold text-slate-500">المدفوع من الاشتراك: ${t} ج.م</div>`;
             return t >= p ? '<div class="text-xs font-extrabold text-emerald-700">✅ الاشتراك مسدد بالكامل</div>' : `<div class="text-xs font-extrabold text-rose-600">متبقي من الاشتراك: ${p - t} ج.م</div>`;
         };
+        const PAY_METHODS = { cash: '💵 كاش', insta_qasem: '📲 انستا قاسم', insta_ahmed: '📲 انستا أحمد' };
+        const isCashPay = (l) => !l.payMethod || l.payMethod === 'cash'; // القديم بدون طريقة = كاش
+        const payMethodTag = (l) => (l.studentType === 'guest' && (Number(l.paidAmount) || 0) > 0)
+            ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-lg ${isCashPay(l) ? 'bg-emerald-50 text-emerald-700' : 'bg-purple-100 text-purple-800'} text-xs font-extrabold">${PAY_METHODS[l.payMethod || 'cash'] || 'كاش'}</span></div>` : '';
         const logPayBadge = (l) => {
             const sb = l.studentType === 'subscriber' && l.subscriberId ? appState.subscribers.find(x => x.id === l.subscriberId) : null;
             const p = sb ? Number(sb.subscriptionPrice) || 0 : 0;
@@ -876,24 +874,113 @@
             return hint + '(' + m + ')';
         }
 
+        // ===== حفظ التغييرات أوفلاين ودمجها لما النت يرجع =====
+        const PENDING_KEY = 'ak_pending_sync_v1';
+        let syncBase = null, pendingSync = false, reconciling = false;
+        const J = JSON.stringify;
+
+        function isNetworkErr(e) {
+            const m = (e && e.message) || String(e);
+            return !navigator.onLine || /fetch|network|Load failed|timeout|ECONN/i.test(m);
+        }
+        function persistPending() {
+            try { localStorage.setItem(PENDING_KEY, J({ u: cloudUser && cloudUser.id, base: syncBase, local: J(appState) })); } catch (e) {}
+        }
+        function clearPending() {
+            pendingSync = false;
+            try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+        }
+        function markPending() {
+            pendingSync = true;
+            persistPending();
+            setSyncStatus('لا يوجد إنترنت — التغييرات محفوظة وهتتبعت أول ما النت يرجع', 'offline');
+        }
+
+        function mergeArr(b, l, r) {
+            const key = x => (x && typeof x === 'object' && x.id != null) ? String(x.id) : J(x);
+            const bm = new Map(b.map(x => [key(x), x])), lm = new Map(l.map(x => [key(x), x])), rm = new Map(r.map(x => [key(x), x]));
+            const out = [];
+            r.forEach(rx => {
+                const k = key(rx);
+                if (bm.has(k) && !lm.has(k)) return; // اتحذف محليًا
+                if (lm.has(k) && bm.has(k) && rx && typeof rx === 'object') {
+                    const lx = lm.get(k), bx = bm.get(k), m = { ...rx };
+                    Object.keys(lx).forEach(f => { if (J(lx[f]) !== J(bx[f])) m[f] = lx[f]; });
+                    out.push(m);
+                } else out.push(rx);
+            });
+            l.forEach(lx => { const k = key(lx); if (!bm.has(k) && !rm.has(k)) out.push(lx); }); // اتضاف محليًا
+            return out;
+        }
+        function mergeStates(base, local, remote) {
+            const out = {};
+            const keys = new Set([...Object.keys(base || {}), ...Object.keys(local), ...Object.keys(remote || {})]);
+            keys.forEach(k => {
+                const bv = base ? base[k] : undefined, lv = local[k], rv = remote ? remote[k] : undefined;
+                if (Array.isArray(lv) || Array.isArray(rv)) out[k] = mergeArr(bv || [], lv || [], rv || []);
+                else out[k] = J(lv) !== J(bv) ? lv : rv;
+            });
+            return out;
+        }
+
+        async function reconcilePending() {
+            if (reconciling || !cloudUser || !cloudReady || !pendingSync) return;
+            if (!navigator.onLine) return;
+            reconciling = true;
+            try {
+                setSyncStatus('جاري إرسال التغييرات المحفوظة...', 'syncing');
+                const { data, error } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                if (error) throw error;
+                const base = normalizeLoadedState(JSON.parse(syncBase || 'null'));
+                const remote = data && data.payload_json ? normalizeLoadedState(JSON.parse(data.payload_json)) : base;
+                const merged = normalizeLoadedState(mergeStates(base, appState, remote));
+                const snapshot = J(merged);
+                const up = await sb.from('app_state').upsert({
+                    id: ROW_ID, payload_json: snapshot, updated_at: new Date().toISOString(),
+                    updated_by: currentUser?.name || cloudUser.id
+                });
+                if (up.error) throw up.error;
+                isApplyingRemoteSnapshot = true;
+                appState = merged;
+                refreshActiveViewsAfterSync();
+                isApplyingRemoteSnapshot = false;
+                syncBase = snapshot;
+                clearPending();
+                setSyncStatus('مزامنة حية نشطة', 'live');
+                toast('تم إرسال التغييرات المحفوظة بنجاح');
+            } catch (err) {
+                isApplyingRemoteSnapshot = false;
+                if (isNetworkErr(err)) markPending();
+                else { console.error('Reconcile error:', err); setSyncStatus('تعذّر الحفظ: ' + explainErr(err), 'offline'); }
+            } finally { reconciling = false; }
+        }
+
         async function pushStateToCloud(stateObj) {
             if (!cloudUser) return;
             if (!cloudReady) return;
+            if (pendingSync) { persistPending(); await reconcilePending(); return; }
+            if (!navigator.onLine) { markPending(); return; }
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
+                const snapshot = J(stateObj);
                 const { error } = await sb.from('app_state').upsert({
                     id: ROW_ID,
-                    payload_json: JSON.stringify(stateObj),
+                    payload_json: snapshot,
                     updated_at: new Date().toISOString(),
                     updated_by: currentUser?.name || cloudUser.id
                 });
                 if (error) throw error;
+                syncBase = snapshot;
                 setSyncStatus('مزامنة حية نشطة', 'live');
             } catch (err) {
-                console.error('Cloud write error:', err);
-                setSyncStatus('تعذّر الحفظ: ' + explainErr(err), 'offline');
+                if (isNetworkErr(err)) { markPending(); }
+                else { console.error('Cloud write error:', err); setSyncStatus('تعذّر الحفظ: ' + explainErr(err), 'offline'); }
             }
         }
+
+        window.addEventListener('online', () => { if (pendingSync) reconcilePending(); else if (cloudReady) setSyncStatus('مزامنة حية نشطة', 'live'); });
+        window.addEventListener('offline', () => { if (cloudUser) setSyncStatus('لا يوجد إنترنت — أي تغيير هيتحفظ وهيتبعت لما النت يرجع', 'offline'); });
+        setInterval(() => { if (pendingSync) reconcilePending(); }, 10000);
 
         function scheduleCloudSync() {
             if (!cloudUser || isApplyingRemoteSnapshot) return;
@@ -903,9 +990,11 @@
         }
 
         function applyRemoteState(text) {
+            if (pendingSync) return; // فيه تغييرات محفوظة لسه ما اتبعتتش — ما نكتبش فوقها
             try {
                 const remoteObj = normalizeLoadedState(JSON.parse(text));
                 const remoteSerialized = JSON.stringify(remoteObj);
+                syncBase = remoteSerialized;
                 if (remoteSerialized !== JSON.stringify(appState)) {
                     isApplyingRemoteSnapshot = true;
                     appState = remoteObj;
@@ -928,6 +1017,18 @@
                 cloudReady = true;
                 if (data && data.payload_json) applyRemoteState(data.payload_json);
                 else await pushStateToCloud(appState);
+                try {
+                    const raw = localStorage.getItem(PENDING_KEY);
+                    if (raw) {
+                        const pd = JSON.parse(raw);
+                        if (pd && pd.u === cloudUser.id && pd.base && pd.local) {
+                            appState = normalizeLoadedState(JSON.parse(pd.local));
+                            syncBase = pd.base;
+                            pendingSync = true;
+                            await reconcilePending();
+                        }
+                    }
+                } catch (e) { console.error('Pending restore error:', e); }
 
                 if (cloudChannel) sb.removeChannel(cloudChannel);
                 cloudChannel = sb.channel('app_state_live')
@@ -1156,12 +1257,12 @@
                     <td class="py-3 px-3">
                         ${l.studentType === 'subscriber'
                             ? '<span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold">مشترك</span>'
-                            : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">جيست</span>'}
+                            : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">أجرة</span>'}
                     </td>
                     <td class="py-3 px-3">${l.university}</td>
                     <td class="py-3 px-3">${l.tripType || inferTripType(l.returnTime)}</td>
                     <td class="py-3 px-3">${l.returnTime || '-'}</td>
-                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م<div class="pt-1">${logPayBadge(l)}</div></td>
+                    <td class="py-3 px-3 font-black text-emerald-700">${Number(l.paidAmount) || 0} ج.م<div class="pt-1">${logPayBadge(l)}</div>${payMethodTag(l)}</td>
                     <td class="py-3 px-3">
                         ${l.returned
                             ? `<span class="text-emerald-700 font-extrabold">عاد (${l.returnTimeActual || ''})${l.carNumber ? ' — عربية ' + esc(l.carNumber) : ''}</span>`
@@ -1182,7 +1283,7 @@
                     l.checkInTime || '',
                     `"${l.studentName}"`,
                     l.phone || '',
-                    l.studentType === 'subscriber' ? 'مشترك' : 'جيست',
+                    l.studentType === 'subscriber' ? 'مشترك' : 'أجرة',
                     l.university,
                     l.tripType || inferTripType(l.returnTime),
                     `"${l.returnTime || ''}"`,
@@ -1235,7 +1336,7 @@
                             <div>إجمالي الرحلات: <span class="font-black">${dayLogs.length}</span></div>
                             <div>حضور العودة: <span class="font-black">${returnedCount}</span></div>
                             <div class="text-blue-700">مشتركين (${subCount}): <span class="font-black">${subPaid} ج.م</span></div>
-                            <div class="text-purple-700">جيست (${guestCount}): <span class="font-black">${guestPaid} ج.م</span></div>
+                            <div class="text-purple-700">أجرة (${guestCount}): <span class="font-black">${guestPaid} ج.م</span></div>
                         </div>
                         <button onclick="openArchiveDayDetail('${d}')"
                             class="w-full py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold cursor-pointer">
@@ -1256,7 +1357,7 @@
             tbody.innerHTML = dayLogs.map(l => `
                 <tr>
                     <td class="py-2.5 px-3 font-black">${l.studentName}</td>
-                    <td class="py-2.5 px-3">${l.studentType === 'subscriber' ? 'مشترك' : 'جيست'}</td>
+                    <td class="py-2.5 px-3">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'}</td>
                     <td class="py-2.5 px-3">${l.university}</td>
                     <td class="py-2.5 px-3">${l.tripType || inferTripType(l.returnTime)}</td>
                     <td class="py-2.5 px-3">${l.returnTime || '-'}</td>
@@ -1393,7 +1494,10 @@
             const p = Number(sub.subscriptionPrice) || 0, t = Number(sub.totalPaid) || 0;
             document.getElementById('pay-id').value = id;
             document.getElementById('pay-amount').value = '';
-            document.getElementById('pay-info').textContent = `${sub.name} — المدفوع: ${t} ج.م` + (p > 0 ? ` | سعر الاشتراك: ${p} ج.م | المتبقي: ${Math.max(0, p - t)} ج.م` : ' | لم يُحدد سعر الاشتراك بعد');
+            if (currentUser.role === 'supervisor') {
+                // المشرف ما يشوفش سعر الاشتراك ولا المتبقي
+                document.getElementById('pay-info').textContent = sub.name;
+            } else document.getElementById('pay-info').textContent = `${sub.name} — المدفوع: ${t} ج.م` + (p > 0 ? ` | سعر الاشتراك: ${p} ج.م | المتبقي: ${Math.max(0, p - t)} ج.م` : ' | لم يُحدد سعر الاشتراك بعد');
             document.getElementById('pay-modal').classList.remove('hidden');
         };
 
@@ -1733,11 +1837,7 @@ function dupToday(match, trip) {
                     <span class="font-black text-sm text-blue-900">${match.name}</span>
                     <span class="px-2 py-0.5 rounded-lg bg-blue-700 text-white text-[11px] font-extrabold">مشترك</span>
                 </div>
-                <div class="font-bold text-slate-700">الجامعة: <span class="font-black">${match.university}</span> | الهاتف: ${match.phone}</div>
-                <div class="font-bold text-slate-600">كود QR: <span class="font-mono font-black">${match.qrCode}</span> | إجمالي مدفوعاته: ${Number(match.totalPaid) || 0} ج.م</div>
-                <div class="font-bold text-slate-600">${match.faculty ? 'الكلية: ' + esc(match.faculty) + ' | ' : ''}${match.dropoff ? 'النزول: ' + esc(match.dropoff) : ''}</div>
                 <div class="pt-1 flex flex-wrap items-center gap-2">${telBtn(match.phone, 'اتصال بالطالب')}<button type="button" onclick="openAddPayment('${match.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-extrabold cursor-pointer">💰 دفع اشتراك</button></div>
-                ${subBalanceLine(match.id)}
             `;
         };
 
@@ -1748,7 +1848,7 @@ function dupToday(match, trip) {
                 return;
             }
             const returnTime = document.getElementById('sup-sub-return-time').value;
-            const paidAmount = Math.max(0, Number(document.getElementById('sup-sub-paid-input').value) || 0);
+            const paidAmount = 0; // الدفع للمشترك بيتم من زرار 💰 دفع اشتراك
             const roStatus = returnTime === 'عودة فقط' ? gv('sup-sub-ro-status') : '';
             const went = roStatus === 'went';
             const roCar = went ? gv('sup-sub-ro-car') : '';
@@ -1784,7 +1884,6 @@ function dupToday(match, trip) {
                 returnedBy: went ? currentUser.name : null
             });
 
-            document.getElementById('sup-sub-paid-input').value = '0';
             document.getElementById('sup-sub-ro-status').value = 'went';
             document.getElementById('sup-sub-ro-car').value = '';
             onSubTripChange();
@@ -1857,6 +1956,7 @@ function dupToday(match, trip) {
             const returnTime = tripKind === 'ذهاب وعودة' ? gv('guest-return-time') : tripKind;
             const dropoff = tripKind !== 'ذهاب فقط' ? gv('guest-dropoff-input') : '';
             const paidAmount = Math.max(0, Number(gv('guest-paid-input')) || 0);
+            const payMethod = gv('guest-pay-method') || 'cash';
             const roStatus = tripKind === 'عودة فقط' ? gv('guest-ro-status') : '';
             const went = roStatus === 'went';
             const roCar = went ? gv('guest-ro-car') : '';
@@ -1864,7 +1964,7 @@ function dupToday(match, trip) {
 
             if (!studentName || !phone || !APPROVED_UNIVERSITIES.includes(university)) return;
             if (!returnTime) { toast('اختر ميعاد العودة (يضيف المواعيد صاحب الشغل).'); return; }
-            if (tripKind === 'عودة فقط' && !dropoff) { toast('اختر مكان النزول للطالب الجيست (عودة فقط).'); return; }
+            if (tripKind === 'عودة فقط' && !dropoff) { toast('اختر مكان النزول لطالب الأجرة (عودة فقط).'); return; }
 
             const dg = phone.replace(/\D/g, '');
             if (dupToday(l => l.studentType === 'guest' && (l.phone || '').replace(/\D/g, '') === dg, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
@@ -1890,6 +1990,7 @@ function dupToday(match, trip) {
                 tripType: inferTripType(returnTime),
                 returnTime,
                 paidAmount,
+                payMethod,
                 supervisorId: currentUser.id,
                 supervisorName: currentUser.name,
                 returned: went,
@@ -1901,13 +2002,14 @@ function dupToday(match, trip) {
             ['guest-name-input', 'guest-phone-input', 'guest-uni-select'].forEach(i => document.getElementById(i).value = '');
             document.getElementById('guest-dropoff-input').value = '';
             document.getElementById('guest-paid-input').value = '0';
+            document.getElementById('guest-pay-method').value = 'cash';
             document.getElementById('guest-ro-status').value = 'went';
             document.getElementById('guest-ro-car').value = '';
             onGuestTripTypeChange();
             document.getElementById('guest-suggest').classList.add('hidden');
             saveState();
             populateReturnPageTimeFilter();
-            toast('تم تسجيل رحلة الطالب الجيست بنجاح.');
+            toast('تم تسجيل رحلة طالب الأجرة بنجاح.');
         };
 
                 // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
@@ -1966,9 +2068,29 @@ function dupToday(match, trip) {
             renderSupervisorRoster();
         };
 
-        window.cancelStudentReturned = function(logId) {
+        function askConfirm(msg, okText) {
+            return new Promise(resolve => {
+                const ov = document.createElement('div');
+                ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+                ov.innerHTML = '<div dir="rtl" style="background:#fff;border-radius:18px;max-width:360px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+                    '<div style="font-weight:900;font-size:15px;color:#0f172a;line-height:1.6;margin-bottom:14px" id="ask-msg"></div>' +
+                    '<div style="display:flex;gap:8px"><button id="ask-no" style="flex:1;padding:10px;border-radius:12px;background:#e2e8f0;font-weight:800;font-size:13px">لا، ارجع</button>' +
+                    '<button id="ask-yes" style="flex:1;padding:10px;border-radius:12px;background:#e11d48;color:#fff;font-weight:800;font-size:13px"></button></div></div>';
+                document.body.appendChild(ov);
+                ov.querySelector('#ask-msg').textContent = msg;
+                ov.querySelector('#ask-yes').textContent = okText || 'نعم';
+                const done = v => { ov.remove(); resolve(v); };
+                ov.querySelector('#ask-no').onclick = () => done(false);
+                ov.querySelector('#ask-yes').onclick = () => done(true);
+                ov.addEventListener('click', e => { if (e.target === ov) done(false); });
+            });
+        }
+
+        window.cancelStudentReturned = async function(logId) {
             const log = appState.logs.find(l => l.id === logId);
             if (!log) return;
+            const ok = await askConfirm('هل أنت متأكد من إلغاء تسجيل عودة "' + log.studentName + '"؟', 'نعم، إلغاء العودة');
+            if (!ok) return;
             log.returned = false;
             log.carNumber = null;
             log.returnTimeActual = null;
@@ -2005,7 +2127,7 @@ function dupToday(match, trip) {
 
         function renderStillOnBusBox() {
             const today = getTodayStr();
-            const stillHere = appState.logs.filter(l => l.date === today && !l.returned && (l.tripType || inferTripType(l.returnTime)) !== 'عودة فقط' && isReturnEligible(l));
+            const stillHere = appState.logs.filter(l => l.date === today && !l.returned && isReturnEligible(l));
             const countEl = document.getElementById('sup-still-on-bus-count');
             if (!countEl) return;
             countEl.textContent = `${stillHere.length} طالب`;
@@ -2049,16 +2171,13 @@ function dupToday(match, trip) {
 
             listEl.innerHTML = filtered.map(l => `
                 <div class="px-4 py-3 rounded-2xl border ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
-                    <div class="font-black text-slate-900 text-base break-words leading-snug">${esc(l.studentName)}</div>
-                    <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
-                        <div class="text-sm font-bold text-slate-500 min-w-0">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ عاد${l.carNumber ? ' 🚌' + esc(l.carNumber) : ''}</span>` : ''}${l.dropoff ? ` <span class="text-slate-600">📍 ${esc(l.dropoff)}</span>` : ''}</div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
-                            ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" title="دفع اشتراك" class="w-10 h-10 rounded-xl bg-amber-100 text-lg cursor-pointer">💰</button>` : ''}
-                            ${!l.returned
-                                ? `<button onclick="markStudentReturned('${l.id}')" class="px-4 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
-                                : `<button onclick="if(confirm('إلغاء تسجيل العودة؟')) cancelStudentReturned('${l.id}')" class="px-3 h-10 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">إلغاء</button>`}
-                        </div>
+                    <div class="font-black text-slate-900 text-base break-words leading-snug">${esc(l.studentName)}${l.returned ? ' <span class="text-emerald-700 text-sm">✅ عاد</span>' : ''}</div>
+                    <div class="mt-2 flex items-center gap-2 flex-wrap">
+                        ${l.phone ? `<a href="tel:${esc(l.phone)}" class="px-3 h-10 inline-flex items-center justify-center rounded-xl bg-emerald-600 text-white text-sm font-black">📞 اتصال</a>` : ''}
+                        ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" class="px-3 h-10 rounded-xl bg-amber-500 text-white text-sm font-black cursor-pointer">💰 دفع</button>` : ''}
+                        ${!l.returned
+                            ? `<button onclick="markStudentReturned('${l.id}')" class="px-4 h-10 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
+                            : `<button onclick="cancelStudentReturned('${l.id}')" class="px-3 h-10 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">إلغاء العودة</button>`}
                     </div>
                 </div>`).join('');
         }
@@ -2218,8 +2337,12 @@ function dupToday(match, trip) {
             appState.subscribers.forEach(sb => (sb.payments || []).forEach(p => {
                 if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) subRows.push({ name: sb.name, amount: Number(p.amount) || 0, time: p.time || '' });
             }));
-            const fareRows = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0)
-                .map(l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', type: l.studentType === 'subscriber' ? 'مشترك' : 'جيست' }));
+            const myPaid = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0);
+            const toRow = l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة' });
+            // الكاش بس هو اللي بيتضاف على حساب المشرف، والانستا لأ (في الأجرة فقط)
+            const fareRows = myPaid.filter(l => l.studentType === 'subscriber' || isCashPay(l)).map(toRow);
+            const instaRows = myPaid.filter(l => l.studentType === 'guest' && !isCashPay(l)).map(l => ({ ...toRow(l), type: PAY_METHODS[l.payMethod] || 'انستا' }));
+            const instaAmt = instaRows.reduce((a, r) => a + r.amount, 0);
             const subAmt = subRows.reduce((a, r) => a + r.amount, 0);
             const fareAmt = fareRows.reduce((a, r) => a + r.amount, 0);
             const rowsHtml = (rows, withType) => rows.length
@@ -2231,7 +2354,8 @@ function dupToday(match, trip) {
                 </details>`;
             box.innerHTML = `<div class="font-black text-slate-900">🧾 حسابي اليوم (${esc(currentUser.name)})</div>
                 ${section('subs', '🎫 اشتراكات', subRows.length + ' دفعة', subAmt, 'text-amber-700', subRows, false)}
-                ${section('fares', '🚌 أجرة', fareRows.length + ' طالب', fareAmt, 'text-blue-700', fareRows, true)}
+                ${section('fares', '🚌 أجرة (كاش)', fareRows.length + ' طالب', fareAmt, 'text-blue-700', fareRows, true)}
+                ${instaRows.length ? section('insta', '📲 انستا (مش على حسابي)', instaRows.length + ' طالب', instaAmt, 'text-purple-700', instaRows, true) : ''}
                 <div class="flex justify-between text-base font-black border-t border-slate-200 pt-2"><span>💵 الحساب الكلي</span><span class="text-emerald-700">${subAmt + fareAmt} ج.م</span></div>`;
         }
 
