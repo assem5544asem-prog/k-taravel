@@ -529,8 +529,9 @@
                     </div>
 
                     <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">الطالب روّح؟</label><select id="sub-went" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم، روّح</option><option value="no">لا، ما روّحش</option></select></div>
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div>
+                        <div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+                        <div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
                     </div></div>
                     <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">طريقة الدفع</label><select id="sub-pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="إنستا لقاسم">إنستا لقاسم</option><option value="إنستا لأحمد">إنستا لأحمد</option></select></div>
                     <input id="sub-note-input" type="text" maxlength="80" placeholder="📝 ملاحظة صغيرة على الطالب (اختياري)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm font-bold outline-none focus:border-amber-500" />
@@ -561,8 +562,9 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div id="guest-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">الطالب روّح؟</label><select id="guest-went" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم، روّح</option><option value="no">لا، ما روّحش</option></select></div>
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="guest-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="guest-went" onchange="onWentChange('guest')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div>
+                        <div id="guest-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="guest-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+                        <div id="guest-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="guest-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
                     </div></div>
                     <div id="guest-dropoff-wrap"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">مكان النزول (اختياري)</label><select id="guest-dropoff-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
                         <div><label class="block text-[11px] font-extrabold text-purple-700 mb-0.5">الأجرة (ج.م)</label><input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50/40 text-sm font-black text-purple-900 outline-none focus:border-purple-600" /></div>
@@ -692,6 +694,20 @@
         </form>
     </div>
 
+    <datalist id="times-list"></datalist>
+
+    <div id="cfm-modal" onclick="if(event.target===this) closeConfirm()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-3">
+            <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 flex items-center justify-center text-3xl">↩️</div>
+            <div id="cfm-title" class="text-lg font-black text-slate-900"></div>
+            <div id="cfm-text" class="text-sm font-bold text-slate-500 leading-relaxed whitespace-pre-line"></div>
+            <div class="space-y-2 pt-2">
+                <button id="cfm-ok" type="button" onclick="runConfirm()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black cursor-pointer"></button>
+                <button type="button" onclick="closeConfirm()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold cursor-pointer">رجوع</button>
+            </div>
+        </div>
+    </div>
+
     <div id="snote-modal" onclick="if(event.target===this) closeStudentNote()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
         <form onsubmit="saveStudentNote(event)" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between"><span class="font-black text-slate-900">📝 ملاحظة على الطالب</span><button type="button" onclick="closeStudentNote()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
@@ -711,7 +727,7 @@
             <div class="flex items-center justify-between"><span class="font-black text-slate-900">⏰ تغيير ميعاد العودة</span><button type="button" onclick="closeTimeModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
             <div id="time-info" class="text-sm font-black text-slate-700"></div>
             <input id="time-log-id" type="hidden" />
-            <select id="time-new" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none"></select>
+            <input id="time-new" type="text" list="times-list" placeholder="اكتب الميعاد أو اختر (مثال 4:30 م)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none" />
             <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-black cursor-pointer">حفظ الميعاد</button>
         </form>
     </div>
@@ -1696,6 +1712,8 @@ function dupToday(match, trip) {
 
         function populateSupervisorReturnDropdowns() {
             const choices = getAvailableReturnChoices();
+            const dl = document.getElementById('times-list');
+            if (dl) dl.innerHTML = appState.dailyReturnTimes.filter(t => t.active).map(t => `<option value="${esc(t.time)}"></option>`).join('');
             const html = choices.map(c => `<option value="${c}">${c}</option>`).join('');
             const subSel = document.getElementById('sup-sub-return-time');
             const guestSel = document.getElementById('guest-return-time');
@@ -1760,16 +1778,21 @@ function dupToday(match, trip) {
             const returnTime = document.getElementById('sup-sub-return-time').value;
             const paidAmount = Math.max(0, Number(document.getElementById('sup-sub-paid-input').value) || 0);
 
-let carNo = '';
+let carNo = '', wentNow = false, finalTime = returnTime;
             if (returnTime === 'عودة فقط') {
                 const went = gv('sub-went');
-                if (!went) { toast('اختر: الطالب روّح ولا لا؟'); return; }
-                if (went === 'no') { toast('الطالب ما روّحش، لم يتم تسجيله في العودة.'); return; }
-                carNo = gv('sub-car');
-                if (!carNo) { toast('اختر رقم العربية.'); return; }
-                supCar = carNo;
-                try { sessionStorage.setItem('ak_car', carNo); } catch (e) {}
-                const cs = document.getElementById('sup-car-select'); if (cs) cs.value = carNo;
+                if (!went) { toast('اختر: الطالب في العربية دلوقتي ولا لسه؟'); return; }
+                if (went === 'yes') {
+                    carNo = gv('sub-car');
+                    if (!carNo) { toast('اختر رقم العربية.'); return; }
+                    wentNow = true;
+                    supCar = carNo;
+                    try { sessionStorage.setItem('ak_car', carNo); } catch (e) {}
+                    const cs = document.getElementById('sup-car-select'); if (cs) cs.value = carNo;
+                } else {
+                    const tt = gv('sub-time');
+                    if (tt) finalTime = tt;
+                }
             }
             if (dupToday(l => l.subscriberId === selectedSubscriberForTrip.id, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
             const subRecord = appState.subscribers.find(s => s.id === selectedSubscriberForTrip.id);
@@ -1793,20 +1816,23 @@ let carNo = '';
                 faculty: selectedSubscriberForTrip.faculty || '',
                 dropoff: selectedSubscriberForTrip.dropoff || '',
                 tripType: inferTripType(returnTime),
-                returnTime,
+                returnTime: finalTime,
                 paidAmount,
                 supervisorId: currentUser.id,
                 supervisorName: currentUser.name,
-                returned: returnTime === 'عودة فقط',
+                returned: wentNow,
                 carNumber: carNo || null,
-                returnTimeActual: returnTime === 'عودة فقط' ? getNowTimeStr() : null,
-                returnedBy: returnTime === 'عودة فقط' ? currentUser.name : null
+                returnTimeActual: wentNow ? getNowTimeStr() : null,
+                returnedBy: wentNow ? currentUser.name : null
             });
 
             document.getElementById('sup-sub-paid-input').value = '0';
             document.getElementById('sub-note-input').value = '';
             document.getElementById('sub-pay-method').value = 'كاش';
             document.getElementById('sub-went').value = '';
+            document.getElementById('sub-car-wrap').classList.add('hidden');
+            document.getElementById('sub-rotime-wrap').classList.add('hidden');
+            document.getElementById('sub-time').value = '';
             document.getElementById('sup-lookup-input').value = '';
             selectedSubscriberForTrip = null;
             lookupSubscriberLive();
@@ -1814,6 +1840,13 @@ let carNo = '';
             populateReturnPageTimeFilter();
             renderMyRegs();
             toast('تم تسجيل الطالب المشترك بنجاح.');
+        };
+
+        window.onWentChange = function(p) {
+            const yes = gv(p + '-went') === 'yes';
+            document.getElementById(p + '-car-wrap').classList.toggle('hidden', !yes);
+            document.getElementById(p + '-rotime-wrap').classList.toggle('hidden', gv(p + '-went') !== 'no');
+            if (yes) document.getElementById(p + '-car').value = supCar;
         };
 
         window.onSubReturnChange = function() {
@@ -1873,16 +1906,21 @@ let carNo = '';
             if (tripKind === 'ذهاب وعودة' && (!phone || !APPROVED_UNIVERSITIES.includes(university))) { toast('في ذهاب وعودة لازم الاسم والتليفون والجامعة.'); return; }
             if (university && !APPROVED_UNIVERSITIES.includes(university)) return;
             if (!returnTime) { toast('اختر ميعاد العودة (يضيف المواعيد صاحب الشغل).'); return; }
-            let carNo = '';
+            let carNo = '', wentNow = false, finalTime = tripKind;
             if (tripKind === 'عودة فقط') {
                 const went = gv('guest-went');
-                if (!went) { toast('اختر: الطالب روّح ولا لا؟'); return; }
-                if (went === 'no') { toast('الطالب ما روّحش، لم يتم تسجيله في العودة.'); return; }
-                carNo = gv('guest-car');
-                if (!carNo) { toast('اختر رقم العربية.'); return; }
-                supCar = carNo;
-                try { sessionStorage.setItem('ak_car', carNo); } catch (e) {}
-                const cs = document.getElementById('sup-car-select'); if (cs) cs.value = carNo;
+                if (!went) { toast('اختر: الطالب في العربية دلوقتي ولا لسه؟'); return; }
+                if (went === 'yes') {
+                    carNo = gv('guest-car');
+                    if (!carNo) { toast('اختر رقم العربية.'); return; }
+                    wentNow = true;
+                    supCar = carNo;
+                    try { sessionStorage.setItem('ak_car', carNo); } catch (e) {}
+                    const cs = document.getElementById('sup-car-select'); if (cs) cs.value = carNo;
+                } else {
+                    const tt = gv('guest-time');
+                    if (tt) finalTime = tt;
+                }
             }
 
             const dg = phone.replace(/\D/g, '');
@@ -1909,14 +1947,14 @@ let carNo = '';
                 note: gv('guest-note-input'),
                 dropoff,
                 tripType: inferTripType(returnTime),
-                returnTime,
+                returnTime: finalTime,
                 paidAmount,
                 supervisorId: currentUser.id,
                 supervisorName: currentUser.name,
-                returned: returnTime === 'عودة فقط',
+                returned: wentNow,
                 carNumber: carNo || null,
-                returnTimeActual: returnTime === 'عودة فقط' ? getNowTimeStr() : null,
-                returnedBy: returnTime === 'عودة فقط' ? currentUser.name : null
+                returnTimeActual: wentNow ? getNowTimeStr() : null,
+                returnedBy: wentNow ? currentUser.name : null
             });
 
             ['guest-name-input', 'guest-phone-input', 'guest-uni-select'].forEach(i => document.getElementById(i).value = '');
@@ -1925,6 +1963,9 @@ let carNo = '';
             document.getElementById('guest-pay-method').value = 'كاش';
             document.getElementById('guest-note-input').value = '';
             document.getElementById('guest-went').value = '';
+            document.getElementById('guest-car-wrap').classList.add('hidden');
+            document.getElementById('guest-time').value = '';
+            document.getElementById('guest-rotime-wrap').classList.add('hidden');
             document.getElementById('guest-suggest').classList.add('hidden');
             saveState();
             populateReturnPageTimeFilter();
@@ -2070,7 +2111,7 @@ let carNo = '';
                         ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" title="دفع اشتراك" class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-lg cursor-pointer">💰</button>` : ''}
                         ${!l.returned
                             ? `<button onclick="markStudentReturned('${l.id}')" class="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
-                            : `<button onclick="if(confirm('إلغاء تسجيل العودة؟')) cancelStudentReturned('${l.id}')" class="flex-1 h-10 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">إلغاء التسجيل</button>`}
+                            : `<button onclick="askCancelReturn('${l.id}')" class="flex-1 h-10 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">إلغاء التسجيل</button>`}
                     </div>
                 </div>`).join('');
         }
@@ -2182,16 +2223,32 @@ let carNo = '';
             toast(text ? 'تم حفظ الملاحظة بنجاح' : 'تم مسح الملاحظة بنجاح');
         };
 
+        let cfmAction = null;
+
+        window.askConfirm = function(title, text, okLabel, action) {
+            document.getElementById('cfm-title').textContent = title;
+            document.getElementById('cfm-text').textContent = text;
+            document.getElementById('cfm-ok').textContent = okLabel;
+            cfmAction = action;
+            document.getElementById('cfm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirm = function() { cfmAction = null; document.getElementById('cfm-modal').classList.add('hidden'); };
+
+        window.runConfirm = function() { const a = cfmAction; closeConfirm(); if (a) a(); };
+
+        window.askCancelReturn = function(id) {
+            const l = appState.logs.find(x => x.id === id);
+            if (!l) return;
+            askConfirm('إلغاء تسجيل العودة؟', l.studentName + '\nهيرجع لقايمة اللي لسه ما رجعوش' + (l.carNumber ? '، ومش هيبقى مسجل على عربية ' + l.carNumber : '') + '.', 'نعم، ألغِ التسجيل', () => cancelStudentReturned(id));
+        };
+
         window.openChangeTime = function(id) {
             const l = appState.logs.find(x => x.id === id);
             if (!l) return;
-            const times = appState.dailyReturnTimes.filter(t => t.active).map(t => t.time);
-            if (!times.length) { toast('لا توجد مواعيد مفعّلة. يضيفها صاحب الشغل.'); return; }
             document.getElementById('time-log-id').value = id;
             document.getElementById('time-info').textContent = l.studentName + ' — الميعاد الحالي: ' + (l.returnTime || '-');
-            const sel = document.getElementById('time-new');
-            sel.innerHTML = times.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-            if (times.includes(l.returnTime)) sel.value = l.returnTime;
+            document.getElementById('time-new').value = FIXED_RETURN_OPTIONS.includes(l.returnTime) ? '' : (l.returnTime || '');
             document.getElementById('time-modal').classList.remove('hidden');
         };
 
@@ -2203,7 +2260,7 @@ let carNo = '';
             const t = gv('time-new');
             if (!l || !t) return;
             l.returnTime = t;
-            l.tripType = inferTripType(t);
+            l.tripType = l.tripType === 'عودة فقط' ? 'عودة فقط' : inferTripType(t);
             saveState();
             populateReturnPageTimeFilter();
             refreshActiveViewsAfterSync();
