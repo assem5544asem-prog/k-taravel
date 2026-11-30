@@ -499,7 +499,7 @@
                         <span class="text-xs font-extrabold text-emerald-400">مسح كود QR للطالب المشترك</span>
                         <div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('sup-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="closeSupCameraManually()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div>
                     </div>
-                    <div id="sup-qr-reader" class="rounded-xl overflow-hidden bg-black mx-auto" style="width:50%;min-width:160px"></div>
+                    <div id="sup-qr-reader" class="rounded-xl overflow-hidden bg-black"></div>
                 </div>
 
                 <div class="flex gap-2">
@@ -622,7 +622,7 @@
                             <span class="text-xs font-extrabold text-emerald-400">وجّه الكاميرا نحو كود QR للطالب</span>
                             <div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('ret-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="stopReturnScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div>
                         </div>
-                        <div id="ret-qr-reader" class="rounded-xl overflow-hidden bg-black mx-auto" style="width:50%;min-width:160px"></div>
+                        <div id="ret-qr-reader" class="rounded-xl overflow-hidden bg-black"></div>
                         <div id="ret-scan-status" class="rounded-xl px-3 py-2 text-sm font-black text-center bg-slate-800 text-slate-300">الكاميرا شغالة — امسح الأكواد ورا بعض</div>
                     </div>
 
@@ -1643,19 +1643,6 @@
             if (box) box.classList.add('hidden');
         };
 
-        // إعدادات مسح أسرع وأوضح: دقة أعلى، بدون قلب الصورة، مربع مسح كبير، والكاشف الأصلي للمتصفح لو متاح
-        function scanCfg() {
-            return {
-                fps: 20,
-                disableFlip: true,
-                qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.85); return { width: m, height: m }; },
-                videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-            };
-        }
-        function newScanner(id) {
-            return new Html5Qrcode(id, { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
-        }
-
         let supCamManualClose = false;
         window.closeSupCameraManually = function() { supCamManualClose = true; stopSupervisorCameraScanner(); };
         // فتح تلقائي لكاميرا تسجيل الذهاب أول ما المشرف يدخل صفحة التسجيل (وضع مشترك)
@@ -1677,10 +1664,10 @@
             window.__supCamFailed = false;
             box.classList.remove('hidden');
             try {
-                supervisorHtml5QrCode = newScanner('sup-qr-reader');
+                supervisorHtml5QrCode = new Html5Qrcode('sup-qr-reader');
                 await supervisorHtml5QrCode.start(
                     { facingMode: 'environment' },
-                    scanCfg(),
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
                     (decodedText) => {
                         const clean = decodedText.trim();
                         const now = Date.now();
@@ -2257,10 +2244,10 @@ function dupToday(match, trip) {
             if (!box.classList.contains('hidden')) { stopReturnScanner(); return; }
             box.classList.remove('hidden');
             try {
-                returnHtml5QrCode = newScanner('ret-qr-reader');
+                returnHtml5QrCode = new Html5Qrcode('ret-qr-reader');
                 await returnHtml5QrCode.start(
                     { facingMode: 'environment' },
-                    scanCfg(),
+                    { fps: 15, qrbox: { width: 240, height: 240 } },
                     (decoded) => handleReturnQr(decoded.trim()),
                     () => {}
                 );
