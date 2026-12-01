@@ -561,58 +561,24 @@
             <div id="sup-card-sub" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-black text-slate-900">تسجيل طالب مشترك</h2>
-                    <button type="button" onclick="toggleSupervisorCameraScanner()"
-                        class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">
-                        مسح QR بالكاميرا
-                    </button>
+                    <button type="button" onclick="toggleSupervisorCameraScanner()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">مسح QR بالكاميرا</button>
                 </div>
-
-                <!-- Supervisor Camera Box -->
-                <div id="sup-qr-camera-box" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-emerald-400">مسح كود QR للطالب المشترك</span>
-                        <div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('sup-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="stopSupervisorCameraScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div>
-                    </div>
-                    <div id="sup-qr-reader" class="rounded-xl overflow-hidden bg-black"></div>
-                </div>
-
                 <div class="flex gap-2">
-                    <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="🔍 ابحث بكود QR أو رقم الهاتف أو الاسم..."
-                        class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
+                    <input id="sup-lookup-input" type="text" oninput="lookupSubscriberLive()" placeholder="🔍 ابحث برقم الهاتف أو الاسم أو QR..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                 </div>
-
-                <div id="sup-selected-subscriber-card" class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">
-                    لم يتم اختيار طالب مشترك بعد. ابحث بكود QR أو الهاتف أو الاسم.
-                </div>
-
                 <form onsubmit="handleSubscriberMorningSubmit(event)" class="space-y-2">
-                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
-                        <label class="block text-xs font-extrabold text-emerald-800 mb-1">دفع الاشتراك</label>
-                        <select id="sub-trip-payment-method" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-black"><option value="cash">كاش فقط</option></select>
+                    <div id="sup-qr-camera-box" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white space-y-2.5">
+                        <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-emerald-400">مسح كود QR للطالب المشترك</span><div class="flex gap-1.5"><button type="button" data-torch onclick="toggleTorch('sup-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-xs font-bold cursor-pointer">🔦 الكشاف</button><button type="button" onclick="stopSupervisorCameraScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-bold cursor-pointer">إغلاق</button></div></div>
+                        <div id="sup-qr-reader" class="rounded-xl overflow-hidden bg-black"></div>
+                        <div class="grid grid-cols-2 gap-2"><div class="rounded-xl border border-emerald-300 bg-emerald-50 p-2 text-emerald-900 text-center font-black text-sm flex items-center justify-center">دفع الاشتراك: كاش</div><button type="submit" class="py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">تسجيل الحضور ✓</button></div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة (اختياري)</label>
-                        <input id="sub-trip-note" type="text" maxlength="80" placeholder="اكتب ملاحظة صغيرة..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs sm:text-sm font-bold outline-none" />
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد الرجوع</label>
-                            <select id="sup-sub-return-time" required onchange="onSubReturnChange()"
-                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
-                        </div>
-                    </div>
-
-                    <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div>
-                        <div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
-                        <div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
-                    </div></div>
-                    <button type="submit"
-                        class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
-                        تأكيد تسجيل الطالب المشترك
-                    </button>
                 </form>
+                <div id="sup-selected-subscriber-card" class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold">لم يتم اختيار طالب بعد.</div>
+                <div><label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة (اختياري)</label><input id="sub-trip-note" type="text" maxlength="80" placeholder="اكتب ملاحظة صغيرة..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs sm:text-sm font-bold outline-none" /></div>
+                <div><label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد الرجوع</label><select id="sup-sub-return-time" required onchange="onSubReturnChange()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
+                <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2"><div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div><div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div><div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div></div></div>
             </div>
+
 
             <!-- Guest Check-in -->
             <div id="sup-card-guest" class="hidden bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
@@ -2263,7 +2229,7 @@ function dupToday(match, trip) {
             if (!q) {
                 selectedSubscriberForTrip = null;
                 card.className = 'p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 font-bold';
-                card.textContent = 'لم يتم اختيار طالب مشترك بعد. ابحث بكود QR أو الهاتف أو الاسم.';
+                card.textContent = 'لم يتم اختيار طالب بعد. ابحث بالاسم أو الهاتف أو QR.';
                 return;
             }
 
