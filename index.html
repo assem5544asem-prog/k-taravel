@@ -365,7 +365,6 @@
 
                     <input id="sub-guardian-input" type="tel" placeholder="رقم ولي الأمر" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                     <input id="sub-faculty-input" type="text" placeholder="الكلية (كتابة يدوية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                    <select id="sub-year-input" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">الفرقة</option><option value="أولى">أولى</option><option value="ثانية">ثانية</option><option value="ثالثة">ثالثة</option><option value="رابعة">رابعة</option><option value="خامسة">خامسة</option></select>
                     <select id="sub-dropoff-input" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                     <div class="space-y-1.5">
                         <div class="text-xs font-extrabold text-slate-600">📅 الأيام اللي بينزلها كل أسبوع</div>
@@ -877,6 +876,8 @@
         let supTripFilter = '';
         let ownerHtml5QrCode = null;
         let supervisorHtml5QrCode = null;
+        let lastSupervisorScanText = '';
+        let lastSupervisorScanAt = 0;
 
         function getTodayStr() {
             const d = new Date();
@@ -953,15 +954,9 @@
             };
         }
 
-        const LOCAL_CACHE_KEY = 'ak_travel_offline_cache_v1';
-        function loadState() {
-            appState = createDefaultState();
-            try { const cached = JSON.parse(localStorage.getItem(LOCAL_CACHE_KEY) || 'null'); if (cached && Array.isArray(cached.users) && Array.isArray(cached.logs)) appState = normalizeLoadedState(cached); } catch (e) {}
-        }
-        function saveState() {
-            try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(appState)); localStorage.setItem(LOCAL_CACHE_KEY + '_pending', '1'); } catch (e) {}
-            scheduleCloudSync();
-        }
+        function loadState() { appState = createDefaultState(); }
+
+        function saveState() { scheduleCloudSync(); }
 
         const SUPABASE_URL = 'https://zkkkmgmjmyneftygzsjh.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro';
@@ -1003,9 +998,6 @@
             cloudSaveTimer = setTimeout(() => pushStateToCloud(appState), 120);
         }
 
-        window.addEventListener('online', () => { if (cloudUser) initLiveCloudSync(); setSyncStatus('عاد الاتصال — جاري المزامنة', 'syncing'); });
-        window.addEventListener('offline', () => setSyncStatus('أوفلاين — الحفظ على الجهاز', 'offline'));
-
         function applyRemoteState(text) {
             try {
                 const remoteObj = normalizeLoadedState(JSON.parse(text));
@@ -1013,16 +1005,7 @@
                 if (remoteSerialized !== JSON.stringify(appState)) {
                     isApplyingRemoteSnapshot = true;
                     appState = remoteObj;
-                    if (currentUser && currentUser.role === 'supervisor') {
-                        const activeAccount = appState.users.find(u => u.id === currentUser.id);
-                        if (!activeAccount || activeAccount.active === false) {
-                            isApplyingRemoteSnapshot = false;
-                            window.logoutUser({ local: true });
-                            const errEl = document.getElementById('login-error');
-                            if (errEl) { errEl.textContent = 'تم إيقاف أو حذف حسابك بواسطة الإدارة.'; errEl.classList.remove('hidden'); }
-                            return;
-                        }
-                    }
+                    
                     refreshActiveViewsAfterSync();
                     isApplyingRemoteSnapshot = false;
                 }
@@ -1039,11 +1022,8 @@
                 const { data, error } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
                 if (error) throw error;
                 cloudReady = true;
-                const pendingOffline = (() => { try { return localStorage.getItem(LOCAL_CACHE_KEY + '_pending') === '1'; } catch(e) { return false; } })();
-                if (pendingOffline) await pushStateToCloud(appState);
-                else if (data && data.payload_json) applyRemoteState(data.payload_json);
+                if (data && data.payload_json) applyRemoteState(data.payload_json);
                 else await pushStateToCloud(appState);
-                try { localStorage.removeItem(LOCAL_CACHE_KEY + '_pending'); } catch(e) {}
 
                 if (cloudChannel) sb.removeChannel(cloudChannel);
                 cloudChannel = sb.channel('app_state_live')
@@ -1102,8 +1082,6 @@
             completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
             joinSessionGuard(authUser.id, !!isRestore);
             await initLiveCloudSync();
-            const accountRecord = appState.users.find(u => u.id === authUser.id);
-            if (accountRecord && accountRecord.active === false) { window.__loginErr = 'تم إيقاف هذا الحساب بواسطة الإدارة.'; await sb.auth.signOut(); cloudUser = null; currentUser = null; return false; }
             if (cloudReady && !appState.users.some(u => u.id === currentUser.id)) {
                 appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
                 saveState();
@@ -1363,15 +1341,22 @@
                 </div>`).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">لا توجد مواعيد مسجلة في هذا اليوم.</div>';
         }
 
-        // حذف الشات والملاحظات بتاعة الأيام السابقة (بيتنفذ كل يوم تلقائيًا)
+        // مسح سجلات اليوم السابق تلقائيًا عند بداية يوم جديد (رحلات + معاملات دفع يومية + شات + ملاحظات)
+        // يتم الاحتفاظ بإجمالي مدفوعات الاشتراك (totalPaid) وسجل المشتركين الأساسي.
         function purgeDailyData() {
             if (!cloudReady || !cloudUser || !appState) return;
             const today = getTodayStr();
             let changed = false;
-            const msgs = (appState.chatMessages || []).filter(m => m.date === today);
+            const keepToday = (arr) => (arr || []).filter(x => x.date === today);
+            const freshLogs = keepToday(appState.logs);
+            if (freshLogs.length !== (appState.logs || []).length) { appState.logs = freshLogs; changed = true; }
+            const msgs = keepToday(appState.chatMessages);
             if (msgs.length !== (appState.chatMessages || []).length) { appState.chatMessages = msgs; changed = true; }
             if (appState.note && appState.note.date !== today) { appState.note = null; changed = true; }
-            appState.logs.forEach(l => { if (l.note && l.date !== today) { delete l.note; changed = true; } });
+            appState.subscribers.forEach(sub => {
+                const payments = keepToday(sub.payments);
+                if (payments.length !== (sub.payments || []).length) { sub.payments = payments; changed = true; }
+            });
             if (changed) { saveState(); refreshActiveViewsAfterSync(); }
         }
 
@@ -1769,7 +1754,6 @@
                 phone,
                 guardianPhone: gv('sub-guardian-input'),
                 faculty: gv('sub-faculty-input'),
-                year: gv('sub-year-input'),
                 dropoff: gv('sub-dropoff-input'),
                 subscriptionPrice: Math.max(0, Number(gv('sub-price-input')) || 0),
                 days: getPickedDays('sub-days-picker'),
@@ -2108,9 +2092,13 @@
                     { fps: 10, qrbox: { width: 220, height: 220 } },
                     (decodedText) => {
                         const clean = decodedText.trim();
-                        document.getElementById('sup-lookup-input').value = clean;
+                        const now = Date.now();
+                        if (clean === lastSupervisorScanText && now - lastSupervisorScanAt < 1800) return;
+                        lastSupervisorScanText = clean; lastSupervisorScanAt = now;
+                        const lookup = document.getElementById('sup-lookup-input');
+                        lookup.value = clean;
                         lookupSubscriberLive();
-                        stopSupervisorCameraScanner();
+                        // الكاميرا تفضل مفتوحة لتسجيل الطلاب التاليين بدون إعادة تشغيلها.
                     },
                     () => {}
                 );
@@ -2155,7 +2143,7 @@
             if (appState.users.some(u => u.username === username)) { toast('اسم المستخدم موجود بالفعل.'); return; }
             try {
                 const res = await callManageUsers({ action: 'create', name, username, password });
-                appState.users.push({ id: res.id, name, username, role: 'supervisor', active: true });
+                appState.users.push({ id: res.id, name, username, role: 'supervisor' });
                 ['name', 'user', 'pass'].forEach(k => document.getElementById('new-sup-' + k).value = '');
                 saveState();
                 renderAccountsLists();
@@ -2163,14 +2151,6 @@
             } catch (err) {
                 toast('تعذّر إنشاء الحساب: ' + err.message);
             }
-        };
-
-        window.toggleSupervisorActive = function(userId, active) {
-            const target = appState.users.find(u => u.id === userId && u.role === 'supervisor');
-            if (!target) return;
-            target.active = !!active;
-            saveState(); renderAccountsLists();
-            toast(active ? 'تم تفعيل المشرف.' : 'تم إيقاف المشرف.');
         };
 
         window.deleteUserAccount = async function(userId) {
@@ -2216,7 +2196,6 @@
                             <div class="text-xs text-slate-500 font-bold truncate" dir="ltr" style="text-align:right">@${esc(s.username)}</div>
                         </div>
                     </div>
-                    <label class="flex items-center gap-1 text-[11px] font-bold"><input type="checkbox" ${s.active === false ? '' : 'checked'} onchange="toggleSupervisorActive('${s.id}', this.checked)" /> تفعيل</label>
                     <button onclick="deleteUserAccount('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer shrink-0">حذف</button>
                 </div>
             `).join('') : '<div class="text-center text-xs text-slate-400 font-bold py-6">لا يوجد مشرفون بعد.</div>';
