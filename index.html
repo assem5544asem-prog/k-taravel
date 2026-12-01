@@ -592,11 +592,6 @@
                             <select id="sup-sub-return-time" required onchange="onSubReturnChange()"
                                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                         </div>
-                        <div>
-                            <label class="block text-xs font-extrabold text-emerald-700 mb-1">خانة الدفع للمشترك (ج.م)</label>
-                            <input id="sup-sub-paid-input" type="number" min="0" step="0.5" value="0" required
-                                class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs sm:text-sm font-black text-emerald-900 outline-none focus:border-emerald-600" />
-                        </div>
                     </div>
 
                     <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
@@ -604,8 +599,6 @@
                         <div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
                         <div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
                     </div></div>
-                    <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">طريقة الدفع</label><select id="sub-pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="إنستا لقاسم">إنستا لقاسم</option><option value="إنستا لأحمد">إنستا لأحمد</option></select></div>
-                    <input id="sub-note-input" type="text" maxlength="80" placeholder="📝 ملاحظة صغيرة على الطالب (اختياري)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm font-bold outline-none focus:border-amber-500" />
                     <button type="submit"
                         class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
                         تأكيد تسجيل الطالب المشترك
@@ -761,7 +754,9 @@
             <div id="pay-info" class="text-xs font-bold text-slate-600"></div>
             <input id="pay-id" type="hidden" />
             <input id="pay-amount" type="number" min="1" step="0.5" required placeholder="المبلغ المدفوع (ج.م)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" style="width:100%" />
-            <select id="pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="إنستا لقاسم">إنستا لقاسم</option><option value="إنستا لأحمد">إنستا لأحمد</option></select>
+            <label for="pay-method" class="block text-xs font-extrabold text-slate-700">طريقة الدفع</label>
+            <select id="pay-method" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="كاش">كاش</option><option value="إنستا لقاسم">إنستا لقاسم</option><option value="إنستا لأحمد">إنستا لأحمد</option></select>
+            <input id="pay-note" type="text" maxlength="80" placeholder="📝 ملاحظة على الدفعة (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm font-bold outline-none focus:border-amber-500" />
             <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل الدفعة</button>
         </form>
     </div>
@@ -1789,6 +1784,7 @@
             document.getElementById('pay-id').value = id;
             document.getElementById('pay-amount').value = '';
             document.getElementById('pay-method').value = 'كاش';
+            const pn = document.getElementById('pay-note'); if (pn) pn.value = ''; 
             document.getElementById('pay-info').textContent = viewRole() !== 'owner' ? sub.name : `${sub.name} — المدفوع: ${t} ج.م` + (p > 0 ? ` | سعر الاشتراك: ${p} ج.م | المتبقي: ${Math.max(0, p - t)} ج.م` : ' | لم يُحدد سعر الاشتراك بعد');
             document.getElementById('pay-modal').classList.remove('hidden');
         };
@@ -1803,7 +1799,7 @@
             if (!sub || amount <= 0) return;
             sub.totalPaid = (Number(sub.totalPaid) || 0) + amount;
             sub.payments = sub.payments || [];
-            sub.payments.push({ id: 'pay-' + Date.now(), date: getTodayStr(), time: getNowTimeStr(), amount, by: currentUser.name, byId: currentUser.id, role: viewRole(), method: gv('pay-method') });
+            sub.payments.push({ id: 'pay-' + Date.now(), date: getTodayStr(), time: getNowTimeStr(), amount, by: currentUser.name, byId: currentUser.id, role: viewRole(), method: gv('pay-method'), note: gv('pay-note') });
             saveState();
             refreshActiveViewsAfterSync();
             closePayModal();
@@ -2297,7 +2293,7 @@ function dupToday(match, trip) {
                 return;
             }
             const returnTime = document.getElementById('sup-sub-return-time').value;
-            const paidAmount = Math.max(0, Number(document.getElementById('sup-sub-paid-input').value) || 0);
+            const paidAmount = 0; // الدفع يتم من زر دفع الاشتراك منفصلًا
 
 let carNo = '', wentNow = false, finalTime = returnTime;
             if (returnTime === 'عودة فقط') {
@@ -2317,9 +2313,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             }
             if (dupToday(l => l.subscriberId === selectedSubscriberForTrip.id, inferTripType(returnTime))) { toast('هذا الطالب مسجّل اليوم بالفعل (التسجيل مرة واحدة فقط).'); return; }
             const subRecord = appState.subscribers.find(s => s.id === selectedSubscriberForTrip.id);
-            if (subRecord && paidAmount > 0) {
-                subRecord.totalPaid = (Number(subRecord.totalPaid) || 0) + paidAmount;
-            }
+            // تسجيل الرحلة لا يسجل دفعة مالية
 
             appState.logs.unshift({
                 id: 'log-' + Date.now(),
@@ -2331,8 +2325,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 phone: selectedSubscriberForTrip.phone,
                 university: selectedSubscriberForTrip.university,
                 qrCode: selectedSubscriberForTrip.qrCode,
-                note: gv('sub-note-input'),
-                payMethod: paidAmount > 0 ? gv('sub-pay-method') : '',
+                note: '',
+                payMethod: '',
                 guardianPhone: selectedSubscriberForTrip.guardianPhone || '',
                 faculty: selectedSubscriberForTrip.faculty || '',
                 dropoff: selectedSubscriberForTrip.dropoff || '',
@@ -2347,9 +2341,6 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 returnedBy: wentNow ? currentUser.name : null
             });
 
-            document.getElementById('sup-sub-paid-input').value = '0';
-            document.getElementById('sub-note-input').value = '';
-            document.getElementById('sub-pay-method').value = 'كاش';
             document.getElementById('sub-went').value = '';
             document.getElementById('sub-car-wrap').classList.add('hidden');
             document.getElementById('sub-rotime-wrap').classList.add('hidden');
