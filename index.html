@@ -586,6 +586,14 @@
                 </div>
 
                 <form onsubmit="handleSubscriberMorningSubmit(event)" class="space-y-2">
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+                        <label class="block text-xs font-extrabold text-emerald-800 mb-1">دفع الاشتراك</label>
+                        <select id="sub-trip-payment-method" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-black"><option value="cash">كاش فقط</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة (اختياري)</label>
+                        <input id="sub-trip-note" type="text" maxlength="80" placeholder="اكتب ملاحظة صغيرة..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs sm:text-sm font-bold outline-none" />
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد الرجوع</label>
@@ -2273,17 +2281,8 @@ function dupToday(match, trip) {
             }
 
             selectedSubscriberForTrip = match;
-            card.className = 'p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-slate-900 space-y-1';
-            card.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="font-black text-sm text-blue-900">${match.name}</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-blue-700 text-white text-[11px] font-extrabold">مشترك</span>
-                </div>
-                <div class="font-bold text-slate-700">الجامعة: <span class="font-black">${match.university}</span> | الهاتف: ${match.phone}</div>
-                <div class="font-bold text-slate-600">كود QR: <span class="font-mono font-black">${match.qrCode}</span></div>
-                <div class="font-bold text-slate-600">${match.faculty ? 'الكلية: ' + esc(match.faculty) + ' | ' : ''}${match.dropoff ? 'النزول: ' + esc(match.dropoff) : ''}</div>
-                <div class="pt-1 flex flex-wrap items-center gap-2">${telBtn(match.phone, 'اتصال بالطالب')}<button type="button" onclick="openAddPayment('${match.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-extrabold cursor-pointer">💰 دفع اشتراك</button></div>
-            `;
+            card.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-900 font-black';
+            card.textContent = match.name;
         };
 
         window.handleSubscriberMorningSubmit = function(e) {
@@ -2325,8 +2324,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 phone: selectedSubscriberForTrip.phone,
                 university: selectedSubscriberForTrip.university,
                 qrCode: selectedSubscriberForTrip.qrCode,
-                note: '',
-                payMethod: '',
+                note: (document.getElementById('sub-trip-note')?.value || '').trim(),
+                payMethod: gv('sub-trip-payment-method') || 'cash',
                 guardianPhone: selectedSubscriberForTrip.guardianPhone || '',
                 faculty: selectedSubscriberForTrip.faculty || '',
                 dropoff: selectedSubscriberForTrip.dropoff || '',
@@ -2346,6 +2345,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             document.getElementById('sub-rotime-wrap').classList.add('hidden');
             document.getElementById('sub-time').value = '';
             document.getElementById('sup-lookup-input').value = '';
+            const tripNoteInput = document.getElementById('sub-trip-note'); if (tripNoteInput) tripNoteInput.value = '';
+            const tripPaySelect = document.getElementById('sub-trip-payment-method'); if (tripPaySelect) tripPaySelect.value = 'cash';
             selectedSubscriberForTrip = null;
             lookupSubscriberLive();
             saveState();
