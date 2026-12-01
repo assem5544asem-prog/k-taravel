@@ -2323,7 +2323,7 @@ function dupToday(match, trip) {
             inp.value = '';
             saveState();
             refreshActiveViewsAfterSync();
-            toast('تم تسجيل دفع ' + amount + ' ج.م كاش — ' + sub.name);
+            toast('تم تسجيل دفع ' + amount + ' ج.م كاش بنجاح — ' + sub.name);
         };
 
         window.handleSubscriberMorningSubmit = function(e) {
@@ -2369,7 +2369,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 university: selectedSubscriberForTrip.university,
                 qrCode: selectedSubscriberForTrip.qrCode,
                 note: (document.getElementById('sub-trip-note')?.value || '').trim(),
-                payMethod: gv('sub-trip-payment-method') || 'cash',
+                payMethod: 'cash',
                 guardianPhone: selectedSubscriberForTrip.guardianPhone || '',
                 faculty: selectedSubscriberForTrip.faculty || '',
                 year: selectedSubscriberForTrip.year || '',
@@ -2647,7 +2647,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             if (inp) inp.value = '';
             saveState();
             refreshActiveViewsAfterSync();
-            toast('تم تسجيل دفع ' + amount + ' ج.م كاش — ' + sub.name);
+            toast('تم تسجيل دفع ' + amount + ' ج.م كاش بنجاح — ' + sub.name);
         };
 
         function renderSupervisorRoster() {
@@ -2819,7 +2819,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             inp.value = '';
             refreshActiveViewsAfterSync();
             try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
-            toast('تم تسجيل دفع ' + amount + ' ج.م كاش — ' + sub.name);
+            toast('تم تسجيل دفع ' + amount + ' ج.م كاش بنجاح — ' + sub.name);
         };
 
         window.openReturnScanPayment = function() {
