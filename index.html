@@ -2191,6 +2191,16 @@
                 populateSupervisorFilter();
             } catch (err) {
                 toast('تعذّر الحذف: ' + err.message);
+                // الحساب مش متسجّل كمشرف على السيرفر: نعرض إزالته من القايمة بس، وحذفه الفعلي من Supabase → Authentication → Users
+                if (/مسموح|not found|غير موجود|not allowed|only/i.test(String(err.message))) {
+                    if (confirm(`السيرفر رفض حذف (${target.name}).\nتشيله من القايمة هنا بس؟\n(احذف حسابه من Supabase → Authentication → Users عشان يتمسح نهائيًا)`)) {
+                        appState.users = appState.users.filter(u => u.id !== userId);
+                        saveState();
+                        renderAccountsLists();
+                        populateSupervisorFilter();
+                        toast('تم إزالة ' + target.name + ' من القايمة بنجاح.');
+                    }
+                }
             }
         };
 
