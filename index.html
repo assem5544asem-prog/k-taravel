@@ -860,6 +860,49 @@
         let selectedSubscriberForTrip = null;
         let ownerTripFilter = '';
         let supTripFilter = '';
+        let uiSupPage = 'morning', uiOwnerTab = 'logs', uiMorningMode = 'sub';
+        const UI_KEY = 'ak_ui_v1';
+
+        function saveUi() {
+            if (!currentUser) return;
+            try {
+                localStorage.setItem(UI_KEY, JSON.stringify({
+                    uid: currentUser.id, ownerAsSup: !!ownerAsSup, sup: uiSupPage, owner: uiOwnerTab, mode: uiMorningMode,
+                    uni: document.getElementById('sup-return-uni-filter')?.value || '',
+                    time: document.getElementById('sup-return-time-filter')?.value || '',
+                    trip: supTripFilter || ''
+                }));
+            } catch (e) {}
+        }
+
+        function readSavedUi(uid) {
+            try { const u = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); return u && u.uid === uid ? u : null; } catch (e) { return null; }
+        }
+
+        function restoreUi(u) {
+            if (!u || !currentUser) return;
+            try {
+                if (currentUser.role === 'owner' && u.ownerAsSup) switchToSupervisorMode();
+                if (viewRole() === 'owner') {
+                    if (u.owner && document.getElementById('owner-tab-' + u.owner)) switchOwnerTab(u.owner);
+                } else {
+                    if (u.sup && document.getElementById('sup-page-' + u.sup)) switchSupervisorPage(u.sup);
+                    if (u.mode) switchMorningMode(u.mode);
+                    const uni = document.getElementById('sup-return-uni-filter'); if (uni && u.uni) uni.value = u.uni;
+                    const tf = document.getElementById('sup-return-time-filter'); if (tf && u.time) tf.value = u.time;
+                    if (u.trip) setSupTripFilter(u.trip);
+                    renderSupervisorRoster();
+                }
+            } catch (e) { console.warn('restoreUi', e); }
+            saveUi();
+        }
+
+        // حفظ فوري لأي تعديل لسه ما اتبعتش عند إغلاق الصفحة أو الريفرش
+        function flushPendingSave() {
+            if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; try { pushStateToCloud(appState); } catch (e) {} }
+        }
+        window.addEventListener('pagehide', flushPendingSave);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
         let ownerHtml5QrCode = null;
         let supervisorHtml5QrCode = null;
         let lastSupervisorScanText = '';
@@ -1062,6 +1105,7 @@
         const toEmail = (u) => u.includes('@') ? u : `${u.toLowerCase()}@ak-travel.app`;
 
         async function startSession(authUser, isRestore) {
+            const savedUi = isRestore ? readSavedUi(authUser.id) : null;
             const role = authUser.app_metadata?.role;
             if (role !== 'owner' && role !== 'supervisor') { window.__loginErr = 'الحساب موجود لكن بدون دور (owner/supervisor). شغّل ملف SQL.'; await sb.auth.signOut(); return false; }
             cloudUser = authUser;
@@ -1069,6 +1113,7 @@
             completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
             joinSessionGuard(authUser.id, !!isRestore);
             await initLiveCloudSync();
+            if (savedUi) restoreUi(savedUi);
             if (cloudReady && !appState.users.some(u => u.id === currentUser.id)) {
                 appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
                 saveState();
@@ -1141,6 +1186,7 @@
             stopOwnerCameraScanner();
             ownerAsSup = true;
             applyViewMode();
+            saveUi();
         };
 
         window.switchToOwnerMode = function() {
@@ -1149,6 +1195,7 @@
             stopReturnScanner();
             ownerAsSup = false;
             applyViewMode();
+            saveUi();
         };
 
         // ==================== جلسة واحدة فقط لكل حساب ====================
@@ -1227,7 +1274,7 @@
             cloudUser = null;
             cloudReady = false;
             try { await (localOnly ? sb.auth.signOut({ scope: 'local' }) : sb.auth.signOut()); } catch (e) {}
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(UI_KEY); } catch (e) {}
             appState = createDefaultState();
             stopOwnerCameraScanner();
             stopSupervisorCameraScanner();
@@ -1328,27 +1375,13 @@
                 </div>`).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">لا توجد مواعيد مسجلة في هذا اليوم.</div>';
         }
 
-        // مسح سجلات اليوم السابق تلقائيًا عند بداية يوم جديد (رحلات + معاملات دفع يومية + شات + ملاحظات)
-        // يتم الاحتفاظ بإجمالي مدفوعات الاشتراك (totalPaid) وسجل المشتركين الأساسي.
-        function purgeDailyData() {
-            if (!cloudReady || !cloudUser || !appState) return;
-            const today = getTodayStr();
-            let changed = false;
-            const keepToday = (arr) => (arr || []).filter(x => x.date === today);
-            const freshLogs = keepToday(appState.logs);
-            if (freshLogs.length !== (appState.logs || []).length) { appState.logs = freshLogs; changed = true; }
-            const msgs = keepToday(appState.chatMessages);
-            if (msgs.length !== (appState.chatMessages || []).length) { appState.chatMessages = msgs; changed = true; }
-            if (appState.note && appState.note.date !== today) { appState.note = null; changed = true; }
-            appState.subscribers.forEach(sub => {
-                const payments = keepToday(sub.payments);
-                if (payments.length !== (sub.payments || []).length) { sub.payments = payments; changed = true; }
-            });
-            if (changed) { saveState(); refreshActiveViewsAfterSync(); }
-        }
+        // لا يتم مسح أي بيانات عند تغيّر التاريخ: السجلات والدفعات والشات والأرشيف كلها بتتحفظ بتواريخها،
+        // والشاشات اليومية بتعرض بيانات اليوم الحالي بس بالفلترة حسب التاريخ.
+        function purgeDailyData() { /* محفوظ دائمًا — لا مسح تلقائي */ }
 
         // ==================== OWNER TABS & KPIs ====================
         window.switchOwnerTab = function(tabName) {
+            uiOwnerTab = tabName; saveUi();
             stopOwnerCameraScanner();
             document.querySelectorAll('.owner-tab-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`owner-tab-${tabName}`).classList.remove('hidden');
@@ -2196,6 +2229,7 @@
 
         // ==================== SUPERVISOR PAGES & CHECK-INS ====================
         window.switchSupervisorPage = function(pageName) {
+            uiSupPage = pageName; saveUi();
             if (pageName !== 'morning') stopSupervisorCameraScanner();
             if (pageName !== 'return') stopReturnScanner();
             document.querySelectorAll('.sup-page-panel').forEach(el => el.classList.add('hidden'));
@@ -2556,7 +2590,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         }
 
         window.setSupTripFilter = function(val) {
-            supTripFilter = val;
+            supTripFilter = val; saveUi();
             document.querySelectorAll('.sup-trip-pill').forEach(btn => {
                 if (btn.dataset.supTripPill === val) {
                     btn.className = 'sup-trip-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-700 text-white cursor-pointer';
@@ -2605,6 +2639,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const sel = document.getElementById('sup-return-time-filter');
             if (!sel) return;
             sel.value = sel.value === t ? '' : t;
+            saveUi();
             renderSupervisorRoster();
         };
 
@@ -2863,6 +2898,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         window.onReturnFilterChange = function() {
             if (supOnlyLogId) { supOnlyLogId = ''; document.getElementById('sup-return-search').value = ''; }
+            saveUi();
             renderSupervisorRoster();
         };
 
@@ -2950,6 +2986,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         };
 
         window.switchMorningMode = function(m) {
+            uiMorningMode = m; saveUi();
             document.getElementById('sup-card-sub').classList.toggle('hidden', m !== 'sub');
             document.getElementById('sup-card-guest').classList.toggle('hidden', m !== 'guest');
             const on = 'py-2 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow';
@@ -3082,7 +3119,6 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const text = input.value.trim();
             if (!text || !currentUser) return;
 
-            appState.chatMessages = appState.chatMessages.filter(m => m.date === getTodayStr());
             appState.chatMessages.push({
                 id: 'msg-' + Date.now(),
                 date: getTodayStr(),
