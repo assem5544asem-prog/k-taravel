@@ -589,7 +589,10 @@
             <div id="sup-card-sub" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-sm space-y-2">
                 <div class="flex gap-1.5">
                     <div class="relative flex-1 min-w-0">
-                        <input id="sup-lookup-input" type="text" autocomplete="off" oninput="lookupSubscriberLive()" placeholder="🔍 اسم / تليفون / QR" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-blue-600" />
+                        <div class="flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden focus-within:border-blue-600" dir="ltr">
+                            <span class="px-3 py-2 bg-blue-700 text-white text-sm font-black select-none">AK</span>
+                            <input id="sup-lookup-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="lookupSubscriberLive()" placeholder="رقم التليفون أو رقم QR" class="flex-1 min-w-0 px-3 py-2 text-sm font-bold bg-white outline-none" />
+                        </div>
                         <div id="sup-lookup-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto"></div>
                     </div>
                     <button type="button" onclick="toggleSupervisorCameraScanner()" title="كاميرا QR" class="px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-lg cursor-pointer shrink-0">📷</button>
@@ -604,7 +607,10 @@
                         <select id="sup-sub-return-time" required onchange="onSubReturnChange()" aria-label="اختيار ميعاد العودة" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-blue-600"></select>
                         <button type="button" onclick="toggleSubNote()" title="ملاحظة" class="w-10 rounded-xl bg-slate-100 text-lg cursor-pointer shrink-0">📝</button>
                     </div>
-                    <input id="sub-trip-note" type="text" maxlength="80" placeholder="📝 اكتب ملاحظة صغيرة..." class="hidden w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-sm font-bold outline-none" />
+                    <div id="sub-note-row" class="hidden"><div class="flex gap-1.5">
+                        <input id="sub-trip-note" type="text" maxlength="80" oninput="onSubNoteInput()" placeholder="📝 اكتب ملاحظة صغيرة..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-sm font-bold outline-none" />
+                        <button type="button" onclick="saveSubNote(true)" class="px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black cursor-pointer shrink-0">💾 تسجيل</button>
+                    </div></div>
                     <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2"><div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div><div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div><div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div></div></div>
                     <div class="flex gap-1.5">
                         <input id="sub-cash-amount" type="number" min="1" step="0.5" inputmode="decimal" placeholder="💰 المبلغ كاش (ج.م)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 text-sm font-black outline-none focus:border-emerald-600" />
@@ -671,23 +677,13 @@
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <span id="ret-car-chip" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">⚠️ اختر العربية</span>
                                 <button type="button" data-torch onclick="toggleTorch('ret-qr-reader', this)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-black cursor-pointer">🔦 الكشاف</button>
+                                <button id="ret-cam-toggle" type="button" onclick="toggleReturnCamera()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">إغلاق</button>
                             </div>
                         </div>
                         <div id="ret-viewfinder">
                             <div id="ret-qr-reader"></div>
                             <div class="ret-scanline"></div>
                             <div id="ret-cam-flash" class="ret-flash"></div>
-                        </div>
-                        <div class="p-3.5 space-y-2.5">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div id="ret-selected-card" class="rounded-2xl bg-white text-slate-900 px-4 py-2.5 text-base font-black text-right">اسم الطالب</div>
-                                <div id="ret-pay-info" class="rounded-2xl bg-white text-slate-900 px-4 py-2.5 text-base font-black text-right">دفع الاشتراك: كاش</div>
-                            </div>
-                            <div id="ret-pay-row" class="hidden flex items-center gap-2">
-                                <input id="ret-pay-amount" type="number" min="1" step="0.5" inputmode="decimal" placeholder="المبلغ (ج.م)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white text-slate-900 text-sm font-black outline-none" />
-                                <button id="ret-pay-btn" type="button" onclick="saveReturnCashPayment()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer shrink-0">💰 دفع كاش</button>
-                                <button type="button" onclick="openReturnScanPayment()" title="إنستا / ملاحظة" class="px-3 py-2.5 rounded-xl bg-slate-700 text-white text-sm font-black cursor-pointer shrink-0">⋯</button>
-                            </div>
                         </div>
                     </div>
 
@@ -2211,8 +2207,9 @@
                         if (clean === lastSupervisorScanText && now - lastSupervisorScanAt < 1800) return;
                         lastSupervisorScanText = clean; lastSupervisorScanAt = now;
                         const lookup = document.getElementById('sup-lookup-input');
-                        lookup.value = clean;
-                        supPickedId = '';
+                        const hit = appState.subscribers.find(s => s.qrCode && s.qrCode.trim().toLowerCase() === clean.toLowerCase());
+                        lookup.value = hit ? (qrNumber(hit.qrCode) || phoneDigits(hit.phone)) : clean.replace(/\D/g, '');
+                        supPickedId = hit ? hit.id : '';
                         lookupSubscriberLive();
                         try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
                         // الكاميرا تفضل مفتوحة لتسجيل الطلاب التاليين بدون إعادة تشغيلها.
@@ -2338,7 +2335,7 @@
             if ((prevPage === 'return') !== (pageName === 'return')) resetSupCar();
             document.querySelectorAll('.sup-page-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`sup-page-${pageName}`).classList.remove('hidden');
-            if (pageName === 'return') startReturnScanner();
+            if (pageName === 'return') { retUserClosed = false; startReturnScanner(); }
 
             document.querySelectorAll('.sup-page-btn').forEach(btn => {
                 if (btn.dataset.supPage === pageName) {
@@ -2386,28 +2383,62 @@ function dupToday(match, trip) {
         let supPickedId = '';
 
         window.toggleSubNote = function() {
-            const n = document.getElementById('sub-trip-note');
-            n.classList.toggle('hidden');
-            if (!n.classList.contains('hidden')) n.focus();
+            const row = document.getElementById('sub-note-row');
+            row.classList.toggle('hidden');
+            if (!row.classList.contains('hidden')) document.getElementById('sub-trip-note').focus();
+        };
+
+        // الملاحظة بتتسجل على طول: لو الطالب ليه رحلة النهارده بتتحفظ عليها فورًا،
+        // ولو لسه ما اتسجلش ذهاب بتتحفظ مؤقتًا وتتسجل معاه أول ما تدوس تسجيل الذهاب
+        const subNotePending = {};
+        let subNoteFor = '', subNoteTimer = null;
+
+        window.saveSubNote = function(manual) {
+            const m = selectedSubscriberForTrip; if (!m) { if (manual) toast('اختر الطالب أولًا.'); return; }
+            const text = (document.getElementById('sub-trip-note').value || '').trim();
+            const log = appState.logs.find(l => l.date === getTodayStr() && l.subscriberId === m.id);
+            if (log) {
+                if (text) log.note = text; else delete log.note;
+                saveState();
+                refreshActiveViewsAfterSync();
+                if (manual) toast(text ? 'تم تسجيل الملاحظة على ' + m.name : 'تم مسح الملاحظة');
+            } else {
+                subNotePending[m.id] = text;
+                if (manual) toast(text ? 'الملاحظة اتحفظت — هتتسجل مع تسجيل الذهاب' : 'تم مسح الملاحظة');
+            }
+        };
+
+        window.onSubNoteInput = function() {
+            clearTimeout(subNoteTimer);
+            subNoteTimer = setTimeout(() => saveSubNote(false), 700);
         };
 
         function renderSelectedSubscriber(m) {
             const card = document.getElementById('sup-selected-subscriber-card');
             const form = document.getElementById('sub-checkin-form');
             if (!card || !form) return;
-            if (!m) { card.className = 'hidden'; card.innerHTML = ''; form.classList.add('hidden'); return; }
+            if (!m) { card.className = 'hidden'; card.innerHTML = ''; form.classList.add('hidden'); subNoteFor = ''; return; }
             const done = appState.logs.some(l => l.date === getTodayStr() && l.subscriberId === m.id);
-            const chips = [m.university, m.faculty, m.year ? 'الفرقة ' + m.year : ''].filter(Boolean).map(t => `<span class="px-1.5 py-0.5 rounded-md bg-white/70 text-slate-600 text-[11px] font-extrabold">${esc(t)}</span>`).join('');
             card.className = 'px-3 py-2 rounded-xl border ' + (done ? 'bg-amber-50 border-amber-300' : 'bg-blue-50 border-blue-200');
-            card.innerHTML = `<div class="font-black text-slate-900 text-base leading-tight">${esc(m.name)}</div>${chips ? `<div class="flex flex-wrap gap-1 mt-1">${chips}</div>` : ''}${done ? '<div class="text-[11px] font-extrabold text-amber-800 mt-1">⚠️ مسجّل اليوم بالفعل</div>' : ''}`;
+            card.innerHTML = `<div class="font-black text-slate-900 text-base leading-tight">${esc(m.name)}</div>${done ? '<div class="text-[11px] font-extrabold text-amber-800 mt-1">⚠️ مسجّل اليوم بالفعل</div>' : ''}`;
             form.classList.remove('hidden');
+            if (subNoteFor !== m.id) {
+                subNoteFor = m.id;
+                const todayLog = appState.logs.find(l => l.date === getTodayStr() && l.subscriberId === m.id);
+                const t = (todayLog && todayLog.note) || subNotePending[m.id] || '';
+                document.getElementById('sub-trip-note').value = t;
+                document.getElementById('sub-note-row').classList.toggle('hidden', !t);
+            }
         }
+
+        function phoneDigits(p) { return String(p || '').replace(/\D/g, ''); }
+        function qrNumber(c) { return String(c || '').trim().toUpperCase().replace(/^AK/, '').replace(/\D/g, ''); }
 
         window.pickSubscriberForTrip = function(id) {
             const m = appState.subscribers.find(x => x.id === id);
             if (!m) return;
             supPickedId = id;
-            document.getElementById('sup-lookup-input').value = m.name;
+            document.getElementById('sup-lookup-input').value = phoneDigits(m.phone) || qrNumber(m.qrCode);
             lookupSubscriberLive();
         };
 
@@ -2416,19 +2447,21 @@ function dupToday(match, trip) {
             const card = document.getElementById('sup-selected-subscriber-card');
             const sug = document.getElementById('sup-lookup-suggest');
             if (!inp || !card) return;
-            const raw = inp.value.trim(), q = raw.toLowerCase();
+            // البحث بالرقم بس: تليفون أو QR (الـ AK ثابتة قدام الخانة)
+            const raw = inp.value.replace(/\D/g, '');
+            if (inp.value !== raw) inp.value = raw;
             const hideSug = () => { if (sug) { sug.classList.add('hidden'); sug.innerHTML = ''; } };
+            const noZ = (s) => String(s).replace(/^0+/, '');
 
             if (supPickedId) {
                 const m = appState.subscribers.find(x => x.id === supPickedId);
-                if (m && m.name === raw) { selectedSubscriberForTrip = m; hideSug(); renderSelectedSubscriber(m); return; }
+                if (m && (phoneDigits(m.phone) === raw || qrNumber(m.qrCode) === raw)) { selectedSubscriberForTrip = m; hideSug(); renderSelectedSubscriber(m); return; }
                 supPickedId = '';
             }
-            if (!q) { selectedSubscriberForTrip = null; hideSug(); renderSelectedSubscriber(null); return; }
+            if (!raw) { selectedSubscriberForTrip = null; hideSug(); renderSelectedSubscriber(null); return; }
 
-            const qrMatch = appState.subscribers.find(s => s.qrCode && s.qrCode.toLowerCase() === q);
-            const matches = qrMatch ? [qrMatch] : appState.subscribers.filter(s =>
-                (s.phone && s.phone.toLowerCase().includes(q)) || (s.name && s.name.toLowerCase().includes(q)));
+            const qrMatches = appState.subscribers.filter(s => qrNumber(s.qrCode) && noZ(qrNumber(s.qrCode)) === noZ(raw));
+            const matches = qrMatches.length ? qrMatches : (raw.length >= 3 ? appState.subscribers.filter(s => phoneDigits(s.phone).includes(raw)) : []);
 
             if (!matches.length) {
                 selectedSubscriberForTrip = null; hideSug(); renderSelectedSubscriber(null);
@@ -2439,7 +2472,7 @@ function dupToday(match, trip) {
             if (matches.length === 1) { selectedSubscriberForTrip = matches[0]; hideSug(); renderSelectedSubscriber(matches[0]); return; }
 
             selectedSubscriberForTrip = null; renderSelectedSubscriber(null);
-            sug.innerHTML = matches.slice(0, 6).map(m => `<button type="button" onclick="pickSubscriberForTrip('${m.id}')" class="w-full text-right px-3 py-2 hover:bg-slate-50 border-b border-slate-100 cursor-pointer"><div class="font-black text-sm text-slate-900">${esc(m.name)}</div><div class="text-[11px] text-slate-500 font-bold">${esc([m.university, m.faculty, m.year ? 'فرقة ' + m.year : ''].filter(Boolean).join(' — '))}</div></button>`).join('');
+            sug.innerHTML = matches.slice(0, 6).map(m => `<button type="button" onclick="pickSubscriberForTrip('${m.id}')" class="w-full text-right px-3 py-2 hover:bg-slate-50 border-b border-slate-100 cursor-pointer"><div class="font-black text-sm text-slate-900">${esc(m.name)}</div></button>`).join('');
             sug.classList.remove('hidden');
         };
 
@@ -2528,7 +2561,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const cashAmt = Number(document.getElementById('sub-cash-amount')?.value) || 0;
             if (cashAmt > 0) recordCashPayment(selectedSubscriberForTrip.id, cashAmt);
             const cashInp = document.getElementById('sub-cash-amount'); if (cashInp) cashInp.value = '';
-            const noteBox = document.getElementById('sub-trip-note'); if (noteBox) noteBox.classList.add('hidden');
+            const noteBox = document.getElementById('sub-note-row'); if (noteBox) noteBox.classList.add('hidden');
+            delete subNotePending[selectedSubscriberForTrip.id]; subNoteFor = '';
             supPickedId = '';
             document.getElementById('sub-went').value = '';
             document.getElementById('sub-car-wrap').classList.add('hidden');
@@ -2832,17 +2866,12 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             listEl.innerHTML = filtered.map(l => `
                 <div class="px-4 py-3 rounded-2xl border space-y-2 ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
                     <div class="min-w-0">
-                        <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}</div>
-                        ${(l.university || l.faculty || logYear(l)) ? `<div class="flex flex-wrap gap-1.5 mt-1">${l.university ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-extrabold">🎓 ${esc(l.university)}</span>` : ''}${l.faculty ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(l.faculty)}</span>` : ''}${logYear(l) ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">الفرقة ${esc(logYear(l))}</span>` : ''}</div>` : ''}
-                        <div class="text-sm font-bold text-slate-500 mt-0.5">🕒 ${esc(l.returnTime || '-')}${l.returned ? ` <span class="text-emerald-700">✅ ${l.carNumber ? 'عاد 🚌' + esc(l.carNumber) : (goOnlyLog(l) ? 'ذهاب فقط' : 'عاد')}</span>` : ''}</div>
+                        <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}${l.returned ? ` <span class="text-emerald-700 text-xs font-extrabold">✅ ${l.carNumber ? 'عاد 🚌' + esc(l.carNumber) : (goOnlyLog(l) ? 'ذهاب فقط' : 'عاد')}</span>` : ''}</div>
                         ${l.note ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5">📝 ${esc(l.note)}</div>` : ''}
                     </div>
-                    ${l.studentType === 'subscriber' && l.subscriberId ? `<div class="flex items-center gap-2"><input id="rcash-${l.id}" class="rcash-input flex-1 min-w-0 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 text-sm font-black outline-none focus:border-emerald-600" type="number" min="1" step="0.5" inputmode="decimal" placeholder="💰 المبلغ كاش (ج.م)" /><button onclick="saveRosterCash('${l.id}')" class="px-3 h-10 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">💰 دفع كاش</button></div>` : ''}
                     <div class="flex items-center gap-2">
                         ${!l.returned ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
-                        <button onclick="openStudentNote('${l.id}')" title="ملاحظة" class="w-10 h-10 shrink-0 rounded-xl ${l.note ? 'bg-amber-200' : 'bg-slate-100'} text-lg cursor-pointer">📝</button>
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
-                        ${l.studentType === 'subscriber' && l.subscriberId ? `<button onclick="openAddPayment('${l.subscriberId}')" title="دفع اشتراك" class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-lg cursor-pointer">💰</button>` : ''}
                         ${!l.returned
                             ? `<button onclick="markStudentReturned('${l.id}')" class="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
                             : (goOnlyLog(l)
@@ -2892,13 +2921,17 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             returnSuggest();
         };
 
-        let retRunning = false, retStarting = false, retStopP = Promise.resolve(), retFlashTimer = null;
+        let retUserClosed = false, retRunning = false, retStarting = false, retStopP = Promise.resolve(), retFlashTimer = null;
 
         function setRetCamState(state) {
             const dot = document.getElementById('ret-cam-dot'), txt = document.getElementById('ret-cam-status'), vf = document.getElementById('ret-viewfinder');
             if (dot) dot.className = 'ret-dot ' + (state === 'on' ? 'on' : state === 'starting' ? 'wait' : '');
-            if (vf) vf.classList.toggle('scanning', state === 'on');
-            if (txt) txt.textContent = state === 'on' ? 'الكاميرا شغالة — وجّه على QR الطالب' : state === 'starting' ? 'جاري تشغيل الكاميرا…' : 'الكاميرا مقفولة — دوس 📷 لتشغيلها';
+            if (vf) { vf.classList.toggle('scanning', state === 'on'); vf.style.display = state === 'off' ? 'none' : ''; }
+            const tg = document.getElementById('ret-cam-toggle');
+            if (tg) { tg.textContent = state === 'off' ? '📷 تشغيل' : 'إغلاق'; tg.className = 'px-2.5 py-1 rounded-lg text-white text-xs font-black cursor-pointer ' + (state === 'off' ? 'bg-emerald-600' : 'bg-rose-600'); }
+            const tc = document.querySelector('#ret-qr-camera-box [data-torch]');
+            if (tc) tc.style.display = state === 'off' ? 'none' : '';
+            if (txt) txt.textContent = state === 'on' ? 'الكاميرا شغالة — وجّه على QR الطالب' : state === 'starting' ? 'جاري تشغيل الكاميرا…' : 'الكاميرا مقفولة';
         }
 
         function updateRetCarState() {
@@ -2926,6 +2959,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         window.startReturnScanner = async function(manual) {
             const box = document.getElementById('ret-qr-camera-box');
             if (!box) return;
+            if (manual) retUserClosed = false;
             if (retRunning) { if (manual) toast('الكاميرا شغالة بالفعل ✅'); return; }
             if (retStarting) return;
             retStarting = true;
@@ -2945,7 +2979,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 );
                 retRunning = true;
                 setRetCamState('on');
-                if (uiSupPage !== 'return') stopReturnScanner();
+                if (uiSupPage !== 'return' || retUserClosed) stopReturnScanner();
             } catch (err) {
                 returnHtml5QrCode = null; retRunning = false;
                 setRetCamState('off');
@@ -2957,6 +2991,11 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         window.toggleReturnScanner = function() { return startReturnScanner(true); };
 
+        window.toggleReturnCamera = function() {
+            if (retRunning || retStarting) { retUserClosed = true; stopReturnScanner(); }
+            else { startReturnScanner(true); }
+        };
+
         window.stopReturnScanner = function() {
             resetTorchButtons();
             const sc = returnHtml5QrCode;
@@ -2967,7 +3006,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         // لو الموبايل اتقفل وفتحته تاني والكاميرا وقفت، نشغلها تاني
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden || retRunning || retStarting) return;
+            if (document.hidden || retRunning || retStarting || retUserClosed) return;
             const box = document.getElementById('ret-qr-camera-box');
             if (uiSupPage === 'return' && currentUser && box && box.offsetParent !== null) startReturnScanner();
         });
