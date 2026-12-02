@@ -87,6 +87,9 @@
             .no-print { display: none !important; }
             body { background: #fff !important; }
         }
+        .cfm-sheet { animation: cfmUp .22s ease-out; }
+        @keyframes cfmUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .cfm-sheet { animation: none; } }
         /* ===== كاميرا تسجيل العودة ===== */
         .ret-dot { width: 10px; height: 10px; border-radius: 999px; background: #64748b; display: inline-block; flex-shrink: 0; }
         .ret-dot.wait { background: #f59e0b; }
@@ -495,8 +498,7 @@
                     </div>
                 </div>
 
-                <div id="subs-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-                <div id="subscribers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                                <div id="subscribers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
             </div>
         </div>
 
@@ -789,14 +791,15 @@
 
     <datalist id="times-list"></datalist>
 
-    <div id="cfm-modal" onclick="if(event.target===this) closeConfirm()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-3">
-            <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 flex items-center justify-center text-3xl">↩️</div>
-            <div id="cfm-title" class="text-lg font-black text-slate-900"></div>
+    <div id="cfm-modal" onclick="if(event.target===this) closeConfirm()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
+        <div class="cfm-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl px-5 pt-3 shadow-2xl text-center space-y-3" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));">
+            <div class="mx-auto w-10 h-1.5 rounded-full bg-slate-200 sm:hidden"></div>
+            <div id="cfm-icon" class="mx-auto w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-4xl">↩️</div>
+            <div id="cfm-title" class="text-xl font-black text-slate-900"></div>
             <div id="cfm-text" class="text-sm font-bold text-slate-500 leading-relaxed whitespace-pre-line"></div>
-            <div class="space-y-2 pt-2">
-                <button id="cfm-ok" type="button" onclick="runConfirm()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black cursor-pointer"></button>
-                <button type="button" onclick="closeConfirm()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold cursor-pointer">رجوع</button>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirm()" class="py-3.5 rounded-2xl bg-slate-100 active:bg-slate-200 text-slate-700 text-base font-extrabold cursor-pointer">إلغاء</button>
+                <button id="cfm-ok" type="button" onclick="runConfirm()" class="py-3.5 rounded-2xl bg-rose-600 active:bg-rose-700 text-white text-base font-black cursor-pointer"></button>
             </div>
         </div>
     </div>
@@ -1879,10 +1882,12 @@
         };
 
         window.deleteSubscriber = function(id) {
-            if (!confirm('حذف بيانات هذا الطالب المشترك من قاعدة البيانات؟')) return;
-            appState.subscribers = appState.subscribers.filter(s => s.id !== id);
-            saveState();
-            renderSubscribersTable();
+            const sb = appState.subscribers.find(s => s.id === id);
+            askConfirm('حذف المشترك؟', (sb ? sb.name + '\n' : '') + 'هيتمسح من قاعدة البيانات.', 'نعم، احذف', () => {
+                appState.subscribers = appState.subscribers.filter(s => s.id !== id);
+                saveState();
+                renderSubscribersTable();
+            }, '🗑️');
         };
 
         window.openAddPayment = function(id) {
@@ -2076,17 +2081,6 @@
             const countLine = document.getElementById('subs-count-line');
             if (countLine) countLine.textContent = `المعروض ${rows.length} من إجمالي ${appState.subscribers.length} مشترك`;
 
-            const sum = document.getElementById('subs-summary');
-            if (sum) {
-                const totPaid = rows.reduce((a, r) => a + r.st.paid, 0), totDue = rows.reduce((a, r) => a + r.st.due, 0);
-                const totTimes = rows.reduce((a, r) => a + r.st.att.times, 0);
-                const box = (label, v, cls) => `<div class="rounded-xl border px-3 py-2 ${cls}"><div class="text-[11px] font-extrabold opacity-80">${label}</div><div class="text-base sm:text-lg font-black">${v}</div></div>`;
-                sum.innerHTML = box('عدد المعروضين', rows.length, 'bg-slate-50 border-slate-200 text-slate-800')
-                    + box('إجمالي المدفوع', totPaid + ' ج.م', 'bg-emerald-50 border-emerald-200 text-emerald-800')
-                    + box('إجمالي المتبقي', totDue + ' ج.م', 'bg-rose-50 border-rose-200 text-rose-700')
-                    + box('إجمالي مرات الحضور', totTimes, 'bg-blue-50 border-blue-200 text-blue-800');
-            }
-
             if (!appState.subscribers.length) { grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-sm font-bold">لا يوجد طلاب مشتركين مسجلين حالياً.</div>'; return; }
             if (!rows.length) { grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-sm font-bold">لا يوجد مشتركين مطابقين للبحث أو الفلاتر.</div>'; return; }
 
@@ -2270,26 +2264,27 @@
         window.deleteUserAccount = async function(userId) {
             const target = appState.users.find(u => u.id === userId);
             if (!target || target.role !== 'supervisor') return;
-            if (!confirm(`حذف الحساب (${target.name})؟`)) return;
-            try {
-                await callManageUsers({ action: 'delete', id: userId });
-                appState.users = appState.users.filter(u => u.id !== userId);
-                saveState();
-                renderAccountsLists();
-                populateSupervisorFilter();
-            } catch (err) {
-                toast('تعذّر الحذف: ' + err.message);
-                // الحساب مش متسجّل كمشرف على السيرفر: نعرض إزالته من القايمة بس، وحذفه الفعلي من Supabase → Authentication → Users
-                if (/مسموح|not found|غير موجود|not allowed|only/i.test(String(err.message))) {
-                    if (confirm(`السيرفر رفض حذف (${target.name}).\nتشيله من القايمة هنا بس؟\n(احذف حسابه من Supabase → Authentication → Users عشان يتمسح نهائيًا)`)) {
-                        appState.users = appState.users.filter(u => u.id !== userId);
-                        saveState();
-                        renderAccountsLists();
-                        populateSupervisorFilter();
-                        toast('تم إزالة ' + target.name + ' من القايمة بنجاح.');
+            askConfirm('حذف الحساب؟', target.name + (target.username ? '\n@' + target.username : ''), 'نعم، احذف', async () => {
+                try {
+                    await callManageUsers({ action: 'delete', id: userId });
+                    appState.users = appState.users.filter(u => u.id !== userId);
+                    saveState();
+                    renderAccountsLists();
+                    populateSupervisorFilter();
+                } catch (err) {
+                    toast('تعذّر الحذف: ' + err.message);
+                    // الحساب مش متسجّل كمشرف على السيرفر: نعرض إزالته من القايمة بس، وحذفه الفعلي من Supabase → Authentication → Users
+                    if (/مسموح|not found|غير موجود|not allowed|only/i.test(String(err.message))) {
+                        setTimeout(() => askConfirm('السيرفر رفض الحذف', target.name + '\nتشيله من القايمة هنا بس؟\n(احذف حسابه من Supabase → Authentication → Users عشان يتمسح نهائيًا)', 'شيله من القايمة', () => {
+                            appState.users = appState.users.filter(u => u.id !== userId);
+                            saveState();
+                            renderAccountsLists();
+                            populateSupervisorFilter();
+                            toast('تم إزالة ' + target.name + ' من القايمة بنجاح.');
+                        }, '⚠️'), 50);
                     }
                 }
-            }
+            }, '🗑️');
         };
 
         function renderAccountsLists() {
@@ -3125,7 +3120,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         let cfmAction = null;
 
-        window.askConfirm = function(title, text, okLabel, action) {
+        window.askConfirm = function(title, text, okLabel, action, icon) {
+            document.getElementById('cfm-icon').textContent = icon || '↩️';
             document.getElementById('cfm-title').textContent = title;
             document.getElementById('cfm-text').textContent = text;
             document.getElementById('cfm-ok').textContent = okLabel;
@@ -3306,8 +3302,9 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         window.clearChat = function() {
             if (!currentUser || currentUser.role !== 'owner') return;
-            if (!confirm('مسح كل رسائل الشات؟')) return;
-            appState.chatMessages = []; saveState(); renderChatMessages();
+            askConfirm('مسح الشات؟', 'كل الرسائل هتتمسح.', 'نعم، امسح', () => {
+                appState.chatMessages = []; saveState(); renderChatMessages();
+            }, '🗑️');
         };
 
         window.handleSendChat = function(e, source) {
