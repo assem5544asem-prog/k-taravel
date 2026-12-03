@@ -1083,17 +1083,73 @@
         let lastSupervisorScanText = '';
         let lastSupervisorScanAt = 0;
 
-        function getTodayStr() {
-            const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
+        // ==================== TRUSTED CLOCK (وقت السيرفر — مش وقت التليفون) ====================
+        // الوقت والتاريخ بييجوا من سيرفر Supabase (توقيت القاهرة)، وبعدها بيمشي بساعة داخلية
+        // (performance.now) مش بتتأثر لو المستخدم غيّر وقت/تاريخ التليفون.
+        const AK_TZ = 'Africa/Cairo';
+        const AkClock = (() => {
+            const KEY = 'ak_clock_v1';
+            let srv = null, dev = 0, perf = null, floor = 0, useDev = false, syncing = null, lastSave = 0;
+            try {
+                const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+                if (o && o.srv && o.dev) { srv = Number(o.srv); dev = Number(o.dev); floor = Number(o.floor) || srv; useDev = true; }
+            } catch (e) {}
+            const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ srv, dev, floor })); } catch (e) {} };
+            const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: AK_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hourCycle: 'h23' });
+            function now() {
+                const d = Date.now();
+                let t;
+                if (srv == null) t = Math.max(d, floor);                       // عمرنا ما اتزامنّا: وقت الجهاز مؤقتًا
+                else if (!useDev && perf != null) t = srv + (performance.now() - perf);
+                else t = srv + Math.max(0, d - dev);                           // أوفلاين بعد ريفريش: الوقت ميرجعش لورا أبدًا
+                if (t < floor) t = floor;
+                floor = t;
+                if (d - lastSave > 30000) { lastSave = d; if (srv != null) save(); }
+                return t;
+            }
+            async function fetchServerTime() {
+                const t0 = performance.now();
+                const { data, error } = await sb.rpc('server_time');
+                if (error || !data) throw error || new Error('no server_time');
+                const ms = Date.parse(data);
+                if (!isFinite(ms)) throw new Error('bad time');
+                return { ms: ms + (performance.now() - t0) / 2, at: performance.now() };
+            }
+            function sync() {
+                if (syncing) return syncing;
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
+                syncing = (async () => {
+                    try {
+                        const r = await Promise.race([fetchServerTime(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
+                        srv = r.ms; perf = r.at; dev = Date.now(); useDev = false; floor = srv; lastSave = 0; save();
+                        return true;
+                    } catch (e) { return false; }
+                    finally { syncing = null; }
+                })();
+                return syncing;
+            }
+            function markSuspect() { useDev = true; if (perf != null) { srv = srv + (performance.now() - perf); perf = null; dev = Date.now(); } }
+            function parts(ms) {
+                const o = {}; fmt.formatToParts(new Date(ms)).forEach(x => { o[x.type] = x.value; });
+                return { y: +o.year, m: +o.month, d: +o.day };
+            }
+            return {
+                now, sync, markSuspect,
+                date() { return new Date(now()); },
+                todayStr() { const q = parts(now()); return `${q.y}-${String(q.m).padStart(2, '0')}-${String(q.d).padStart(2, '0')}`; },
+                dateStrOffset(days) { const q = parts(now()); return new Date(Date.UTC(q.y, q.m - 1, q.d + days)).toISOString().slice(0, 10); },
+                cairoDay() { const q = parts(now()); return new Date(q.y, q.m - 1, q.d); },
+                timeStr() { return new Date(now()).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: AK_TZ }); },
+                iso() { return new Date(now()).toISOString(); }
+            };
+        })();
+        document.addEventListener('visibilitychange', () => { if (document.hidden) AkClock.markSuspect(); else AkClock.sync(); });
+        window.addEventListener('online', () => { AkClock.sync(); });
+        setInterval(() => { AkClock.sync(); }, 5 * 60 * 1000);
 
-        function getNowTimeStr() {
-            return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-        }
+        function getTodayStr() { return AkClock.todayStr(); }
+
+        function getNowTimeStr() { return AkClock.timeStr(); }
 
         function createDefaultState() {
             const today = getTodayStr();
@@ -1311,7 +1367,7 @@
                 const { error } = await sb.from('app_state').upsert({
                     id: ROW_ID,
                     payload_json: snap,
-                    updated_at: new Date().toISOString(),
+                    updated_at: AkClock.iso(),
                     updated_by: currentUser?.name || cloudUser.id
                 });
                 if (error) throw error;
@@ -1799,8 +1855,7 @@
         }
 
         function dateStrOffset(days) {
-            const d = new Date(); d.setDate(d.getDate() + days);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            return AkClock.dateStrOffset(days);
         }
 
         window.setPayRange = function(kind) {
@@ -2311,7 +2366,7 @@
             dates.forEach(d => { wd[toDate(d).getDay()]++; });
             let weeks = 0, perWeek = 0;
             if (times) {
-                const now = new Date();
+                const now = AkClock.cairoDay();
                 const span = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - toDate(dates[0])) / 86400000) + 1;
                 weeks = Math.max(1, Math.ceil(span / 7));
                 perWeek = times / weeks;
@@ -2464,6 +2519,29 @@
         }
 
         // ==================== CAMERA QR SCANNERS ====================
+        // يقفل تراكات الكاميرا فعليًا (عشان الكاميرا تتطفي ومتستهلكش بطارية)
+        function killCamTracks(readerId) {
+            try {
+                document.querySelectorAll('#' + readerId + ' video').forEach(v => {
+                    const st = v.srcObject;
+                    if (st && st.getTracks) st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+                    try { v.pause(); } catch (e) {}
+                    v.srcObject = null;
+                });
+            } catch (e) {}
+        }
+        function releaseScanner(sc, readerId) {
+            killCamTracks(readerId);
+            if (!sc) return Promise.resolve();
+            return sc.stop().catch(() => {}).then(() => { killCamTracks(readerId); try { sc.clear(); } catch (e) {} });
+        }
+        // لما الشاشة تتقفل أو تخرج من المتصفح: اقفل كل الكاميرات
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) return;
+            try { stopOwnerCameraScanner(); } catch (e) {}
+            try { stopSupervisorCameraScanner(); } catch (e) {}
+            try { if (retRunning || retStarting) stopReturnScanner(); } catch (e) {}
+        });
         window.toggleOwnerCameraScanner = async function() {
             const box = document.getElementById('owner-qr-camera-box');
             if (!box.classList.contains('hidden')) {
@@ -2473,8 +2551,9 @@
             box.classList.remove('hidden');
             try {
                 await loadQrLib();
-                ownerHtml5QrCode = new Html5Qrcode('owner-qr-reader');
-                await ownerHtml5QrCode.start(
+                const sc = new Html5Qrcode('owner-qr-reader');
+                ownerHtml5QrCode = sc;
+                await sc.start(
                     { facingMode: 'environment' },
                     { fps: 10, qrbox: { width: 220, height: 220 } },
                     (decodedText) => {
@@ -2483,6 +2562,8 @@
                     },
                     () => {}
                 );
+                // لو المستخدم داس إغلاق قبل ما الكاميرا تكمل تشغيل
+                if (ownerHtml5QrCode !== sc || box.classList.contains('hidden')) { ownerHtml5QrCode = null; releaseScanner(sc, 'owner-qr-reader'); }
             } catch (err) {
                 toast('تعذر فتح الكاميرا. تأكد من السماح بالوصول للكاميرا أو أدخل كود QR يدوياً.');
                 stopOwnerCameraScanner();
@@ -2492,12 +2573,8 @@
         window.stopOwnerCameraScanner = function() {
             resetTorchButtons();
             const box = document.getElementById('owner-qr-camera-box');
-            if (ownerHtml5QrCode) {
-                ownerHtml5QrCode.stop().catch(() => {}).finally(() => {
-                    try { ownerHtml5QrCode.clear(); } catch (e) {}
-                    ownerHtml5QrCode = null;
-                });
-            }
+            const sc = ownerHtml5QrCode; ownerHtml5QrCode = null;
+            releaseScanner(sc, 'owner-qr-reader');
             if (box) box.classList.add('hidden');
         };
 
@@ -2510,8 +2587,9 @@
             box.classList.remove('hidden');
             try {
                 await loadQrLib();
-                supervisorHtml5QrCode = new Html5Qrcode('sup-qr-reader');
-                await supervisorHtml5QrCode.start(
+                const sc = new Html5Qrcode('sup-qr-reader');
+                supervisorHtml5QrCode = sc;
+                await sc.start(
                     { facingMode: 'environment' },
                     { fps: 10, qrbox: { width: 170, height: 170 } },
                     (decodedText) => {
@@ -2529,6 +2607,7 @@
                     },
                     () => {}
                 );
+                if (supervisorHtml5QrCode !== sc || box.classList.contains('hidden')) { supervisorHtml5QrCode = null; releaseScanner(sc, 'sup-qr-reader'); }
             } catch (err) {
                 toast('تعذر فتح الكاميرا. يمكنك البحث برقم الهاتف أو كود QR يدوياً.');
                 stopSupervisorCameraScanner();
@@ -2538,12 +2617,8 @@
         window.stopSupervisorCameraScanner = function() {
             resetTorchButtons();
             const box = document.getElementById('sup-qr-camera-box');
-            if (supervisorHtml5QrCode) {
-                supervisorHtml5QrCode.stop().catch(() => {}).finally(() => {
-                    try { supervisorHtml5QrCode.clear(); } catch (e) {}
-                    supervisorHtml5QrCode = null;
-                });
-            }
+            const sc = supervisorHtml5QrCode; supervisorHtml5QrCode = null;
+            releaseScanner(sc, 'sup-qr-reader');
             if (box) box.classList.add('hidden');
         };
 
@@ -3292,9 +3367,15 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                     (decoded) => handleReturnQr(decoded.trim()),
                     () => {}
                 );
+                if (returnHtml5QrCode !== sc || uiSupPage !== 'return' || retUserClosed || document.hidden) {
+                    // اتقفلت أثناء التشغيل: اقفلها فعليًا
+                    returnHtml5QrCode = null; retRunning = false;
+                    retStopP = releaseScanner(sc, 'ret-qr-reader');
+                    setRetCamState('off');
+                    return;
+                }
                 retRunning = true;
                 setRetCamState('on');
-                if (uiSupPage !== 'return' || retUserClosed) stopReturnScanner();
             } catch (err) {
                 returnHtml5QrCode = null; retRunning = false;
                 setRetCamState('off');
@@ -3315,7 +3396,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             resetTorchButtons();
             const sc = returnHtml5QrCode;
             returnHtml5QrCode = null; retRunning = false;
-            if (sc) retStopP = sc.stop().catch(() => {}).then(() => { try { sc.clear(); } catch (e) {} });
+            retStopP = releaseScanner(sc, 'ret-qr-reader');
             setRetCamState('off');
         };
 
@@ -3673,9 +3754,10 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         // ==================== BOOT ====================
         window.addEventListener('DOMContentLoaded', async () => {
             window.__akBooted = true;
+            try { await AkClock.sync(); } catch (e) {}
             if (navigator.onLine && window.akHideOffline) window.akHideOffline('weak');
             loadState();
-            const tickClock = () => { const c = document.getElementById('nav-clock'); if (c) c.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); };
+            const tickClock = () => { const c = document.getElementById('nav-clock'); if (c) c.textContent = AkClock.timeStr(); };
             const dropHtml = (ph) => `<option value="">${ph}</option>` + DROPOFF_LOCATIONS.map(x => `<option value="${x}">${x}</option>`).join('');
             document.getElementById('sub-dropoff-input').innerHTML = dropHtml('مكان النزول (إجباري)');
             buildDaysPicker('sub-days-picker'); buildDaysPicker('edit-days-picker');
