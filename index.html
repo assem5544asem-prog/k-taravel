@@ -109,9 +109,127 @@
         .ret-flash.warn { background: rgba(217,119,6,.88); }
         .ret-flash.err { background: rgba(225,29,72,.88); }
         @media (prefers-reduced-motion: reduce) { .ret-scanline, .ret-dot.on { animation: none; } }
+        /* ===== شاشة "مفيش نت" الترفيهية ===== */
+        #offline-screen { position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #fff; font-family: 'Cairo', system-ui, sans-serif; overflow: hidden;
+            background: radial-gradient(900px 500px at 50% -10%, rgba(37,99,235,.55), transparent 60%), linear-gradient(160deg, #0b1736 0%, #163a8a 58%, #7f1d1d 100%); }
+        #offline-screen.show { display: flex; }
+        #offline-screen * { box-sizing: border-box; font-family: inherit; }
+        .ofs-cloud { position: absolute; font-size: 44px; opacity: .16; animation: ofsDrift 26s linear infinite; pointer-events: none; }
+        .ofs-cloud:nth-child(1) { top: 8%; left: -60px; }
+        .ofs-cloud:nth-child(2) { top: 22%; left: -60px; animation-duration: 38s; animation-delay: -12s; font-size: 64px; }
+        .ofs-cloud:nth-child(3) { top: 70%; left: -60px; animation-duration: 32s; animation-delay: -20s; }
+        @keyframes ofsDrift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 140px)); } }
+        .ofs-logo { background: #fff; border-radius: 26px; padding: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.35); animation: ofsFloat 3.2s ease-in-out infinite; display: inline-flex; align-items: center; justify-content: center; min-width: 108px; min-height: 108px; }
+        .ofs-logo img { width: 96px; height: 96px; border-radius: 18px; display: block; }
+        .ofs-logo .ofs-ak { font-weight: 900; font-size: 2.4rem; letter-spacing: -2px; line-height: 1; }
+        .ofs-logo .ofs-ak b:first-child { color: #d61f26; } .ofs-logo .ofs-ak b:last-child { color: #163a8a; }
+        @keyframes ofsFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+        .ofs-brand { margin-top: 10px; font-weight: 900; letter-spacing: 3px; font-size: .8rem; opacity: .85; }
+        .ofs-wifi { margin-top: 14px; width: 74px; height: 74px; }
+        .ofs-wifi .a1, .ofs-wifi .a2, .ofs-wifi .a3 { animation: ofsBlink 1.8s infinite; opacity: .15; }
+        .ofs-wifi .a2 { animation-delay: .25s; } .ofs-wifi .a3 { animation-delay: .5s; }
+        @keyframes ofsBlink { 0%,100% { opacity: .15; } 40%,60% { opacity: 1; } }
+        .ofs-title { font-weight: 900; font-size: 1.7rem; margin-top: 6px; }
+        .ofs-msg { min-height: 2.8em; margin-top: 8px; font-weight: 700; font-size: 1.02rem; max-width: 340px; line-height: 1.6; animation: ofsFade .5s; }
+        @keyframes ofsFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .ofs-road { direction: ltr; position: relative; width: min(420px, 92vw); height: 64px; margin: 14px 0 6px; overflow: hidden; }
+        .ofs-bus { position: absolute; bottom: 14px; left: -70px; font-size: 44px; cursor: pointer; user-select: none; animation: ofsDrive 7s linear infinite; transform: scaleX(-1); }
+        @keyframes ofsDrive { from { left: -70px; } to { left: 100%; } }
+        .ofs-line { position: absolute; left: 0; right: 0; bottom: 8px; height: 0; border-top: 4px dashed rgba(255,255,255,.55); animation: ofsRoad 1s linear infinite; }
+        @keyframes ofsRoad { from { background-position: 0 0; } to { background-position: 28px 0; } }
+        .ofs-bubble { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #fff; color: #163a8a; font-weight: 900; font-size: .8rem; padding: 3px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s; direction: rtl; }
+        .ofs-bubble.on { opacity: 1; }
+        .ofs-pill { margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(16,185,129,.18); border: 1.5px solid rgba(110,231,183,.7); color: #d1fae5; font-weight: 800; font-size: .85rem; max-width: 92vw; }
+        .ofs-status { margin-top: 10px; font-size: .78rem; opacity: .8; font-weight: 700; }
+        .ofs-btns { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .ofs-btn { border: 0; cursor: pointer; border-radius: 14px; padding: 11px 18px; font-weight: 900; font-size: .92rem; background: #fff; color: #163a8a; box-shadow: 0 6px 18px rgba(0,0,0,.25); min-height: 44px; }
+        .ofs-btn.alt { background: #dc2626; color: #fff; }
+        .ofs-btn:active { transform: scale(.97); }
+        @media (prefers-reduced-motion: reduce) { .ofs-cloud, .ofs-logo, .ofs-bus, .ofs-line, .ofs-wifi .a1, .ofs-wifi .a2, .ofs-wifi .a3 { animation: none !important; } .ofs-wifi .a1,.ofs-wifi .a2,.ofs-wifi .a3 { opacity: .5; } .ofs-bus { left: 40%; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+    <!-- ==================== شاشة مفيش نت (ترفيهية) ==================== -->
+    <div id="offline-screen" role="alert" aria-live="polite">
+        <span class="ofs-cloud">☁️</span><span class="ofs-cloud">☁️</span><span class="ofs-cloud">☁️</span>
+        <div class="ofs-logo" id="ofs-logo"><img src="icon-512.png" alt="AK Travel" onerror="this.outerHTML='<div class=&quot;ofs-ak&quot;><b>A</b><b>K</b></div>'" /></div>
+        <div class="ofs-brand">AK TRAVEL</div>
+        <svg class="ofs-wifi" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" aria-hidden="true">
+            <path class="a3" d="M6 24c14-12 38-12 52 0"/><path class="a2" d="M15 34c9-8 25-8 34 0"/><path class="a1" d="M24 44c4-4 12-4 16 0"/><circle cx="32" cy="53" r="3" fill="#fff" stroke="none"/>
+        </svg>
+        <div class="ofs-title" id="ofs-title">الإنترنت فاصل! 📴</div>
+        <div class="ofs-msg" id="ofs-msg"></div>
+        <div class="ofs-road"><div class="ofs-bubble" id="ofs-bubble">بيييب بيييب! 📯</div><div class="ofs-bus" id="ofs-bus" title="زمّر">🚌</div><div class="ofs-line"></div></div>
+        <div class="ofs-pill" id="ofs-pend" style="display:none"></div>
+        <div class="ofs-status" id="ofs-status">بنفحص الشبكة كل كام ثانية…</div>
+        <div class="ofs-btns">
+            <button type="button" class="ofs-btn" id="ofs-retry">🔄 جرّب تاني</button>
+            <button type="button" class="ofs-btn alt" id="ofs-cont" style="display:none">📲 كمّل بدون إنترنت</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var KEY = 'ak_offline_v1', SUPA = 'https://zkkkmgmjmyneftygzsjh.supabase.co';
+        var el = document.getElementById('offline-screen'), reason = '', msgI = 0, tick = null, probing = false;
+        var MSGS = [
+            'النت راح يشرب شاي ☕ وراجع على طول',
+            'الباص واقف على الإشارة… والنت واقف معاه 🚦',
+            'بندوّر على الشبكة في كل شوارع السويس 🔎',
+            'يمكن النت دخل نفق 🚇 هنستناه عند الخروج',
+            'متقلقش، تسجيلاتك في أمان على الجهاز 🔒',
+            'اضغط على الباص يزمّر لك 😄'
+        ];
+        function cached() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+        function $(id) { return document.getElementById(id); }
+        function probe() {
+            return new Promise(function (res) {
+                var done = false, c = ('AbortController' in window) ? new AbortController() : null;
+                var t = setTimeout(function () { if (!done) { done = true; if (c) c.abort(); res(false); } }, 6000);
+                fetch(SUPA + '/auth/v1/health?_=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: c ? c.signal : undefined })
+                    .then(function () { if (!done) { done = true; clearTimeout(t); res(true); } })
+                    .catch(function () { if (!done) { done = true; clearTimeout(t); res(false); } });
+            });
+        }
+        function refreshBits() {
+            var c = cached(), n = c && c.dirty ? (c.pending || 1) : 0, p = $('ofs-pend');
+            p.style.display = n ? 'inline-block' : 'none';
+            if (n) p.textContent = '📝 عندك ' + n + ' تسجيل محفوظ على الجهاز — هيتبعت أول ما النت يرجع';
+            $('ofs-cont').style.display = (c && c.user && c.state && typeof window.akContinueOffline === 'function') ? 'inline-block' : 'none';
+        }
+        function nextMsg() { var m = $('ofs-msg'); m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; m.textContent = MSGS[msgI++ % MSGS.length]; refreshBits(); }
+        function check(manual) {
+            if (probing) return; probing = true;
+            var st = $('ofs-status'); if (manual) st.textContent = 'بنجرّب دلوقتي…';
+            probe().then(function (ok) {
+                probing = false;
+                if (ok) { st.textContent = 'النت رجع! 🎉 لحظة…'; setTimeout(function () { location.reload(); }, 400); }
+                else if (manual) { st.textContent = 'لسه مفيش نت 😅 هنفضل نحاول تلقائي'; }
+            });
+        }
+        window.akShowOffline = function (why) {
+            reason = why || 'offline';
+            $('ofs-title').textContent = reason === 'weak' ? 'النت ضعيف أوي 🐢' : 'الإنترنت فاصل! 📴';
+            el.classList.add('show');
+            if (!tick) { nextMsg(); tick = setInterval(function () { nextMsg(); if (!probing) check(false); }, 4000); }
+            else refreshBits();
+        };
+        window.akHideOffline = function (onlyReason) {
+            if (onlyReason && reason !== onlyReason) return;
+            el.classList.remove('show'); if (tick) { clearInterval(tick); tick = null; }
+        };
+        $('ofs-retry').onclick = function () { check(true); };
+        $('ofs-cont').onclick = function () { if (typeof window.akContinueOffline === 'function') window.akContinueOffline(); };
+        $('ofs-bus').onclick = function () { var b = $('ofs-bubble'); b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 1400); };
+        window.addEventListener('online', function () { if (el.classList.contains('show')) check(false); });
+        // ريفريش والنت فاصل → الشاشة الترفيهية
+        if (!navigator.onLine) window.akShowOffline('offline');
+        // لو الصفحة ما كملتش تفتح (نت ضعيف جدًا) نعرض نفس الشاشة
+        setTimeout(function () { if (!window.__akBooted) window.akShowOffline('weak'); }, 12000);
+        // Service Worker بدري عشان الصفحة تفتح حتى بدون نت
+        window.addEventListener('load', function () { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    })();
+    </script>
 
     <!-- ==================== TOP NAVBAR ==================== -->
     <header id="main-navbar" class="hidden no-print ak-animated-bar sticky top-0 z-30 shadow-md">
@@ -153,7 +271,7 @@
         </div>
     </header>
 
-    <div id="cloud-banner" class="hidden no-print bg-rose-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 flex items-center justify-between gap-3"><span>⚠️ البيانات لا تُحفظ الآن: <span id="cloud-banner-text"></span></span><button onclick="initLiveCloudSync()" class="px-3 py-1 rounded-lg bg-white text-rose-700 font-black cursor-pointer shrink-0">إعادة المحاولة</button></div>
+    <div id="cloud-banner" class="hidden no-print bg-rose-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 flex items-center justify-between gap-3"><span>📡 <span id="cloud-banner-text"></span></span><button onclick="akRetrySync()" class="px-3 py-1 rounded-lg bg-white text-rose-700 font-black cursor-pointer shrink-0">إعادة المحاولة</button></div>
 
     <!-- ==================== LOGIN SCREEN ==================== -->
     <main id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
@@ -1006,7 +1124,7 @@
             const pillEl = document.getElementById('sync-status-pill');
             if (!textEl || !dotEl || !pillEl) return;
 
-            textEl.textContent = statusText;
+            textEl.textContent = mode === 'offline' ? '📴 غير متصل' : statusText;
             const bn = document.getElementById('cloud-banner');
             if (bn) { bn.classList.toggle('hidden', mode !== 'offline'); document.getElementById('cloud-banner-text').textContent = statusText; }
             if (mode === 'live') {
@@ -1042,38 +1160,171 @@
 
         function loadState() { appState = createDefaultState(); }
 
-        function saveState() { scheduleCloudSync(); }
+        // ==================== حفظ محلي + طابور مزامنة (للنت الضعيف/المقطوع) ====================
+        const OFF_KEY = 'ak_offline_v1';
+        let dirty = false;          // في تعديلات لسه ما اترفعتش للسيرفر
+        let localVer = 0;
+        let baseState = null;       // آخر نسخة متطابقة مع السيرفر (أساس الدمج)
+        let stateLoaded = false;
+        let retryTimer = null, reconciling = false, baseMapFor = null, baseLogMap = null;
+        const eqJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const readOffline = () => { try { return JSON.parse(localStorage.getItem(OFF_KEY) || 'null'); } catch (e) { return null; } };
+        const isNetErr = (e) => !navigator.onLine || /fetch|network|abort|timeout|load failed/i.test((e && e.message) || String(e || ''));
+
+        function pendingCount() {
+            if (!dirty || !appState) return 0;
+            if (baseMapFor !== baseState) {
+                baseMapFor = baseState;
+                baseLogMap = new Map(((baseState && baseState.logs) || []).map(l => [l.id, JSON.stringify(l)]));
+            }
+            let n = 0;
+            for (const l of appState.logs) if (baseLogMap.get(l.id) !== JSON.stringify(l)) n++;
+            return n;
+        }
+        function persistLocal() {
+            if (!currentUser || !appState) return;
+            try {
+                localStorage.setItem(OFF_KEY, JSON.stringify({
+                    uid: currentUser.id, user: currentUser, state: appState, base: baseState,
+                    dirty, pending: pendingCount(), ts: Date.now()
+                }));
+            } catch (e) { console.warn('persistLocal', e); }
+        }
+        function offlineMsg(e) {
+            if (e && !isNetErr(e)) return 'تعذّر الحفظ: ' + explainErr(e);
+            const n = pendingCount();
+            return 'النت ضعيف أو مقطوع — التسجيلات محفوظة على الجهاز' + (n ? ' (' + n + ')' : '') + ' وهتتبعت تلقائي أول ما النت يرجع';
+        }
+        function stopRetry() { if (retryTimer) { clearInterval(retryTimer); retryTimer = null; } }
+        function startRetry() {
+            if (retryTimer) return;
+            retryTimer = setInterval(() => {
+                if (!cloudUser) { stopRetry(); return; }
+                if (cloudReady && !dirty) { stopRetry(); return; }
+                window.akRetrySync();
+            }, 6000);
+        }
+
+        // دمج ثلاثي بالـ id: (الأساس / اللي اتسجل عندي أوفلاين / اللي على السيرفر)
+        function mergeList(b, l, r, front) {
+            const key = (x) => (x && x.id != null) ? x.id : '#' + JSON.stringify(x);
+            const bm = new Map((b || []).map(x => [key(x), x]));
+            const lm = new Map((l || []).map(x => [key(x), x]));
+            const rm = new Map((r || []).map(x => [key(x), x]));
+            const out = [], add = [];
+            for (const [k, rv] of rm) {
+                const lv = lm.get(k), bv = bm.get(k);
+                if (lv === undefined) { if (bv !== undefined && eqJ(rv, bv)) continue; out.push(rv); }
+                else if (bv !== undefined && eqJ(lv, bv)) out.push(rv);
+                else out.push(lv);
+            }
+            for (const [k, lv] of lm) {
+                if (rm.has(k)) continue;
+                const bv = bm.get(k);
+                if (bv === undefined || !eqJ(lv, bv)) add.push(lv);
+            }
+            return front ? add.concat(out) : out.concat(add);
+        }
+        function mergeState(b, l, r) {
+            return {
+                users: mergeList(b.users, l.users, r.users, false),
+                dailyReturnTimes: mergeList(b.dailyReturnTimes, l.dailyReturnTimes, r.dailyReturnTimes, false),
+                subscribers: mergeList(b.subscribers, l.subscribers, r.subscribers, true),
+                logs: mergeList(b.logs, l.logs, r.logs, true),
+                chatMessages: mergeList(b.chatMessages, l.chatMessages, r.chatMessages, false),
+                guests: mergeList(b.guests, l.guests, r.guests, false),
+                note: eqJ(l.note || null, b.note || null) ? (r.note || null) : (l.note || null)
+            };
+        }
+
+        function saveState() {
+            dirty = true; localVer++;
+            persistLocal();           // يتحفظ على الجهاز فورًا حتى لو النت مقطوع أو عملت ريفريش
+            scheduleCloudSync();
+        }
+
+        // "كمّل بدون إنترنت" من الشاشة الترفيهية
+        window.akContinueOffline = function () {
+            if (currentUser) { window.akHideOffline && window.akHideOffline(); return; }
+            const c = readOffline();
+            if (!c || !c.user || !c.state) return;
+            cloudUser = { id: c.user.id, offline: true };
+            cloudReady = false;
+            appState = normalizeLoadedState(c.state);
+            baseState = c.base || null; dirty = !!c.dirty; stateLoaded = true;
+            window.akHideOffline && window.akHideOffline();
+            completeLogin(c.user);
+            const ui = readSavedUi(c.user.id); if (ui) restoreUi(ui);
+            setSyncStatus(offlineMsg(null), 'offline');
+            startRetry();
+        };
+
+        window.akRetrySync = async function () {
+            if (reconciling || !cloudUser) return;
+            reconciling = true;
+            try {
+                if (cloudUser.offline) {
+                    let s = null, er = null;
+                    try { const r = await sb.auth.getSession(); s = r.data && r.data.session; er = r.error; } catch (e) { er = e; }
+                    if (!s) {
+                        if (er && isNetErr(er)) return;
+                        toast('انتهت الجلسة — سجّل دخول تاني وتسجيلاتك المحفوظة هتتبعت تلقائي');
+                        await window.logoutUser({ local: true });
+                        return;
+                    }
+                    cloudUser = s.user;
+                    joinSessionGuard(s.user.id, true);
+                }
+                await initLiveCloudSync();
+            } finally { reconciling = false; }
+        };
+        window.addEventListener('online', () => { if (cloudUser && (!cloudReady || dirty)) window.akRetrySync(); });
+        window.addEventListener('offline', () => { if (cloudUser) setSyncStatus(offlineMsg(null), 'offline'); });
 
         const SUPABASE_URL = 'https://zkkkmgmjmyneftygzsjh.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro';
         const ROW_ID = 'main_workspace';
-        const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+        // مهلة للطلبات: لو النت ضعيف الطلب يفشل بسرعة بدل ما يعلّق، والتسجيل يفضل محفوظ على الجهاز
+        const tfetch = (url, opts = {}) => {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 20000);
+            if (opts.signal) { if (opts.signal.aborted) c.abort(); else opts.signal.addEventListener('abort', () => c.abort()); }
+            return fetch(url, { ...opts, signal: c.signal }).finally(() => clearTimeout(t));
+        };
+        const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: tfetch } });
 
         function explainErr(e) {
             const m = (e && e.message) || String(e);
             let hint = '';
             if (/row-level|permission|policy|JWT/i.test(m)) hint = 'مشكلة صلاحيات — ';
             else if (/schema cache|does not exist|relation/i.test(m)) hint = 'الجدول غير ظاهر — ';
-            else if (/fetch|network/i.test(m)) hint = 'لا يوجد اتصال بالإنترنت — ';
+            else if (/fetch|network|abort|timeout/i.test(m)) hint = 'لا يوجد اتصال بالإنترنت — ';
             return hint + '(' + m + ')';
         }
 
         async function pushStateToCloud(stateObj) {
             if (!cloudUser) return;
-            if (!cloudReady) return;
+            if (!cloudReady) { startRetry(); return; }   // لسه محتاجين نرجّع الاتصال ونعمل دمج قبل الرفع
+            const ver = localVer, snap = JSON.stringify(stateObj);
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
                 const { error } = await sb.from('app_state').upsert({
                     id: ROW_ID,
-                    payload_json: JSON.stringify(stateObj),
+                    payload_json: snap,
                     updated_at: new Date().toISOString(),
                     updated_by: currentUser?.name || cloudUser.id
                 });
                 if (error) throw error;
-                setSyncStatus('مزامنة حية نشطة', 'live');
+                baseState = normalizeLoadedState(JSON.parse(snap));
+                if (ver === localVer) dirty = false;
+                persistLocal();
+                if (!dirty) setSyncStatus('مزامنة حية نشطة', 'live');
             } catch (err) {
                 console.error('Cloud write error:', err);
-                setSyncStatus('تعذّر الحفظ: ' + explainErr(err), 'offline');
+                cloudReady = false;      // الرفع الجاي لازم يعدّي على دمج مع السيرفر الأول
+                persistLocal();
+                setSyncStatus(offlineMsg(err), 'offline');
+                startRetry();
             }
         }
 
@@ -1084,17 +1335,21 @@
             cloudSaveTimer = setTimeout(() => pushStateToCloud(appState), 120);
         }
 
-        function applyRemoteState(text) {
+        function applyRemoteState(text, mergeLocal) {
             try {
                 const remoteObj = normalizeLoadedState(JSON.parse(text));
-                const remoteSerialized = JSON.stringify(remoteObj);
-                if (remoteSerialized !== JSON.stringify(appState)) {
+                if (dirty && !mergeLocal) return;   // في تعديلات محلية لسه هتترفع، منكتبش فوقها
+                const next = (dirty && mergeLocal)
+                    ? normalizeLoadedState(mergeState(baseState || {}, appState, remoteObj))
+                    : remoteObj;
+                baseState = remoteObj; stateLoaded = true;
+                if (JSON.stringify(next) !== JSON.stringify(appState)) {
                     isApplyingRemoteSnapshot = true;
-                    appState = remoteObj;
-                    
+                    appState = next;
                     refreshActiveViewsAfterSync();
                     isApplyingRemoteSnapshot = false;
                 }
+                persistLocal();
             } catch (e) {
                 isApplyingRemoteSnapshot = false;
                 console.error('Snapshot parse error:', e);
@@ -1102,32 +1357,53 @@
         }
 
         async function initLiveCloudSync() {
-            if (!cloudUser) return;
+            if (!cloudUser) return false;
+            const hadPending = dirty;
             try {
                 setSyncStatus('جاري الاتصال...', 'syncing');
                 const { data, error } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
                 if (error) throw error;
                 cloudReady = true;
-                if (data && data.payload_json) applyRemoteState(data.payload_json);
+                if (data && data.payload_json) applyRemoteState(data.payload_json, true);
                 else await pushStateToCloud(appState);
+                if (dirty && cloudReady) await pushStateToCloud(appState);   // رفع اللي اتسجل أوفلاين بعد الدمج
 
-                if (cloudChannel) sb.removeChannel(cloudChannel);
-                cloudChannel = sb.channel('app_state_live')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
-                        (p) => { if (p.new && p.new.payload_json) applyRemoteState(p.new.payload_json); })
-                    .subscribe((st) => {
-                        if (st === 'SUBSCRIBED') setSyncStatus('مزامنة حية نشطة', 'live');
-                        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') console.warn('realtime:', st);
-                    });
+                if (!cloudChannel) {
+                    cloudChannel = sb.channel('app_state_live')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
+                            (p) => { if (p.new && p.new.payload_json) applyRemoteState(p.new.payload_json); })
+                        .subscribe((st) => {
+                            if (st === 'SUBSCRIBED' && cloudReady && !dirty) setSyncStatus('مزامنة حية نشطة', 'live');
+                            else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') console.warn('realtime:', st);
+                        });
+                }
                 if (!window.__poll) window.__poll = setInterval(async () => {
                     if (!cloudReady || !cloudUser || Date.now() - (window.__lastSave || 0) < 4000) return;
-                    const r = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
-                    if (r.data && r.data.payload_json) applyRemoteState(r.data.payload_json);
+                    try {
+                        const r = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                        if (r.data && r.data.payload_json) applyRemoteState(r.data.payload_json);
+                    } catch (e) { /* النت ضعيف — نحاول في الدورة الجاية */ }
                 }, 8000);
+                if (cloudReady && !dirty) {
+                    setSyncStatus('مزامنة حية نشطة', 'live');
+                    stopRetry();
+                    if (hadPending) toast('تم رفع التسجيلات المحفوظة بنجاح');
+                }
+                return cloudReady;
             } catch (e) {
                 console.error('Cloud init error:', e);
                 cloudReady = false;
-                setSyncStatus('تعذّر الاتصال: ' + explainErr(e), 'offline');
+                if (!stateLoaded) {   // نكمّل بآخر نسخة محفوظة على الجهاز بدل شاشة فاضية
+                    const c = readOffline();
+                    if (c && c.uid === cloudUser.id && c.state) {
+                        appState = normalizeLoadedState(c.state);
+                        baseState = c.base || null; dirty = dirty || !!c.dirty; stateLoaded = true;
+                        refreshActiveViewsAfterSync();
+                    }
+                }
+                setSyncStatus(offlineMsg(e), 'offline');
+                startRetry();
+                return false;
             }
         }
 
@@ -1169,7 +1445,14 @@
             const md = authUser.user_metadata || {};
             completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
             joinSessionGuard(authUser.id, !!isRestore);
-            await initLiveCloudSync();
+            // تسجيلات اتعملت أوفلاين وما اترفعتش (ريفريش/إغلاق التطبيق) → نرجّعها ونرفعها بعد الدمج
+            const oc = readOffline();
+            if (oc && oc.uid === authUser.id && oc.dirty && oc.state) {
+                appState = normalizeLoadedState(oc.state);
+                baseState = oc.base || null; dirty = true; stateLoaded = true;
+            }
+            const syncedOk = await initLiveCloudSync();
+            if (!syncedOk && isRestore && oc && oc.uid === authUser.id && window.akShowOffline) window.akShowOffline('weak');
             if (savedUi) restoreUi(savedUi);
             if (cloudReady && !appState.users.some(u => u.id === currentUser.id)) {
                 appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
@@ -1325,12 +1608,16 @@
 
         window.logoutUser = async function(opts) {
             const localOnly = !!(opts && opts.local === true);
+            if (dirty && !localOnly && !confirm('فيه تسجيلات لسه ما اتبعتش للسيرفر (النت ضعيف أو مقطوع). لو خرجت دلوقتي هتفضل محفوظة على الجهاز وتتبعت لما تدخل بنفس الحساب وفيه نت. تكمّل الخروج؟')) return;
+            const keepPending = dirty;
+            stopRetry();
             leaveSessionGuard();
             if (cloudChannel) { sb.removeChannel(cloudChannel); cloudChannel = null; }
             cloudUser = null;
             cloudReady = false;
             try { await (localOnly ? sb.auth.signOut({ scope: 'local' }) : sb.auth.signOut()); } catch (e) {}
-            try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(UI_KEY); } catch (e) {}
+            try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(UI_KEY); if (!keepPending) localStorage.removeItem(OFF_KEY); } catch (e) {}
+            dirty = false; baseState = null; stateLoaded = false;
             appState = createDefaultState();
             stopOwnerCameraScanner();
             stopSupervisorCameraScanner();
@@ -3385,6 +3672,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         // ==================== BOOT ====================
         window.addEventListener('DOMContentLoaded', async () => {
+            window.__akBooted = true;
+            if (navigator.onLine && window.akHideOffline) window.akHideOffline('weak');
             loadState();
             const tickClock = () => { const c = document.getElementById('nav-clock'); if (c) c.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); };
             const dropHtml = (ph) => `<option value="">${ph}</option>` + DROPOFF_LOCATIONS.map(x => `<option value="${x}">${x}</option>`).join('');
@@ -3408,9 +3697,16 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             });
             tickClock();
             setInterval(tickClock, 1000);
-            const { data } = await sb.auth.getSession();
-            if (data.session) await startSession(data.session.user, true);
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+            // ريفريش والنت فاصل → الشاشة الترفيهية (والـ Service Worker بيفتح الصفحة من الكاش)
+            if (!navigator.onLine) { if (window.akShowOffline) window.akShowOffline('offline'); return; }
+            let sess = null;
+            try {
+                const r = await Promise.race([sb.auth.getSession(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+                sess = r.data && r.data.session;
+            } catch (e) {
+                if (readOffline() && window.akShowOffline) { window.akShowOffline('weak'); return; }
+            }
+            if (sess) await startSession(sess.user, true);
         });
     </script>
 </body>
