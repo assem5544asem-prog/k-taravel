@@ -558,6 +558,7 @@
                         <p id="subs-count-line" class="text-xs font-bold text-slate-500"></p>
                     </div>
                     <button type="button" onclick="resetSubFilters()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">↺ مسح الفلاتر</button>
+                    <button type="button" onclick="exportAllSubscribersData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">📥 حفظ بيانات كل الطلبة</button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1463,8 +1464,18 @@
             }
         }
 
+        async function forceSuspendedLogout(name) {
+            await window.logoutUser({ local: true });
+            const errEl = document.getElementById('login-error');
+            if (errEl) { errEl.textContent = 'تم إيقاف حساب ' + name + ' من صاحب العمل.'; errEl.classList.remove('hidden'); }
+        }
+
         function refreshActiveViewsAfterSync() {
             if (!currentUser) return;
+            if (currentUser.role === 'supervisor') {
+                const me = appState.users.find(u => u.id === currentUser.id);
+                if (me && me.suspended) { forceSuspendedLogout(me.name); return; }
+            }
             if (viewRole() === 'owner') {
                 populateSupervisorFilter();
                 populateOwnerRegisteredTimesFilter();
@@ -1498,6 +1509,19 @@
             const role = authUser.app_metadata?.role;
             if (role !== 'owner' && role !== 'supervisor') { window.__loginErr = 'الحساب موجود لكن بدون دور (owner/supervisor). شغّل ملف SQL.'; await sb.auth.signOut(); return false; }
             cloudUser = authUser;
+            // لو المشرف موقوف من صاحب العمل، منوريهوش لوحة التحكم أصلًا
+            if (role === 'supervisor') {
+                try {
+                    const { data: chk } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                    const rec = chk && chk.payload_json ? (JSON.parse(chk.payload_json).users || []).find(u => u.id === authUser.id) : null;
+                    if (rec && rec.suspended) {
+                        window.__loginErr = 'تم إيقاف هذا الحساب من صاحب العمل. تواصل مع الإدارة.';
+                        cloudUser = null;
+                        await sb.auth.signOut();
+                        return false;
+                    }
+                } catch (e) {}
+            }
             const md = authUser.user_metadata || {};
             completeLogin({ id: authUser.id, name: md.name || md.username || authUser.email, username: md.username, role });
             joinSessionGuard(authUser.id, !!isRestore);
@@ -1979,6 +2003,43 @@
             el.download = `ak-travel-payments-${getTodayStr()}.csv`;
             el.click();
             URL.revokeObjectURL(url);
+        };
+
+        // تصدير بيانات كل الطلبة المشتركين في ملف واحد — لصاحب العمل (المالك) فقط
+        window.exportAllSubscribersData = function() {
+            const subs = appState.subscribers || [];
+            if (!subs.length) { toast('لا يوجد مشتركون بعد.'); return; }
+            const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const BASE_LABELS = { id: 'المعرّف', name: 'الاسم', phone: 'التليفون', guardianPhone: 'تليفون ولي الأمر', university: 'الجامعة', faculty: 'الكلية', year: 'الفرقة', qrCode: 'كود QR', dropoff: 'مكان النزول', price: 'سعر الاشتراك', createdAt: 'تاريخ الاشتراك', startDate: 'تاريخ البداية', endDate: 'تاريخ النهاية', note: 'ملاحظة', days: 'الأيام' };
+            const baseKeys = Object.keys(BASE_LABELS);
+
+            const headers = [...baseKeys.map(k => BASE_LABELS[k]), 'إجمالي المدفوع', 'عدد الدفعات', 'عدد الرحلات', 'آخر رحلة'];
+            const logsBySub = {};
+            appState.logs.forEach(l => { if (l.subscriberId) (logsBySub[l.subscriberId] = logsBySub[l.subscriberId] || []).push(l); });
+
+            const lines = [headers.map(q).join(',')];
+            subs.forEach(sb => {
+                const pays = sb.payments || [];
+                const logs = (logsBySub[sb.id] || []).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+                const row = baseKeys.map(k => {
+                    const v = sb[k];
+                    return q(v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : v));
+                });
+                row.push(pays.reduce((a, p) => a + (Number(p.amount) || 0), 0));
+                row.push(pays.length);
+                row.push(logs.length);
+                row.push(q(logs[0] ? logs[0].date : ''));
+                lines.push(row.join(','));
+            });
+
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const el = document.createElement('a');
+            el.href = url;
+            el.download = `ak-travel-all-subscribers-${getTodayStr()}.csv`;
+            el.click();
+            URL.revokeObjectURL(url);
+            toast('تم تجهيز ملف بيانات ' + subs.length + ' طالب');
         };
 
         // ==================== PERMANENT ARCHIVE ====================
@@ -2655,6 +2716,25 @@
             }
         };
 
+        // إيقاف/تفعيل حساب مشرف — لصاحب العمل (المالك) فقط
+        window.toggleUserSuspend = function(userId) {
+            const u = appState.users.find(x => x.id === userId);
+            if (!u || u.role !== 'supervisor') return;
+            const willSuspend = !u.suspended;
+            askConfirm(
+                willSuspend ? 'إيقاف الحساب؟' : 'تفعيل الحساب؟',
+                u.name + (willSuspend ? '\nمش هيقدر يدخل التطبيق لحد ما تفعّله تاني.' : '\nهيقدر يدخل التطبيق تاني.'),
+                willSuspend ? 'نعم، أوقف' : 'نعم، فعّل',
+                () => {
+                    u.suspended = willSuspend;
+                    saveState();
+                    renderAccountsLists();
+                    toast(willSuspend ? 'تم إيقاف حساب ' + u.name : 'تم تفعيل حساب ' + u.name);
+                },
+                willSuspend ? '⏸️' : '▶️'
+            );
+        };
+
         window.deleteUserAccount = async function(userId) {
             const target = appState.users.find(u => u.id === userId);
             if (!target || target.role !== 'supervisor') return;
@@ -2701,15 +2781,18 @@
             `).join('');
 
             document.getElementById('supervisors-accounts-list').innerHTML = sups.length ? sups.map(s => `
-                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition">
+                <div class="p-3 rounded-xl border ${s.suspended ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white hover:bg-slate-50'} flex items-center justify-between gap-2 transition">
                     <div class="flex items-center gap-3 min-w-0">
-                        ${avatar(s.name, 'bg-blue-100 text-blue-800')}
+                        ${avatar(s.name, s.suspended ? 'bg-slate-200 text-slate-500' : 'bg-blue-100 text-blue-800')}
                         <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-black text-slate-900 truncate">${esc(s.name)}</div>
+                            <div class="text-xs sm:text-sm font-black text-slate-900 truncate flex items-center gap-1.5">${esc(s.name)}${s.suspended ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">⏸️ موقوف</span>' : ''}</div>
                             <div class="text-xs text-slate-500 font-bold truncate" dir="ltr" style="text-align:right">@${esc(s.username)}</div>
                         </div>
                     </div>
-                    <button onclick="deleteUserAccount('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer shrink-0">حذف</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleUserSuspend('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer ${s.suspended ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-700'}">${s.suspended ? '▶️ تفعيل' : '⏸️ إيقاف'}</button>
+                        <button onclick="deleteUserAccount('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
+                    </div>
                 </div>
             `).join('') : '<div class="text-center text-xs text-slate-400 font-bold py-6">لا يوجد مشرفون بعد.</div>';
         }
