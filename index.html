@@ -758,10 +758,7 @@
                         <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">التليفون</label><input id="guest-phone-input" type="tel" required placeholder="010..." oninput="guestSuggest('phone')" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
                         <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">الجامعة</label><select id="guest-uni-select" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">اختر الجامعة</option><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select></div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">نوع الرحلة</label><select id="guest-trip-type" onchange="onGuestTripTypeChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="ذهاب وعودة">ذهاب وعودة</option><option value="ذهاب فقط">ذهاب فقط</option><option value="عودة فقط">عودة فقط</option></select></div>
-                        <div id="guest-time-wrap"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">ميعاد العودة</label><select id="guest-return-time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
-                    </div>
+                    <div id="guest-time-wrap"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">ميعاد العودة</label><select id="guest-return-time" onchange="onGuestTripTypeChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
                     <div class="grid grid-cols-2 gap-2">
                         <div id="guest-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
                         <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="guest-went" onchange="onWentChange('guest')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div>
@@ -2846,9 +2843,8 @@ function dupToday(match, trip) {
             }
             if (guestSel) {
                 const prev = guestSel.value;
-                const gTimes = appState.dailyReturnTimes.filter(t => t.active).map(t => t.time);
-                guestSel.innerHTML = gTimes.map(c => `<option value="${c}">${c}</option>`).join('');
-                if (gTimes.includes(prev)) guestSel.value = prev;
+                guestSel.innerHTML = html;
+                if (choices.includes(prev)) guestSel.value = prev;
             }
         }
 
@@ -3065,8 +3061,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         };
 
         window.onGuestTripTypeChange = function() {
-            const k = gv('guest-trip-type');
-            document.getElementById('guest-time-wrap').classList.toggle('hidden', k !== 'ذهاب وعودة');
+            const k = inferTripType(gv('guest-return-time'));
             document.getElementById('guest-dropoff-wrap').classList.toggle('hidden', k === 'ذهاب فقط');
             document.getElementById('guest-ro-wrap').classList.toggle('hidden', k !== 'عودة فقط');
             if (k === 'عودة فقط') document.getElementById('guest-car').value = supCar;
@@ -3093,9 +3088,9 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const set = (i, v) => { document.getElementById(i).value = v ?? ''; };
             set('guest-name-input', g.name); set('guest-phone-input', g.phone);
             if (g.university) set('guest-uni-select', g.university);
-            set('guest-trip-type', g.tripType || 'ذهاب وعودة');
+            if (g.tripType && g.tripType !== 'ذهاب وعودة') set('guest-return-time', g.tripType);
+            else if (g.returnTime) set('guest-return-time', g.returnTime);
             onGuestTripTypeChange();
-            if (g.returnTime) set('guest-return-time', g.returnTime);
             if (g.tripType !== 'ذهاب فقط') set('guest-dropoff-input', g.dropoff || '');
             document.getElementById('guest-suggest').classList.add('hidden');
         };
@@ -3105,8 +3100,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const studentName = gv('guest-name-input');
             const phone = gv('guest-phone-input');
             const university = gv('guest-uni-select');
-            const tripKind = gv('guest-trip-type');
-            const returnTime = tripKind === 'ذهاب وعودة' ? gv('guest-return-time') : tripKind;
+            const returnTime = gv('guest-return-time');
+            const tripKind = inferTripType(returnTime);
             const dropoff = tripKind !== 'ذهاب فقط' ? gv('guest-dropoff-input') : '';
             const paidAmount = Math.max(0, Number(gv('guest-paid-input')) || 0);
             const payMethod = paidAmount > 0 ? gv('guest-pay-method') : '';
@@ -3115,7 +3110,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             if (tripKind === 'ذهاب وعودة' && (!phone || !APPROVED_UNIVERSITIES.includes(university))) { toast('في ذهاب وعودة لازم الاسم والتليفون والجامعة.'); return; }
             if (university && !APPROVED_UNIVERSITIES.includes(university)) return;
             if (!returnTime) { toast('اختر ميعاد العودة (تُضاف المواعيد من لوحة التحكم).'); return; }
-            let carNo = '', wentNow = false, finalTime = tripKind;
+            let carNo = '', wentNow = false, finalTime = returnTime;
             if (tripKind === 'عودة فقط') {
                 const went = gv('guest-went');
                 if (!went) { toast('اختر: الطالب في العربية دلوقتي ولا لسه؟'); return; }
@@ -3176,6 +3171,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             document.getElementById('guest-time').value = '';
             document.getElementById('guest-rotime-wrap').classList.add('hidden');
             document.getElementById('guest-suggest').classList.add('hidden');
+            onGuestTripTypeChange();
             saveState();
             populateReturnPageTimeFilter();
             renderMyRegs();
