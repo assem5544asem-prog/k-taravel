@@ -82,6 +82,34 @@
         input, select { font-size: 16px !important; min-height: 46px; }
         button { min-height: 40px; }
         #sup-page-morning input, #sup-page-morning select { min-height: 40px; }
+        /* ألوان صفحات المشرف */
+        .sup-page-btn { position: relative; }
+        .sup-page-btn[data-sup-page="morning"] { border-bottom: 3px solid #c4b5fd; }
+        .sup-page-btn[data-sup-page="return"] { border-bottom: 3px solid #6ee7b7; }
+        .sup-page-btn[data-sup-page="stations"] { border-bottom: 3px solid #67e8f9; }
+        .sup-page-btn[data-sup-page="account"] { border-bottom: 3px solid #fcd34d; }
+        .sup-page-btn.sup-on { color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+        .sup-page-btn.sup-on[data-sup-page="morning"] { background: #6d28d9; }
+        .sup-page-btn.sup-on[data-sup-page="return"] { background: #059669; }
+        .sup-page-btn.sup-on[data-sup-page="stations"] { background: #0891b2; }
+        .sup-page-btn.sup-on[data-sup-page="account"] { background: #d97706; }
+        .sup-page-btn.sup-on[data-sup-page="chat"] { background: #1d4ed8; }
+        body:has(#supervisor-dashboard:not(.hidden))[data-sup-theme="morning"] { background: #ede9fe !important; }
+        body:has(#supervisor-dashboard:not(.hidden))[data-sup-theme="return"] { background: #d1fae5 !important; }
+        body:has(#supervisor-dashboard:not(.hidden))[data-sup-theme="stations"] { background: #cffafe !important; }
+        body:has(#supervisor-dashboard:not(.hidden))[data-sup-theme="account"] { background: #fef3c7 !important; }
+        #sup-page-morning { --c8:#5b21b6; --c7:#6d28d9; --c6:#7c3aed; --c2:#ddd6fe; --c1:#f5f3ff; }
+        #sup-page-return { --c8:#047857; --c7:#059669; --c6:#10b981; --c2:#a7f3d0; --c1:#ecfdf5; }
+        #sup-page-stations { --c8:#0e7490; --c7:#0891b2; --c6:#06b6d4; --c2:#a5f3fc; --c1:#ecfeff; }
+        #sup-page-account { --c8:#b45309; --c7:#d97706; --c6:#f59e0b; --c2:#fde68a; --c1:#fffbeb; }
+        .sup-themed .bg-blue-700, .sup-themed .bg-blue-600 { background-color: var(--c7); }
+        .sup-themed .hover\:bg-blue-800:hover, .sup-themed .hover\:bg-blue-700:hover { background-color: var(--c8); }
+        .sup-themed .bg-blue-100 { background-color: var(--c2); }
+        .sup-themed .bg-blue-50, .sup-themed .bg-blue-50\/60 { background-color: var(--c1); }
+        .sup-themed .text-blue-700, .sup-themed .text-blue-800, .sup-themed .text-blue-900 { color: var(--c8); }
+        .sup-themed .border-blue-200, .sup-themed .border-blue-300 { border-color: var(--c2); }
+        .sup-themed .focus\:border-blue-600:focus { border-color: var(--c6); }
+        #sup-chat-badge { position: absolute; top: 2px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
         summary { list-style: none; }
         summary::-webkit-details-marker { display: none; }
         @media print {
@@ -692,18 +720,16 @@
         <div id="sup-note-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 text-sm font-extrabold p-3"></div>
 
         <!-- Supervisor Page Switcher -->
-        <div class="grid grid-cols-4 gap-1 bg-white p-1.5 border-t sm:border border-slate-200 shadow-lg fixed bottom-0 inset-x-0 z-30 sm:static sm:rounded-2xl sm:p-1.5">
-            <button data-sup-page="morning" onclick="switchSupervisorPage('morning')"
-                class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer bg-blue-700 text-white shadow"><span class="block text-xl leading-none mb-0.5">🚌</span>تسجيل الذهاب</button>
-            <button data-sup-page="return" onclick="switchSupervisorPage('return')"
-                class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">✅</span>تسجيل العودة</button>
+        <div class="grid grid-cols-5 gap-1 bg-white p-1.5 border-t sm:border border-slate-200 shadow-lg fixed bottom-0 inset-x-0 z-30 sm:static sm:rounded-2xl sm:p-1.5">
+            <button data-sup-page="morning" onclick="switchSupervisorPage('morning')" class="sup-page-btn sup-on py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer shadow"><span class="block text-xl leading-none mb-0.5">🚌</span>تسجيل الذهاب</button>
+            <button data-sup-page="return" onclick="switchSupervisorPage('return')" class="sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">✅</span>تسجيل العودة</button>
             <button data-sup-page="stations" onclick="switchSupervisorPage('stations')" class="sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">🚏</span>المحطات</button>
-            <button data-sup-page="chat" onclick="switchSupervisorPage('chat')"
-                class="sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">💬</span>الشات</button>
+            <button data-sup-page="account" onclick="switchSupervisorPage('account')" class="sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">🧾</span>حسابي اليوم</button>
+            <button data-sup-page="chat" onclick="switchSupervisorPage('chat')" class="sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100"><span class="block text-xl leading-none mb-0.5">💬</span>الشات</button>
         </div>
 
         <!-- PAGE 1: MORNING CHECK-IN -->
-        <div id="sup-page-morning" class="sup-page-panel space-y-2.5 w-full max-w-2xl mx-auto">
+        <div id="sup-page-morning" class="sup-page-panel sup-themed space-y-2.5 w-full max-w-2xl mx-auto">
             <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl">
                 <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-2 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
                 <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-2 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 أجرة</button>
@@ -714,10 +740,11 @@
                     <div class="relative flex-1 min-w-0">
                         <div class="flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden focus-within:border-blue-600" dir="ltr">
                             <span class="px-3 py-2 bg-blue-700 text-white text-sm font-black select-none">AK</span>
-                            <input id="sup-lookup-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="lookupSubscriberLive()" placeholder="رقم التليفون أو رقم QR" class="flex-1 min-w-0 px-3 py-2 text-sm font-bold bg-white outline-none" />
+                            <input id="sup-lookup-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="onSubLookupInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupSubscriberLive(true);}" placeholder="رقم التليفون أو رقم QR" class="flex-1 min-w-0 px-3 py-2 text-sm font-bold bg-white outline-none" />
                         </div>
                         <div id="sup-lookup-suggest" class="hidden absolute right-0 left-0 top-full mt-1 z-20 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto"></div>
                     </div>
+                    <button type="button" onclick="lookupSubscriberLive(true)" title="بحث" class="px-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-lg cursor-pointer shrink-0">🔍</button>
                     <button type="button" onclick="toggleSupervisorCameraScanner()" title="كاميرا QR" class="px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-lg cursor-pointer shrink-0">📷</button>
                 </div>
                 <div id="sup-qr-camera-box" class="hidden p-2 rounded-xl bg-slate-900 space-y-1.5">
@@ -734,10 +761,10 @@
                         <input id="sub-trip-note" type="text" maxlength="80" oninput="onSubNoteInput()" placeholder="📝 اكتب ملاحظة صغيرة..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-sm font-bold outline-none" />
                         <button type="button" onclick="saveSubNote(true)" class="px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black cursor-pointer shrink-0">💾 تسجيل</button>
                     </div></div>
-                    <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2"><div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div><div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div><div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="sub-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div></div></div>
+                    <div id="sub-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2"><div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="sub-went" onchange="onWentChange('sub')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div><div id="sub-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="sub-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div><div id="sub-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><select id="sub-time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر الميعاد —</option></select></div></div></div>
                     <div class="flex gap-1.5">
                         <input id="sub-cash-amount" type="number" min="1" step="0.5" inputmode="decimal" placeholder="💰 المبلغ كاش (ج.م)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 text-sm font-black outline-none focus:border-emerald-600" />
-                        <button type="button" onclick="saveMorningCash()" class="px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer shrink-0">💰 دفع كاش</button>
+                        <button type="button" onclick="saveMorningCash()" class="px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer shrink-0">إضافة</button>
                     </div>
                     <button id="sub-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[.98] text-white text-sm font-black shadow cursor-pointer">تسجيل الذهاب ✓</button>
                 </form>
@@ -763,7 +790,7 @@
                         <div id="guest-ro-wrap" class="hidden"><div class="grid grid-cols-2 gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2">
                         <div><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">في العربية دلوقتي؟</label><select id="guest-went" onchange="onWentChange('guest')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر —</option><option value="yes">نعم</option><option value="no">لا، لسه</option></select></div>
                         <div id="guest-car-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">رقم العربية</label><select id="guest-car" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
-                        <div id="guest-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><input id="guest-time" type="text" list="times-list" placeholder="اكتب أو اختر (مثال 4:30 م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600" /></div>
+                        <div id="guest-rotime-wrap" class="hidden"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">هتروح الساعة كام؟</label><select id="guest-time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">— اختر الميعاد —</option></select></div>
                     </div></div>
                     <div id="guest-dropoff-wrap"><label class="block text-[11px] font-extrabold text-slate-700 mb-0.5">مكان النزول (اختياري)</label><select id="guest-dropoff-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"></select></div>
                         <div><label class="block text-[11px] font-extrabold text-purple-700 mb-0.5">الأجرة (ج.م)</label><input id="guest-paid-input" type="number" min="0" step="0.5" value="0" required class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50/40 text-sm font-black text-purple-900 outline-none focus:border-purple-600" /></div>
@@ -776,7 +803,7 @@
         
             <div id="my-reg-box" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="font-black text-slate-900 text-sm">📝 اللي سجلتهم أنا <span id="my-reg-count" class="px-2 py-0.5 rounded-lg bg-blue-700 text-white text-xs">0</span></div>
+                    <div class="font-black text-slate-900 text-sm">📝 طلاب المشرف <span id="my-reg-name"></span> <span id="my-reg-count" class="px-2 py-0.5 rounded-lg bg-blue-700 text-white text-xs">0</span></div>
                     <select id="my-reg-uni" onchange="renderMyRegs()" class="px-2 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none"><option value="">كل الجامعات</option><option value="إعلام">إعلام</option><option value="البريطانية">البريطانية</option><option value="الأكاديمية">الأكاديمية</option></select>
                 </div>
                 <div id="my-reg-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
@@ -784,7 +811,7 @@
         </div>
 
         <!-- PAGE 2: RETURN ROSTER (ALL STUDENTS) -->
-        <div id="sup-page-return" class="sup-page-panel hidden space-y-4">
+        <div id="sup-page-return" class="sup-page-panel sup-themed hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 
 
@@ -830,11 +857,13 @@
 
                     
 
-                    <select id="sup-return-time-filter" onchange="onReturnFilterChange()"
-                        class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                        <option value="">كل المواعيد المسجلة</option>
-                    </select>
-                    <div id="ret-times-summary" class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2"></div>
+                    <div class="flex items-stretch gap-2">
+                        <select id="sup-return-time-filter" onchange="onReturnFilterChange()"
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
+                            <option value="">العدد الكلي</option>
+                        </select>
+                        <span id="ret-left-badge" dir="rtl" class="shrink-0 min-w-[4.5rem] px-3 inline-flex items-center justify-center gap-1 rounded-xl bg-rose-600 text-white text-2xl font-black"><span>0</span><span>/</span><span>0</span></span>
+                    </div>
                 </div>
 
                 <div id="sup-return-roster-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
@@ -842,9 +871,17 @@
         </div>
 
         <!-- PAGE: STATIONS -->
-        <div id="sup-page-stations" class="sup-page-panel hidden space-y-4">
+        <div id="sup-page-stations" class="sup-page-panel sup-themed hidden space-y-4">
             <div class="flex items-center gap-2"><span class="text-lg">🚌</span><select id="st-car" onchange="renderStations()" class="w-36 px-2 py-2 rounded-xl border border-blue-300 bg-white text-xs font-black text-blue-900 outline-none"></select></div>
             <div id="st-list" class="space-y-3"></div>
+        </div>
+
+        <!-- PAGE: MY ACCOUNT TODAY -->
+        <div id="sup-page-account" class="sup-page-panel sup-themed hidden space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-black text-slate-900">🧾 حسابي اليوم</h2>
+                <button type="button" onclick="exportSupAccountCsv()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer">📥 تصدير CSV</button>
+            </div>
             <div id="st-account" class="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm space-y-2"></div>
         </div>
 
@@ -1492,10 +1529,12 @@
                     case 'morning': renderMyRegs(); lookupSubscriberLive(); break;
                     case 'return': populateReturnPageTimeFilter(); renderSupervisorRoster(); renderReturnScanCard(); break;
                     case 'stations': renderStations(); break;
+                    case 'account': renderSupAccount(); break;
                     case 'chat': renderChatMessages(); break;
                 }
             }
             renderNote();
+            try { updateChatBadge(); } catch (e) {}
         }
 
         // ==================== AUTHENTICATION ====================
@@ -2659,7 +2698,7 @@
                         const hit = appState.subscribers.find(s => s.qrCode && s.qrCode.trim().toLowerCase() === clean.toLowerCase());
                         lookup.value = hit ? (qrNumber(hit.qrCode) || phoneDigits(hit.phone)) : clean.replace(/\D/g, '');
                         supPickedId = hit ? hit.id : '';
-                        lookupSubscriberLive();
+                        lookupSubscriberLive(true);
                         try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
                         // الكاميرا تفضل مفتوحة لتسجيل الطلاب التاليين بدون إعادة تشغيلها.
                     },
@@ -2804,15 +2843,17 @@
             if ((prevPage === 'return') !== (pageName === 'return')) resetSupCar();
             document.querySelectorAll('.sup-page-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`sup-page-${pageName}`).classList.remove('hidden');
-            if (pageName === 'return') { retUserClosed = false; startReturnScanner(); }
+            if (pageName === 'return') { retUserClosed = true; setRetCamState('off'); } // الكاميرا مبتفتحش غير لما تدوس تشغيل
 
             document.querySelectorAll('.sup-page-btn').forEach(btn => {
                 if (btn.dataset.supPage === pageName) {
-                    btn.className = 'sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer bg-blue-700 text-white shadow';
+                    btn.className = 'sup-page-btn sup-on py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer shadow';
                 } else {
-                    btn.className = 'sup-page-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100';
+                    btn.className = 'sup-page-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-black transition cursor-pointer text-slate-700 hover:bg-slate-100';
                 }
             });
+            document.body.dataset.supTheme = pageName;
+            if (pageName === 'chat') markChatSeen();
             refreshActiveViewsAfterSync();
         };
 
@@ -2833,6 +2874,12 @@ function dupToday(match, trip) {
             const choices = getAvailableReturnChoices();
             const dl = document.getElementById('times-list');
             if (dl) dl.innerHTML = appState.dailyReturnTimes.filter(t => t.active).map(t => `<option value="${esc(t.time)}"></option>`).join('');
+            const roHtml = '<option value="">— اختر الميعاد —</option>' + appState.dailyReturnTimes.filter(t => t.active).map(t => `<option value="${esc(t.time)}">${esc(t.time)}</option>`).join('');
+            ['sub-time', 'guest-time'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                const prevV = el.value; el.innerHTML = roHtml;
+                if (prevV && Array.from(el.options).some(o => o.value === prevV)) el.value = prevV;
+            });
             const html = choices.map(c => `<option value="${c}">${c}</option>`).join('');
             const subSel = document.getElementById('sup-sub-return-time');
             const guestSel = document.getElementById('guest-return-time');
@@ -2907,10 +2954,20 @@ function dupToday(match, trip) {
             if (!m) return;
             supPickedId = id;
             document.getElementById('sup-lookup-input').value = phoneDigits(m.phone) || qrNumber(m.qrCode);
-            lookupSubscriberLive();
+            lookupSubscriberLive(true);
         };
 
-        window.lookupSubscriberLive = function() {
+        window.onSubLookupInput = function() {
+            const inp = document.getElementById('sup-lookup-input');
+            const raw = inp.value.replace(/\D/g, '');
+            if (inp.value !== raw) inp.value = raw;
+            supPickedId = ''; selectedSubscriberForTrip = null;
+            const sug = document.getElementById('sup-lookup-suggest');
+            if (sug) { sug.classList.add('hidden'); sug.innerHTML = ''; }
+            renderSelectedSubscriber(null);
+        };
+
+        window.lookupSubscriberLive = function(manual) {
             const inp = document.getElementById('sup-lookup-input');
             const card = document.getElementById('sup-selected-subscriber-card');
             const sug = document.getElementById('sup-lookup-suggest');
@@ -2928,13 +2985,21 @@ function dupToday(match, trip) {
             }
             if (!raw) { selectedSubscriberForTrip = null; hideSug(); renderSelectedSubscriber(null); return; }
 
+            // البحث بيتم بس لما تكتب الرقم كامل وتدوس زر البحث (أو Enter)
+            if (!manual) {
+                if (selectedSubscriberForTrip) {
+                    const cur = appState.subscribers.find(x => x.id === selectedSubscriberForTrip.id);
+                    if (cur) { selectedSubscriberForTrip = cur; renderSelectedSubscriber(cur); }
+                }
+                return;
+            }
             const qrMatches = appState.subscribers.filter(s => qrNumber(s.qrCode) && noZ(qrNumber(s.qrCode)) === noZ(raw));
-            const matches = qrMatches.length ? qrMatches : (raw.length >= 3 ? appState.subscribers.filter(s => phoneDigits(s.phone).includes(raw)) : []);
+            const matches = qrMatches.length ? qrMatches : appState.subscribers.filter(s => phoneDigits(s.phone) && noZ(phoneDigits(s.phone)) === noZ(raw));
 
             if (!matches.length) {
                 selectedSubscriberForTrip = null; hideSug(); renderSelectedSubscriber(null);
                 card.className = 'px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-extrabold';
-                card.textContent = 'مفيش طالب مشترك بالبيانات دي.';
+                card.textContent = 'مفيش طالب مشترك بالرقم ده — اكتب الرقم كامل ثم دوس بحث.';
                 return;
             }
             if (matches.length === 1) { selectedSubscriberForTrip = matches[0]; hideSug(); renderSelectedSubscriber(matches[0]); return; }
@@ -3179,6 +3244,22 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         };
 
                 // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
+        function returnAllLabel() {
+            const cur = document.getElementById('sup-return-time-filter')?.value || '';
+            const uni = document.getElementById('sup-return-uni-filter')?.value || '';
+            const today = appState.logs.filter(l => l.date === getTodayStr() && (!cur || l.returnTime === cur) && (!uni || l.university === uni));
+            const badge = document.getElementById('ret-left-badge');
+            if (badge) badge.innerHTML = `<span>${today.length}</span><span>/</span><span>${today.filter(l => !l.returned).length}</span>`;
+            return 'العدد الكلي';
+        }
+
+        function refreshReturnCounts() {
+            const opt = document.querySelector('#sup-return-time-filter option[value=""]');
+            const total = returnAllLabel();
+            if (opt) { opt.textContent = total; opt.label = total; }
+        }
+        setInterval(() => { try { refreshReturnCounts(); } catch (e) {} }, 1500);
+
         function populateReturnPageTimeFilter() {
             const sel = document.getElementById('sup-return-time-filter');
             if (!sel) return;
@@ -3191,9 +3272,10 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 ...todayLogs.map(l => l.returnTime).filter(Boolean)
             ]);
             timesSet.delete('عودة فقط');
-            sel.innerHTML = '<option value="">كل المواعيد المسجلة</option><option value="__all__">عودة للكل</option>' +
+            sel.innerHTML = `<option value="">${returnAllLabel()}</option>` +
                 Array.from(timesSet).map(t => `<option value="${t}">${t}</option>`).join('');
             sel.value = prev;
+            refreshReturnCounts();
         }
 
         window.setSupTripFilter = function(val) {
@@ -3266,7 +3348,6 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 : `<div class="w-full rounded-xl border-2 border-blue-200 bg-blue-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm font-black">
                     <span class="text-slate-900">🕒 ${esc(label)}</span>
                     <span class="text-slate-800">معايا: ${total}</span>
-                    <span class="text-emerald-700">✅ روّح: ${back}</span>
                     <span class="text-rose-600">⏳ فاضل: ${total - back}</span>
                 </div>`;
         }
@@ -3296,6 +3377,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
 
         function renderSupervisorRoster() {
             renderReturnTimesSummary();
+            refreshReturnCounts();
             const listEl = document.getElementById('sup-return-roster-list');
             const statsEl = document.getElementById('sup-return-stats');
             if (!listEl) return;
@@ -3333,10 +3415,11 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             listEl.querySelectorAll('.rcash-input').forEach(i => { if (i.value) keepCash[i.id] = i.value; });
             listEl.innerHTML = filtered.map(l => `
                 <div class="px-4 py-3 rounded-2xl border space-y-2 ${l.returned ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}">
-                    <div class="min-w-0">
-                        <div class="font-black text-slate-900 text-base truncate">${esc(l.studentName)}${l.returned ? ` <span class="text-emerald-700 text-xs font-extrabold">✅ ${l.carNumber ? 'عاد 🚌' + esc(l.carNumber) : (goOnlyLog(l) ? 'ذهاب فقط' : 'عاد')}</span>` : ''}</div>
-                        ${l.note ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5">📝 ${esc(l.note)}</div>` : ''}
+                    <div class="min-w-0 flex items-start justify-between gap-2">
+                        <div class="font-black text-slate-900 text-base truncate min-w-0">${esc(l.studentName)}${l.returned ? ` <span class="text-emerald-700 text-xs font-extrabold">✅ ${l.carNumber ? 'عاد 🚌' + esc(l.carNumber) : (goOnlyLog(l) ? 'ذهاب فقط' : 'عاد')}</span>` : ''}</div>
+                        <span class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-black">🕒 ${esc(l.returnTime || '-')}</span>
                     </div>
+                    ${l.note ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">📝 ${esc(l.note)}</div>` : ''}
                     <div class="flex items-center gap-2">
                         ${!l.returned ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
@@ -3389,7 +3472,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             returnSuggest();
         };
 
-        let retUserClosed = false, retRunning = false, retStarting = false, retStopP = Promise.resolve(), retFlashTimer = null;
+        let retUserClosed = true, retRunning = false, retStarting = false, retStopP = Promise.resolve(), retFlashTimer = null;
 
         function setRetCamState(state) {
             const dot = document.getElementById('ret-cam-dot'), txt = document.getElementById('ret-cam-status'), vf = document.getElementById('ret-viewfinder');
@@ -3423,7 +3506,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             retFlashTimer = setTimeout(() => { el.className = 'ret-flash'; }, 1600);
         }
 
-        // الكاميرا بتشتغل لوحدها أول ما تدخل صفحة العودة وتفضل شغالة لحد ما تخرج منها
+        // الكاميرا بتشتغل بس لما تدوس زر تشغيل، وتفضل شغالة لحد ما تقفلها أو تخرج من الصفحة
         window.startReturnScanner = async function(manual) {
             const box = document.getElementById('ret-qr-camera-box');
             if (!box) return;
@@ -3654,6 +3737,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const uni = document.getElementById('my-reg-uni').value;
             const mine = appState.logs.filter(l => l.date === getTodayStr() && l.supervisorId === currentUser.id);
             const rows = uni ? mine.filter(l => (l.university || '') === uni) : mine;
+            const nm = document.getElementById('my-reg-name'); if (nm) nm.textContent = currentUser ? currentUser.name : '';
             document.getElementById('my-reg-count').textContent = uni ? rows.length + ' من ' + mine.length : mine.length;
             list.innerHTML = rows.length ? rows.map(l => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><div class="min-w-0"><div class="text-slate-900 font-black text-sm truncate">${esc(l.studentName)}</div><div class="text-slate-500">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'} — ${esc(l.tripType || inferTripType(l.returnTime))}${l.returnTime && !FIXED_RETURN_OPTIONS.includes(l.returnTime) ? ' — ' + esc(l.returnTime) : ''}</div></div><div class="text-slate-500 shrink-0 text-left">${esc(l.university || '—')}<div>${esc(l.checkInTime || '')}</div></div></div>`).join('') : '<div class="py-3 text-center text-xs text-slate-400 font-bold">لا يوجد.</div>';
         };
@@ -3732,10 +3816,36 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 ${instaRows.length ? section('insta', '📲 إنستا (مش محسوبة عليك)', instaRows.length + ' دفعة', sum(instaRows), 'text-slate-500', instaRows, 'insta') : ''}`;
         }
 
+        window.exportSupAccountCsv = function() {
+            if (!currentUser) return;
+            const today = getTodayStr();
+            const isCash = (m) => !m || m === 'كاش';
+            const rows = [];
+            appState.subscribers.forEach(sb => (sb.payments || []).forEach(p => {
+                if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) rows.push({ kind: 'اشتراك', name: sb.name, type: 'مشترك', time: p.time || '', method: p.method || 'كاش', amount: Number(p.amount) || 0 });
+            }));
+            appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0).forEach(l => rows.push({ kind: 'أجرة', name: l.studentName, type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة', time: l.checkInTime || '', method: l.payMethod || 'كاش', amount: Number(l.paidAmount) || 0 }));
+            if (!rows.length) { toast('لا يوجد حساب اليوم لتصديره.'); return; }
+            const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const lines = [['البند', 'الاسم', 'الصفة', 'الوقت', 'طريقة الدفع', 'المبلغ (ج.م)', 'محسوب عليك (كاش)'].map(q).join(',')];
+            rows.forEach(r => lines.push([q(r.kind), q(r.name), q(r.type), q(r.time), q(r.method), r.amount, q(isCash(r.method) ? 'نعم' : 'لا')].join(',')));
+            const cash = rows.filter(r => isCash(r.method)).reduce((a, r) => a + r.amount, 0);
+            const insta = rows.filter(r => !isCash(r.method)).reduce((a, r) => a + r.amount, 0);
+            lines.push(['', '', '', '', q('إجمالي الكاش'), cash, ''].join(','));
+            lines.push(['', '', '', '', q('إجمالي الإنستا'), insta, ''].join(','));
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const el = document.createElement('a');
+            el.href = url;
+            el.download = `ak-travel-account-${currentUser.name}-${today}.csv`;
+            el.click();
+            URL.revokeObjectURL(url);
+            toast('تم تجهيز ملف حسابك اليوم');
+        };
+
         window.renderStations = function() {
             const listEl = document.getElementById('st-list');
             if (!listEl) return;
-            renderSupAccount();
             const all = appState.logs.filter(l => l.date === getTodayStr());
             const byTime = {};
             all.forEach(l => { const k = l.returnTime || '-'; byTime[k] = byTime[k] || { total: 0, back: 0 }; byTime[k].total++; if (l.returned) byTime[k].back++; });
@@ -3807,6 +3917,34 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             renderChatMessages();
         };
 
+        function chatSeenKey() { return 'ak_chat_seen_' + (currentUser ? currentUser.id : ''); }
+        function chatMsgTs(m) { return Number(String(m.id || '').replace(/\D/g, '')) || 0; }
+
+        window.markChatSeen = function() {
+            if (!currentUser) return;
+            const mx = (appState.chatMessages || []).reduce((a, m) => Math.max(a, chatMsgTs(m)), 0);
+            try { localStorage.setItem(chatSeenKey(), String(mx)); } catch (e) {}
+            updateChatBadge();
+        };
+
+        function updateChatBadge() {
+            const btn = document.querySelector('.sup-page-btn[data-sup-page="chat"]');
+            if (!btn || !currentUser) return;
+            let seen = null;
+            try { const v = localStorage.getItem(chatSeenKey()); seen = v == null ? null : Number(v); } catch (e) {}
+            const msgs = appState.chatMessages || [];
+            if (seen == null) { // أول مرة: مفيش إشعار على الرسايل القديمة
+                try { localStorage.setItem(chatSeenKey(), String(msgs.reduce((a, m) => Math.max(a, chatMsgTs(m)), 0))); } catch (e) {}
+                seen = msgs.reduce((a, m) => Math.max(a, chatMsgTs(m)), 0);
+            }
+            const onChat = viewRole() === 'supervisor' && uiSupPage === 'chat';
+            const unread = onChat ? 0 : msgs.filter(m => m.senderName !== currentUser.name && chatMsgTs(m) > seen).length;
+            let b = document.getElementById('sup-chat-badge');
+            if (!unread) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement('span'); b.id = 'sup-chat-badge'; btn.appendChild(b); }
+            b.textContent = unread > 9 ? '9+' : unread;
+        }
+
         function renderChatMessages() {
             const todays = appState.chatMessages.filter(m => m.date === getTodayStr());
             const html = !todays.length
@@ -3828,6 +3966,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                     el.scrollTop = el.scrollHeight;
                 }
             });
+            if (viewRole() === 'supervisor' && uiSupPage === 'chat') markChatSeen(); else { try { updateChatBadge(); } catch (e) {} }
         }
 
         // ==================== BOOT ====================
@@ -3846,7 +3985,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                 const b = document.getElementById('guest-suggest');
                 if (b && !ev.target.closest('#guest-suggest') && ev.target.id !== 'guest-name-input' && ev.target.id !== 'guest-phone-input') b.classList.add('hidden');
             });
-            const carHtml = (ph) => `<option value="">${ph}</option>` + Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+            const carHtml = (ph) => `<option value="">${ph}</option>` + Array.from({ length: 6 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
             document.getElementById('sup-car-select').innerHTML = carHtml('— اختر العربية —');
             document.getElementById('st-car').innerHTML = carHtml('كل العربيات');
             document.getElementById('sub-car').innerHTML = carHtml('— اختر —');
