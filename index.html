@@ -987,19 +987,24 @@
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
         function toast(msg) {
-            const ok = /نجاح/.test(msg);
-            let box = document.getElementById('toast-box');
-            if (!box) {
-                box = document.createElement('div');
-                box.id = 'toast-box';
-                box.style.cssText = 'position:fixed;top:12px;left:0;right:0;z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px';
-                document.body.appendChild(box);
-            }
+            const ok = /نجاح|^تم/.test(msg);
+            const mk = (id, css) => {
+                let box = document.getElementById(id);
+                if (!box) { box = document.createElement('div'); box.id = id; box.style.cssText = css; document.body.appendChild(box); }
+                return box;
+            };
+            // النجاح فوق، والتحذيرات في نص الشاشة عشان المشرف ياخد باله
+            const box = ok
+                ? mk('toast-box', 'position:fixed;top:12px;left:0;right:0;z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px')
+                : mk('toast-center', 'position:fixed;top:0;bottom:0;left:0;right:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none;padding:0 16px');
             const t = document.createElement('div');
             t.textContent = (ok ? '✅ ' : '⚠️ ') + msg;
-            t.style.cssText = 'background:' + (ok ? '#059669' : '#e11d48') + ';color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;transition:opacity .3s';
+            t.style.cssText = ok
+                ? 'background:#059669;color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;transition:opacity .3s'
+                : 'background:#e11d48;color:#fff;font-weight:900;font-size:18px;line-height:1.6;padding:18px 24px;border-radius:20px;border:3px solid #fff;box-shadow:0 0 0 100vmax rgba(15,23,42,.35),0 16px 48px rgba(0,0,0,.45);max-width:88vw;text-align:center;transition:opacity .3s;pointer-events:auto;cursor:pointer';
+            if (!ok) t.onclick = () => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); };
             box.appendChild(t);
-            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, ok ? 2200 : 4500);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, ok ? 2200 : 5000);
         }
 
         const gv = (id) => document.getElementById(id).value.trim();
