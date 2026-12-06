@@ -27,6 +27,34 @@
             background-color: #f8fafc;
             color: #0f172a;
         }
+        /* شاشة تحميل أثناء استرجاع الجلسة (بدل ما تظهر شاشة تسجيل الدخول لحظة) */
+        #boot-splash { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(135deg, #0f172a, #172554 55%, #0f172a); transition: opacity .25s ease; }
+        #boot-splash.hide { opacity: 0; pointer-events: none; }
+        #boot-splash img { width: 96px; height: 96px; border-radius: 22px; }
+        #boot-splash .sp { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; animation: bootSpin .8s linear infinite; }
+        #boot-splash .tx { color: #cbd5e1; font-weight: 800; font-size: 13px; }
+        @keyframes bootSpin { to { transform: rotate(360deg); } }
+        /* قائمة الاختيارات (بديل شكل الـ select الافتراضي) */
+        #ak-picker { position: fixed; inset: 0; z-index: 110; display: none; align-items: flex-end; justify-content: center; background: rgba(15,23,42,.55); }
+        #ak-picker.show { display: flex; }
+        #ak-picker .sheet { width: 100%; max-width: 560px; max-height: 78vh; background: #fff; border-radius: 26px 26px 0 0; display: flex; flex-direction: column; direction: rtl; box-shadow: 0 -10px 40px rgba(0,0,0,.3); animation: pickUp .22s ease-out; }
+        @keyframes pickUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+        #ak-picker .hd { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; border-bottom: 1px solid #e2e8f0; }
+        #ak-picker .hd h3 { font-weight: 900; font-size: 16px; color: #0f172a; }
+        #ak-picker .hd button { width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9; font-size: 16px; font-weight: 900; color: #475569; }
+        #ak-picker .srch { margin: 10px 14px 4px; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 14px; font-weight: 700; font-size: 14px; outline: none; }
+        #ak-picker .srch:focus { border-color: #2563eb; }
+        #ak-picker .lst { overflow-y: auto; padding: 8px 10px 16px; -webkit-overflow-scrolling: touch; }
+        #ak-picker .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; margin: 4px 0; border-radius: 16px; background: #f8fafc; border: 2px solid transparent; font-weight: 800; font-size: 16px; color: #0f172a; text-align: right; cursor: pointer; }
+        #ak-picker .opt:active { background: #e2e8f0; }
+        #ak-picker .opt.sel { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+        #ak-picker .opt.dis { opacity: .4; pointer-events: none; }
+        #ak-picker .opt.ph { color: #64748b; font-weight: 700; }
+        #ak-picker .opt .rd { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #94a3b8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        #ak-picker .opt.sel .rd { border-color: #2563eb; background: #2563eb; }
+        #ak-picker .opt.sel .rd::after { content: '✓'; color: #fff; font-size: 14px; font-weight: 900; }
+        #ak-picker .none { text-align: center; padding: 20px; color: #64748b; font-weight: 700; }
+        select { cursor: pointer; }
         #pending-alert { position: sticky; top: 0; z-index: 29; background: #dc2626; color: #fff; font-weight: 900; font-size: 13px; text-align: center; padding: 7px 10px; box-shadow: 0 2px 8px rgba(220,38,38,.45); animation: akPendPulse 1.4s ease-in-out infinite; }
         #pending-alert b { background: #fff; color: #dc2626; border-radius: 999px; padding: 1px 9px; margin: 0 4px; font-size: 15px; }
         @keyframes akPendPulse { 0%,100% { background: #dc2626; } 50% { background: #b91c1c; } }
@@ -272,6 +300,7 @@
     </script>
 
     <!-- ==================== TOP NAVBAR ==================== -->
+    <div id="boot-splash"><img src="icon-512.png" alt="AK Travel" /><div class="sp"></div><div class="tx">جاري التحميل…</div></div>
     <div id="pending-alert" class="hidden no-print" role="alert">⚠️ <span id="pending-alert-text"></span></div>
     <div id="go-pop" aria-hidden="true"><div class="go-circle"><span class="n" id="go-pop-n">0</span><span class="t">تسجيلاتك اليوم</span></div></div>
     <header id="main-navbar" class="hidden no-print ak-animated-bar sticky top-0 z-30 shadow-md">
@@ -1675,9 +1704,9 @@
                 appState = normalizeLoadedState(oc.state);
                 baseState = oc.base || null; dirty = true; stateLoaded = true;
             }
+            if (isRestore) { if (savedUi) { try { restoreUi(savedUi); } catch (e) {} } setTimeout(() => window.akBootDone && window.akBootDone(), 1800); }
             const syncedOk = await initLiveCloudSync();
             if (!syncedOk && isRestore && oc && oc.uid === authUser.id && window.akShowOffline) window.akShowOffline('weak');
-            if (savedUi) restoreUi(savedUi);
             if (cloudReady && !appState.users.some(u => u.id === currentUser.id)) {
                 appState.users.push({ id: currentUser.id, name: currentUser.name, username: currentUser.username, role });
                 saveState();
@@ -4109,16 +4138,86 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             tickClock();
             setInterval(tickClock, 1000);
             // ريفريش والنت فاصل → الشاشة الترفيهية (والـ Service Worker بيفتح الصفحة من الكاش)
-            if (!navigator.onLine) { if (window.akShowOffline) window.akShowOffline('offline'); return; }
+            window.akBootDone = () => { const b = document.getElementById('boot-splash'); if (!b || b.dataset.done) return; b.dataset.done = '1'; b.classList.add('hide'); setTimeout(() => b.remove(), 350); };
+            setTimeout(window.akBootDone, 9000);   // أمان: الشاشة متفضلش للأبد
+            if (!navigator.onLine) { window.akBootDone(); if (window.akShowOffline) window.akShowOffline('offline'); return; }
             let sess = null;
             try {
                 const r = await Promise.race([sb.auth.getSession(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
                 sess = r.data && r.data.session;
             } catch (e) {
-                if (readOffline() && window.akShowOffline) { window.akShowOffline('weak'); return; }
+                if (readOffline() && window.akShowOffline) { window.akBootDone(); window.akShowOffline('weak'); return; }
             }
-            if (sess) await startSession(sess.user, true);
+            if (!sess) window.akBootDone();
+            if (sess) { try { await startSession(sess.user, true); } finally { window.akBootDone(); } }
         });
+    </script>
+
+    <div id="ak-picker" aria-modal="true" role="dialog"><div class="sheet"><div class="hd"><h3 id="ak-picker-title"></h3><button type="button" id="ak-picker-x" aria-label="إغلاق">✕</button></div><input type="search" id="ak-picker-q" class="srch" placeholder="🔍 بحث…" autocomplete="off" style="display:none" /><div class="lst" id="ak-picker-list"></div></div></div>
+    <script>
+    (function () {
+        var box = document.getElementById('ak-picker'), list = document.getElementById('ak-picker-list'),
+            ttl = document.getElementById('ak-picker-title'), q = document.getElementById('ak-picker-q'), cur = null, lastOpen = 0;
+        function usable(el) {
+            if (!el || el.tagName !== 'SELECT' || el.multiple || el.disabled || el.hasAttribute('data-native')) return false;
+            if (el.closest('[id$="-reader"]')) return false;   // قائمة الكاميرا بتاعة الـ QR
+            return true;
+        }
+        function labelOf(sel) {
+            var t = sel.getAttribute('aria-label') || sel.getAttribute('title');
+            if (!t && sel.id) { var l = document.querySelector('label[for="' + sel.id + '"]'); if (l) t = l.textContent.trim(); }
+            if (!t) { var f = sel.options[0]; if (f && !f.value) t = f.textContent.trim(); }
+            return (t || 'اختر').replace(/^[—\-\s]+|[—\-\s]+$/g, '') || 'اختر';
+        }
+        function render(filter) {
+            var f = (filter || '').trim().toLowerCase(), n = 0; list.innerHTML = '';
+            Array.prototype.forEach.call(cur.options, function (o, i) {
+                var txt = o.textContent.trim();
+                if (f && txt.toLowerCase().indexOf(f) === -1) return;
+                var b = document.createElement('button'); b.type = 'button';
+                b.className = 'opt' + (i === cur.selectedIndex ? ' sel' : '') + (o.disabled ? ' dis' : '') + (!o.value ? ' ph' : '');
+                var s = document.createElement('span'); s.textContent = txt;
+                var r = document.createElement('span'); r.className = 'rd';
+                b.appendChild(s); b.appendChild(r);
+                b.addEventListener('click', function () { choose(i); });
+                list.appendChild(b); n++;
+            });
+            if (!n) list.innerHTML = '<div class="none">مفيش نتائج</div>';
+            var sel = list.querySelector('.sel'); if (sel && !f) setTimeout(function () { sel.scrollIntoView({ block: 'center' }); }, 0);
+        }
+        function open(sel) {
+            if (Date.now() - lastOpen < 350) return; lastOpen = Date.now();
+            cur = sel; ttl.textContent = labelOf(sel);
+            q.value = ''; q.style.display = sel.options.length > 10 ? 'block' : 'none';
+            render(''); box.classList.add('show');
+            try { sel.blur(); } catch (e) {}
+        }
+        function close() { box.classList.remove('show'); cur = null; }
+        function choose(i) {
+            var sel = cur; if (!sel) return;
+            if (sel.selectedIndex !== i) {
+                sel.selectedIndex = i;
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            close();
+        }
+        function handler(e) {
+            var sel = e.target && e.target.closest ? e.target.closest('select') : null;
+            if (!usable(sel)) return;
+            e.preventDefault(); e.stopPropagation();
+            if (e.type === 'mousedown' || e.type === 'touchend' || e.type === 'click') open(sel);
+        }
+        ['mousedown', 'touchend', 'click'].forEach(function (t) { document.addEventListener(t, handler, { capture: true, passive: false }); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && box.classList.contains('show')) { close(); return; }
+            var sel = e.target;
+            if ((e.key === 'Enter' || e.key === ' ') && usable(sel) && document.activeElement === sel) { e.preventDefault(); open(sel); }
+        }, true);
+        box.addEventListener('click', function (e) { if (e.target === box) close(); });
+        document.getElementById('ak-picker-x').addEventListener('click', close);
+        q.addEventListener('input', function () { render(q.value); });
+    })();
     </script>
 </body>
 </html>
