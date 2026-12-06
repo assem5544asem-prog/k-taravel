@@ -27,6 +27,18 @@
             background-color: #f8fafc;
             color: #0f172a;
         }
+        #pending-alert { position: sticky; top: 0; z-index: 29; background: #dc2626; color: #fff; font-weight: 900; font-size: 13px; text-align: center; padding: 7px 10px; box-shadow: 0 2px 8px rgba(220,38,38,.45); animation: akPendPulse 1.4s ease-in-out infinite; }
+        #pending-alert b { background: #fff; color: #dc2626; border-radius: 999px; padding: 1px 9px; margin: 0 4px; font-size: 15px; }
+        @keyframes akPendPulse { 0%,100% { background: #dc2626; } 50% { background: #b91c1c; } }
+        .go-circle { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #4ade80, #16a34a 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(22,163,74,.45), inset 0 -4px 10px rgba(0,0,0,.15); border: 4px solid #fff; line-height: 1; }
+        .go-circle .n { font-size: 40px; font-weight: 900; }
+        .go-circle .t { font-size: 11px; font-weight: 800; margin-top: 3px; opacity: .95; }
+        #go-pop { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; pointer-events: none; }
+        #go-pop.show { display: flex; }
+        #go-pop .go-circle { width: 190px; height: 190px; animation: goPop 1.5s ease-out forwards; }
+        #go-pop .go-circle .n { font-size: 84px; }
+        #go-pop .go-circle .t { font-size: 16px; }
+        @keyframes goPop { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 30% { transform: scale(1); } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
         /* شريط علوي بألوان أزرق وأحمر متحركة */
         .ak-animated-bar {
             background: linear-gradient(110deg, #1d4ed8, #2563eb, #dc2626, #e11d48, #2563eb, #1d4ed8);
@@ -260,6 +272,8 @@
     </script>
 
     <!-- ==================== TOP NAVBAR ==================== -->
+    <div id="pending-alert" class="hidden no-print" role="alert">⚠️ <span id="pending-alert-text"></span></div>
+    <div id="go-pop" aria-hidden="true"><div class="go-circle"><span class="n" id="go-pop-n">0</span><span class="t">تسجيلاتك اليوم</span></div></div>
     <header id="main-navbar" class="hidden no-print ak-animated-bar sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -730,6 +744,7 @@
 
         <!-- PAGE 1: MORNING CHECK-IN -->
         <div id="sup-page-morning" class="sup-page-panel sup-themed space-y-2.5 w-full max-w-2xl mx-auto">
+            <div class="flex justify-center"><div class="go-circle" id="go-count-circle" title="عدد تسجيلات الذهاب بتاعتك النهارده"><span class="n" id="go-count-n">0</span><span class="t">تسجيلاتك اليوم</span></div></div>
             <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl">
                 <button id="mode-btn-sub" onclick="switchMorningMode('sub')" class="py-2 rounded-xl text-sm font-black cursor-pointer bg-blue-700 text-white shadow">🎫 مشترك</button>
                 <button id="mode-btn-guest" onclick="switchMorningMode('guest')" class="py-2 rounded-xl text-sm font-black cursor-pointer text-slate-700">🙋 أجرة</button>
@@ -1235,6 +1250,25 @@
             }
         }
 
+        // منع التكرار: نفس الطالب + نفس اليوم + نفس نوع الرحلة → تسجيل واحد (بنحتفظ بالأقدم، ولو التاني فيه "رجوع" بناخده)
+        function dedupeLogs(list) {
+            const idMs = (l) => { const m = /^log-(\d+)/.exec(l && l.id || ''); return m ? Number(m[1]) : Infinity; };
+            const who = (l) => l.subscriberId ? 's:' + l.subscriberId
+                : (String(l.phone || '').replace(/\D/g, '') ? 'p:' + String(l.phone).replace(/\D/g, '') : 'n:' + (l.studentName || '').trim());
+            const seen = new Map(), out = [];
+            for (const l of list) {
+                if (!l || !l.date) { out.push(l); continue; }
+                const k = [l.date, l.studentType || '', who(l), l.tripType || ''].join('|');
+                if (!seen.has(k)) { seen.set(k, out.length); out.push(l); continue; }
+                const i = seen.get(k), keep = out[i];
+                const older = idMs(l) < idMs(keep);
+                let win = older ? l : keep, lose = older ? keep : l;
+                if (lose.returned && !win.returned) win = { ...win, returned: true, carNumber: lose.carNumber, returnTimeActual: lose.returnTimeActual, returnedBy: lose.returnedBy };
+                out[i] = win;
+            }
+            return out;
+        }
+
         function normalizeLoadedState(candidate) {
             const fallback = createDefaultState();
             if (!candidate || typeof candidate !== 'object') return fallback;
@@ -1244,10 +1278,10 @@
                 users: candidate.users.map(({ password, ...u }) => u),
                 dailyReturnTimes: Array.isArray(candidate.dailyReturnTimes) ? candidate.dailyReturnTimes : fallback.dailyReturnTimes,
                 subscribers: Array.isArray(candidate.subscribers) ? candidate.subscribers : fallback.subscribers,
-                logs: candidate.logs.map(l => ({
+                logs: dedupeLogs(candidate.logs.map(l => ({
                     ...l,
                     tripType: l.tripType || inferTripType(l.returnTime)
-                })),
+                }))),
                 chatMessages: Array.isArray(candidate.chatMessages) ? candidate.chatMessages : fallback.chatMessages,
                 guests: Array.isArray(candidate.guests) ? candidate.guests : [],
                 note: candidate.note || null
@@ -1277,14 +1311,45 @@
             for (const l of appState.logs) if (baseLogMap.get(l.id) !== JSON.stringify(l)) n++;
             return n;
         }
+        // ===== تنبيه أحمر دايم بعدد التسجيلات اللي لسه ما وصلتش للسيرفر =====
+        function updatePendingAlert() {
+            const el = document.getElementById('pending-alert'); if (!el) return;
+            const show = !!(currentUser && appState && dirty);
+            el.classList.toggle('hidden', !show);
+            if (!show) return;
+            const n = pendingCount();
+            document.getElementById('pending-alert-text').innerHTML = n
+                ? ('فيه <b>' + n + '</b> تسجيل لسه ما وصلش للسيرفر — سيب التطبيق مفتوح ومتخرجش لحد ما التنبيه يختفي')
+                : 'فيه تعديلات لسه ما وصلتش للسيرفر — سيب التطبيق مفتوح لحد ما التنبيه يختفي';
+        }
+        // ===== الدايرة الخضراء: عدد تسجيلات المشرف النهارده =====
+        function myTodayCount() {
+            if (!currentUser || !appState) return 0;
+            const today = getTodayStr();
+            return appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id).length;
+        }
+        function updateGoCount(pop) {
+            const n = myTodayCount();
+            const c = document.getElementById('go-count-n'); if (c) c.textContent = n;
+            if (pop) {
+                const pn = document.getElementById('go-pop-n'), box = document.getElementById('go-pop');
+                if (pn && box) {
+                    pn.textContent = n;
+                    box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+                    clearTimeout(window.__goPopT); window.__goPopT = setTimeout(() => box.classList.remove('show'), 1500);
+                }
+            }
+        }
+        window.akGoPop = () => updateGoCount(true);
         function persistLocal() {
-            if (!currentUser || !appState) return;
+            if (!currentUser || !appState) { updatePendingAlert(); return; }
             try {
                 localStorage.setItem(OFF_KEY, JSON.stringify({
                     uid: currentUser.id, user: currentUser, state: appState, base: baseState,
                     dirty, pending: pendingCount(), ts: Date.now()
                 }));
             } catch (e) { console.warn('persistLocal', e); }
+            updatePendingAlert();
         }
         function offlineMsg(e) {
             if (e && !isNetErr(e)) return 'تعذّر الحفظ: ' + explainErr(e);
@@ -1302,6 +1367,22 @@
         }
 
         // دمج ثلاثي بالـ id: (الأساس / اللي اتسجل عندي أوفلاين / اللي على السيرفر)
+        // لو نفس العنصر اتعدّل عندي وعلى السيرفر: بندمج على مستوى الحقول (مش واحد يكسب والتاني يضيع)
+        function mergeObj(bv, lv, rv) {
+            if (!lv || !rv || typeof lv !== 'object' || typeof rv !== 'object' || Array.isArray(lv) || Array.isArray(rv)) return lv;
+            bv = (bv && typeof bv === 'object' && !Array.isArray(bv)) ? bv : {};
+            const out = {};
+            for (const k of new Set([...Object.keys(rv), ...Object.keys(lv)])) {
+                const b = bv[k], l = lv[k], r = rv[k];
+                if (eqJ(l, b)) { if (r !== undefined) out[k] = r; }          // أنا ما غيّرتش الحقل → ناخد السيرفر
+                else if (eqJ(r, b)) { if (l !== undefined) out[k] = l; }     // السيرفر ما غيّرش → ناخد بتاعي
+                else if (Array.isArray(l) && Array.isArray(r) && [...l, ...r].every(x => x && x.id != null)) out[k] = mergeList(b, l, r, false);
+                else if (l && r && typeof l === 'object' && typeof r === 'object' && !Array.isArray(l) && !Array.isArray(r)) out[k] = mergeObj(b, l, r);
+                else if (l !== undefined) out[k] = l;                        // الاتنين غيّروه → بتاعي
+                else out[k] = r;
+            }
+            return out;
+        }
         function mergeList(b, l, r, front) {
             const key = (x) => (x && x.id != null) ? x.id : '#' + JSON.stringify(x);
             const bm = new Map((b || []).map(x => [key(x), x]));
@@ -1312,7 +1393,8 @@
                 const lv = lm.get(k), bv = bm.get(k);
                 if (lv === undefined) { if (bv !== undefined && eqJ(rv, bv)) continue; out.push(rv); }
                 else if (bv !== undefined && eqJ(lv, bv)) out.push(rv);
-                else out.push(lv);
+                else if (eqJ(lv, rv)) out.push(rv);
+                else out.push(mergeObj(bv, lv, rv));
             }
             for (const [k, lv] of lm) {
                 if (rm.has(k)) continue;
@@ -1401,20 +1483,40 @@
         async function pushStateToCloud(stateObj) {
             if (!cloudUser) return;
             if (!cloudReady) { startRetry(); return; }   // لسه محتاجين نرجّع الاتصال ونعمل دمج قبل الرفع
-            const ver = localVer, snap = JSON.stringify(stateObj);
+            const ver = localVer;
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
-                const { error } = await sb.from('app_state').upsert({
-                    id: ROW_ID,
-                    payload_json: snap,
-                    updated_at: AkClock.iso(),
-                    updated_by: currentUser?.name || cloudUser.id
-                });
-                if (error) throw error;
+                let snap = null;
+                for (let attempt = 0; attempt < 6; attempt++) {
+                    // 1) اقرا آخر نسخة من السيرفر قبل الكتابة (عشان تسجيلات المشرفين التانيين متتمسحش)
+                    const { data, error } = await sb.from('app_state').select('payload_json,updated_at').eq('id', ROW_ID).maybeSingle();
+                    if (error) throw error;
+                    if (data && data.payload_json) {
+                        const remoteObj = normalizeLoadedState(JSON.parse(data.payload_json));
+                        const merged = normalizeLoadedState(mergeState(baseState || {}, appState, remoteObj));
+                        baseState = remoteObj;
+                        if (JSON.stringify(merged) !== JSON.stringify(appState)) {
+                            isApplyingRemoteSnapshot = true;
+                            appState = merged;
+                            try { refreshActiveViewsAfterSync(); } finally { isApplyingRemoteSnapshot = false; }
+                        }
+                    }
+                    snap = JSON.stringify(appState);
+                    const row = { payload_json: snap, updated_at: AkClock.iso(), updated_by: currentUser?.name || cloudUser.id };
+                    // 2) كتابة مشروطة: تنجح بس لو محدش عدّل الصف بعد ما قريناه
+                    let res;
+                    if (data) res = await sb.from('app_state').update(row).eq('id', ROW_ID).eq('updated_at', data.updated_at).select('id');
+                    else res = await sb.from('app_state').insert({ id: ROW_ID, ...row }).select('id');
+                    if (res.error && !/duplicate|unique|23505/i.test(res.error.message + (res.error.code || ''))) throw res.error;
+                    if (!res.error && res.data && res.data.length) { snap = snap; break; }
+                    snap = null;   // حد كتب في نفس اللحظة → نعيد القراءة والدمج
+                }
+                if (!snap) throw new Error('conflict: تعذّر الحفظ بسبب تعديل متزامن، هنعيد المحاولة');
                 baseState = normalizeLoadedState(JSON.parse(snap));
                 if (ver === localVer) dirty = false;
                 persistLocal();
                 if (!dirty) setSyncStatus('مزامنة حية نشطة', 'live');
+                else scheduleCloudSync();
             } catch (err) {
                 console.error('Cloud write error:', err);
                 cloudReady = false;      // الرفع الجاي لازم يعدّي على دمج مع السيرفر الأول
@@ -1540,6 +1642,7 @@
             }
             renderNote();
             try { updateChatBadge(); } catch (e) {}
+            updateGoCount(false); updatePendingAlert();
         }
 
         // ==================== AUTHENTICATION ====================
@@ -1740,6 +1843,7 @@
             try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(UI_KEY); if (!keepPending) localStorage.removeItem(OFF_KEY); } catch (e) {}
             dirty = false; baseState = null; stateLoaded = false;
             appState = createDefaultState();
+            { const pa = document.getElementById('pending-alert'); if (pa) pa.classList.add('hidden'); }
             stopOwnerCameraScanner();
             stopSupervisorCameraScanner();
             stopReturnScanner();
@@ -3069,7 +3173,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             // تسجيل الرحلة لا يسجل دفعة مالية
 
             appState.logs.unshift({
-                id: 'log-' + Date.now(),
+                id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
                 date: getTodayStr(),
                 checkInTime: getNowTimeStr(),
                 studentType: 'subscriber',
@@ -3115,6 +3219,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             populateReturnPageTimeFilter();
             renderMyRegs();
             toast('تم تسجيل ذهاب ' + (selectedNameForToast || 'الطالب') + ' بنجاح.');
+            updateGoCount(true);
         };
 
         window.onWentChange = function(p) {
@@ -3206,7 +3311,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             Object.assign(g, { name: studentName, phone, university, tripType: tripKind, returnTime: tripKind === 'ذهاب وعودة' ? returnTime : '', dropoff, lastDate: getTodayStr() });
 
             appState.logs.unshift({
-                id: 'log-' + Date.now(),
+                id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
                 date: getTodayStr(),
                 checkInTime: getNowTimeStr(),
                 studentType: 'guest',
@@ -3246,6 +3351,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             populateReturnPageTimeFilter();
             renderMyRegs();
             toast('تم تسجيل رحلة الأجرة بنجاح.');
+            updateGoCount(true);
         };
 
                 // ==================== RETURN PAGE (ALL STUDENTS + CANCEL RETURN) ====================
