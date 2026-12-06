@@ -55,6 +55,23 @@
         #ak-picker .opt.sel .rd::after { content: '✓'; color: #fff; font-size: 14px; font-weight: 900; }
         #ak-picker .none { text-align: center; padding: 20px; color: #64748b; font-weight: 700; }
         select { cursor: pointer; }
+        .supbox { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 18px; background: #fff; border: 1.5px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,.06); text-align: right; cursor: pointer; transition: transform .1s, border-color .15s; }
+        .supbox:active { transform: scale(.97); }
+        .supbox:hover { border-color: #16a34a; }
+        .supbox .nm { font-weight: 900; font-size: 14px; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .supbox .sb { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 2px; }
+        .supbox .cn { min-width: 46px; height: 46px; padding: 0 8px; border-radius: 50%; background: linear-gradient(135deg, #4ade80, #16a34a); color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 8px rgba(22,163,74,.35); }
+        #sup-detail { position: fixed; inset: 0; z-index: 105; display: none; align-items: flex-end; justify-content: center; background: rgba(15,23,42,.55); }
+        #sup-detail.show { display: flex; }
+        #sup-detail .sheet { width: 100%; max-width: 640px; max-height: 85vh; background: #fff; border-radius: 26px 26px 0 0; display: flex; flex-direction: column; direction: rtl; animation: pickUp .22s ease-out; }
+        #sup-detail .hd { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; border-bottom: 1px solid #e2e8f0; }
+        #sup-detail .hd h3 { font-weight: 900; font-size: 16px; color: #0f172a; }
+        #sup-detail .hd button { width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9; font-size: 16px; font-weight: 900; color: #475569; }
+        #sup-detail .bd { overflow-y: auto; padding: 10px 14px 18px; -webkit-overflow-scrolling: touch; }
+        #sup-detail .sec { font-weight: 900; font-size: 13px; margin: 12px 2px 6px; display: flex; align-items: center; justify-content: space-between; }
+        #sup-detail .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; margin: 4px 0; border-radius: 14px; background: #f8fafc; font-weight: 800; font-size: 14px; color: #0f172a; }
+        #sup-detail .row .mt { font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; }
+        #sup-detail .none { text-align: center; color: #94a3b8; font-weight: 700; padding: 12px; font-size: 13px; }
         #pending-alert { position: sticky; top: 0; z-index: 29; background: #dc2626; color: #fff; font-weight: 900; font-size: 13px; text-align: center; padding: 7px 10px; box-shadow: 0 2px 8px rgba(220,38,38,.45); animation: akPendPulse 1.4s ease-in-out infinite; }
         #pending-alert b { background: #fff; color: #dc2626; border-radius: 999px; padding: 1px 9px; margin: 0 4px; font-size: 15px; }
         @keyframes akPendPulse { 0%,100% { background: #dc2626; } 50% { background: #b91c1c; } }
@@ -149,6 +166,28 @@
         .sup-themed .text-blue-700, .sup-themed .text-blue-800, .sup-themed .text-blue-900 { color: var(--c8); }
         .sup-themed .border-blue-200, .sup-themed .border-blue-300 { border-color: var(--c2); }
         .sup-themed .focus\:border-blue-600:focus { border-color: var(--c6); }
+        /* ألوان مختلفة لكل صفحة عند صاحب الشركة */
+        .owner-tab-btn.on[data-owner-tab="logs"] { background: #1d4ed8; }
+        .owner-tab-btn.on[data-owner-tab="cash"] { background: #059669; }
+        .owner-tab-btn.on[data-owner-tab="archive"] { background: #d97706; }
+        .owner-tab-btn.on[data-owner-tab="times"] { background: #0891b2; }
+        .owner-tab-btn.on[data-owner-tab="subscribers"] { background: #7c3aed; }
+        .owner-tab-btn.on[data-owner-tab="accounts"] { background: #e11d48; }
+        .owner-tab-btn.on[data-owner-tab="chat"] { background: #4f46e5; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="logs"] { background: #dbeafe !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="cash"] { background: #d1fae5 !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="archive"] { background: #fef3c7 !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="times"] { background: #cffafe !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="subscribers"] { background: #ede9fe !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="accounts"] { background: #ffe4e6 !important; }
+        body:has(#owner-dashboard:not(.hidden))[data-owner-theme="chat"] { background: #e0e7ff !important; }
+        #owner-tab-logs { --c8:#1e40af; --c7:#1d4ed8; --c6:#3b82f6; --c2:#bfdbfe; --c1:#eff6ff; }
+        #owner-tab-cash { --c8:#047857; --c7:#059669; --c6:#10b981; --c2:#a7f3d0; --c1:#ecfdf5; }
+        #owner-tab-archive { --c8:#b45309; --c7:#d97706; --c6:#f59e0b; --c2:#fde68a; --c1:#fffbeb; }
+        #owner-tab-times { --c8:#0e7490; --c7:#0891b2; --c6:#06b6d4; --c2:#a5f3fc; --c1:#ecfeff; }
+        #owner-tab-subscribers { --c8:#5b21b6; --c7:#6d28d9; --c6:#7c3aed; --c2:#ddd6fe; --c1:#f5f3ff; }
+        #owner-tab-accounts { --c8:#be123c; --c7:#e11d48; --c6:#f43f5e; --c2:#fecdd3; --c1:#fff1f2; }
+        #owner-tab-chat { --c8:#3730a3; --c7:#4f46e5; --c6:#6366f1; --c2:#c7d2fe; --c1:#eef2ff; }
         #sup-chat-badge { position: absolute; top: 2px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
         summary { list-style: none; }
         summary::-webkit-details-marker { display: none; }
@@ -301,6 +340,7 @@
 
     <!-- ==================== TOP NAVBAR ==================== -->
     <div id="boot-splash"><img src="icon-512.png" alt="AK Travel" /><div class="sp"></div><div class="tx">جاري التحميل…</div></div>
+    <div id="sup-detail" aria-modal="true" role="dialog"><div class="sheet"><div class="hd"><h3 id="sup-detail-title"></h3><button type="button" onclick="closeSupDetail()" aria-label="إغلاق">✕</button></div><div class="bd" id="sup-detail-body"></div></div></div>
     <div id="pending-alert" class="hidden no-print" role="alert">⚠️ <span id="pending-alert-text"></span></div>
     <div id="go-pop" aria-hidden="true"><div class="go-circle"><span class="n" id="go-pop-n">0</span><span class="t">تسجيلاتك اليوم</span></div></div>
     <header id="main-navbar" class="hidden no-print ak-animated-bar sticky top-0 z-30 shadow-md">
@@ -382,7 +422,9 @@
         <!-- Owner Top Tabs -->
         <div class="no-print flex items-center gap-2 overflow-x-auto pb-1">
             <button data-owner-tab="logs" onclick="switchOwnerTab('logs')"
-                class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-blue-700 text-white shadow"> 📋 السجل </button>
+                class="owner-tab-btn on px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-blue-700 text-white shadow"> 📋 السجل </button>
+            <button data-owner-tab="cash" onclick="switchOwnerTab('cash')"
+                class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"> 💳 الكاش والإنستا </button>
             <button data-owner-tab="archive" onclick="switchOwnerTab('archive')"
                 class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"> 🗂️ الأرشيف </button>
             <button data-owner-tab="times" onclick="switchOwnerTab('times')"
@@ -396,7 +438,24 @@
         </div>
 
         <!-- TAB 1: LOGS & PAYMENTS -->
-        <div id="owner-tab-logs" class="owner-tab-panel space-y-4">
+        <div id="owner-tab-logs" class="owner-tab-panel sup-themed space-y-4">
+        <!-- مربعات المشرفين: عدد اللي سجلهم كل مشرف في الذهاب (اضغط لعرض الأسماء) -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-black text-slate-900">👷 المشرفين — اللي سجلوهم في الذهاب</h2>
+                    <p class="text-[11px] font-bold text-slate-500">اضغط على المشرف عشان تشوف الأسماء اللي سجلها في الذهاب والعودة.</p>
+                </div>
+                <input id="sup-box-date" type="date" onchange="setSupBoxDate(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600" />
+            </div>
+            <div id="sup-boxes" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-emerald-200 shadow-sm">
+            <div class="text-sm font-black text-emerald-800 mb-2">👥 عدد الناس في كل ميعاد</div>
+            <div id="owner-sum-times" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+        </div>
+
         <!-- KPI Summary Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -421,38 +480,16 @@
             </div>
         </div>
 
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slate-900">📊 حساب المشرفين وعدد الطلاب في كل ميعاد</h2>
-                        <p class="text-xs font-bold text-slate-500">المشرف محسوب عليه الكاش بس. الإنستا بتتحسب على أحمد عادل أو قاسم عادل.</p>
-                    </div>
-                    <input id="owner-sum-date" type="date" onchange="renderOwnerDaySummary()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600" />
-                </div>
-                <div id="owner-sum-totals" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-right border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">
-                                <th class="py-2.5 px-3">المشرف</th>
-                                <th class="py-2.5 px-3">سجّل ذهاب</th>
-                                <th class="py-2.5 px-3">عودة فقط</th>
-                                <th class="py-2.5 px-3">اشتراكات (كاش)</th>
-                                <th class="py-2.5 px-3">أجرة (كاش)</th>
-                                <th class="py-2.5 px-3">إنستا</th>
-                                <th class="py-2.5 px-3">كاش معاه</th>
-                                <th class="py-2.5 px-3">الإجمالي</th>
-                            </tr>
-                        </thead>
-                        <tbody id="owner-sum-sups" class="divide-y divide-slate-100 text-xs sm:text-sm font-bold"></tbody>
-                    </table>
-                </div>
-                <div>
-                    <div class="text-xs font-extrabold text-slate-500 mb-2">👥 عدد الناس في كل ميعاد</div>
-                    <div id="owner-sum-times" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
-                </div>
+            <!-- (اتشال كارت حساب المشرفين من العرض؛ العناصر دي مخفية عشان الحسابات الداخلية متتأثرش) -->
+            <div class="hidden" aria-hidden="true">
+                <input id="owner-sum-date" type="date" />
+                <div id="owner-sum-totals"></div>
+                <table><tbody id="owner-sum-sups"></tbody></table>
             </div>
+        </div>
 
+        <!-- TAB: CASH & INSTA DETAIL -->
+        <div id="owner-tab-cash" class="owner-tab-panel sup-themed hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -497,7 +534,7 @@
                 </div>
 
                 <div>
-                    <div class="text-xs font-extrabold text-slate-500 mb-2">👤 مين معاه الفلوس</div>
+                    <div class="mb-2"><div class="text-sm sm:text-base font-black text-slate-900">💼 العهدة</div></div>
                     <div class="overflow-x-auto"><table class="w-full text-right border-collapse"><tbody id="pd-holders" class="text-xs sm:text-sm font-bold"></tbody></table></div>
                 </div>
 
@@ -507,11 +544,11 @@
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-2"><div class="text-xs font-extrabold text-slate-500">🧾 كل الدفعات بالتفصيل</div><div id="pd-count" class="text-[11px] font-bold text-slate-400"></div></div>
+                    <div class="flex items-center justify-between mb-2"><div><div class="text-sm sm:text-base font-black text-slate-900">🧾 السجل بتفاصيل</div></div><div id="pd-count" class="text-[11px] font-bold text-slate-400"></div></div>
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
                         <table class="w-full text-right border-collapse min-w-[560px]">
                             <thead><tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">
-                                <th class="py-2.5 px-3">التاريخ</th><th class="py-2.5 px-3">الوقت</th><th class="py-2.5 px-3">الاسم</th><th class="py-2.5 px-3">النوع</th><th class="py-2.5 px-3">الطريقة</th><th class="py-2.5 px-3">المشرف</th><th class="py-2.5 px-3">المبلغ</th>
+                                <th class="py-2.5 px-3">التاريخ</th><th class="py-2.5 px-3">الوقت</th><th class="py-2.5 px-3">اسم الطالب</th><th class="py-2.5 px-3">نوع الدفعة</th><th class="py-2.5 px-3">طريقة الدفع</th><th class="py-2.5 px-3">استلمها</th><th class="py-2.5 px-3">المبلغ</th>
                             </tr></thead>
                             <tbody id="pd-list" class="divide-y divide-slate-100 text-xs sm:text-sm font-bold"></tbody>
                         </table>
@@ -521,7 +558,7 @@
         </div>
 
         <!-- TAB 2: PERMANENT ARCHIVE -->
-        <div id="owner-tab-archive" class="owner-tab-panel hidden space-y-4">
+        <div id="owner-tab-archive" class="owner-tab-panel sup-themed hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
@@ -542,7 +579,7 @@
         </div>
 
         <!-- TAB 3: DAILY RETURN TIMES -->
-        <div id="owner-tab-times" class="owner-tab-panel hidden">
+        <div id="owner-tab-times" class="owner-tab-panel sup-themed hidden">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-5">
                 <div>
                     <h2 class="text-base sm:text-lg font-black text-slate-900">إدارة مواعيد العودة اليومية</h2>
@@ -567,7 +604,7 @@
         </div>
 
         <!-- TAB 4: SUBSCRIBERS & QR SCAN -->
-        <div id="owner-tab-subscribers" class="owner-tab-panel hidden space-y-4">
+        <div id="owner-tab-subscribers" class="owner-tab-panel sup-themed hidden space-y-4">
             <details class="bg-white rounded-2xl border border-slate-200 shadow-sm">
                 <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
                     <span class="text-base sm:text-lg font-black text-slate-900">➕ تسجيل طالب مشترك جديد وربط QR المطبوع</span>
@@ -695,7 +732,7 @@
         </div>
 
         <!-- TAB 5: ACCOUNTS -->
-        <div id="owner-tab-accounts" class="owner-tab-panel hidden grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+        <div id="owner-tab-accounts" class="owner-tab-panel sup-themed hidden grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
             <!-- Main accounts (names only) -->
             <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center justify-between gap-2">
@@ -736,7 +773,7 @@
         </div>
 
         <!-- TAB 6: OWNER TEAM CHAT -->
-        <div id="owner-tab-chat" class="owner-tab-panel hidden">
+        <div id="owner-tab-chat" class="owner-tab-panel sup-themed hidden">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
                 <h2 class="text-base sm:text-lg font-black text-slate-900">شات الفريق المباشر (يراه الجميع)</h2>
                 <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
@@ -1652,7 +1689,8 @@
                 updateOwnerKPIs();
                 // بنرسم التبويب المفتوح بس، والباقي بيترسم أول ما تفتحه
                 switch (uiOwnerTab) {
-                    case 'logs': renderOwnerDaySummary(); renderOwnerLogs(); break;
+                    case 'logs': renderOwnerDaySummary(); break;
+                    case 'cash': renderOwnerPayDetail(); break;
                     case 'archive': renderArchiveDays(); break;
                     case 'times': renderOwnerReturnTimes(); break;
                     case 'subscribers': renderSubscribersTable(); break;
@@ -1892,7 +1930,11 @@
             const tbody = document.getElementById('owner-sum-sups');
             if (!tbody) return;
             const dateEl = document.getElementById('owner-sum-date');
-            if (!dateEl.value) dateEl.value = getTodayStr();
+            { const t0 = getTodayStr();
+              if (!dateEl.value) { dateEl.value = t0; window.__sumAutoDay = t0; }
+              else if (window.__sumAutoDay && window.__sumAutoDay !== t0 && dateEl.value === window.__sumAutoDay) { dateEl.value = t0; window.__sumAutoDay = t0; } }
+            { const bd = document.getElementById('sup-box-date'); if (bd) bd.value = dateEl.value; }
+            renderOwnerSupBoxes();
             const date = dateEl.value;
             const isCash = (m) => !m || m === 'كاش';
             const map = {};
@@ -1965,12 +2007,71 @@
             dayLogs.forEach(l => { const k = l.returnTime || '-'; const o = byTime[k] = byTime[k] || { total: 0, back: 0 }; o.total++; if (l.returned) o.back++; });
             const keys = Object.keys(byTime).sort((a, b) => byTime[b].total - byTime[a].total);
             document.getElementById('owner-sum-times').innerHTML = keys.length ? keys.map(k => `
-                <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <div class="text-xs font-extrabold text-slate-600">🕒 ${esc(k)}</div>
-                    <div class="text-xl font-black text-slate-900">${byTime[k].total} <span class="text-xs font-bold text-slate-500">طالب</span></div>
-                    <div class="text-[11px] font-bold text-slate-500">رجع ${byTime[k].back} — فاضل ${byTime[k].total - byTime[k].back}</div>
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5">
+                    <div class="text-xs font-extrabold text-emerald-800">🕒 ${esc(k)}</div>
+                    <div class="text-xl font-black text-emerald-900">${byTime[k].total} <span class="text-xs font-bold text-emerald-700">طالب</span></div>
+                    <div class="text-[11px] font-bold text-emerald-700">رجع ${byTime[k].back} — فاضل ${byTime[k].total - byTime[k].back}</div>
                 </div>`).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">لا توجد مواعيد مسجلة في هذا اليوم.</div>';
         }
+
+
+        // ==================== OWNER: مربعات المشرفين (ذهاب / عودة) ====================
+        let supDetailId = null;
+        function supBoxData(date) {
+            const nameOf = (id, fb) => { const u = appState.users.find(x => x.id === id); return u ? u.name : (fb || 'مشرف'); };
+            const map = {};
+            const get = (id, fb) => map[id] || (map[id] = { id, name: nameOf(id, fb), go: [], ret: [] });
+            appState.users.filter(u => u.role === 'supervisor' && !u.suspended).forEach(u => get(u.id, u.name));
+            const dayLogs = appState.logs.filter(l => l.date === date);
+            const tt = (l) => l.tripType || inferTripType(l.returnTime);
+            dayLogs.forEach(l => {
+                const sid = l.supervisorId || ('n:' + (l.supervisorName || ''));
+                const r = get(sid, l.supervisorName);
+                if (tt(l) === 'عودة فقط') r.ret.push(l); else r.go.push(l);
+            });
+            // اللي المشرف سجّل رجوعه (من صفحة تسجيل العودة)، بغض النظر مين سجّله في الذهاب
+            dayLogs.forEach(l => {
+                if (!l.returned || !l.returnedBy || tt(l) === 'ذهاب فقط') return;
+                const holder = Object.values(map).find(x => x.name === l.returnedBy);
+                if (!holder) return;
+                if (!holder.ret.some(x => x.id === l.id)) holder.ret.push(l);
+            });
+            return Object.values(map).sort((a, b) => b.go.length - a.go.length || a.name.localeCompare(b.name, 'ar'));
+        }
+        function renderOwnerSupBoxes() {
+            const wrap = document.getElementById('sup-boxes'); if (!wrap) return;
+            const dEl = document.getElementById('sup-box-date');
+            const sumEl = document.getElementById('owner-sum-date');
+            if (!dEl.value) dEl.value = (sumEl && sumEl.value) || getTodayStr();
+            const date = dEl.value;
+            const list = supBoxData(date);
+            wrap.innerHTML = list.length ? list.map(r => `
+                <button type="button" class="supbox" onclick="openSupDetail('${esc(r.id)}')">
+                    <div class="min-w-0"><div class="nm">${esc(r.name)}</div><div class="sb">عودة: ${r.ret.length}</div></div>
+                    <div class="cn">${r.go.length}</div>
+                </button>`).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">لا يوجد مشرفين.</div>';
+            if (supDetailId) renderSupDetail();
+        }
+        window.setSupBoxDate = function (v) {
+            const sumEl = document.getElementById('owner-sum-date');
+            if (sumEl && v) sumEl.value = v;
+            renderOwnerSupBoxes();
+            renderOwnerDaySummary();
+        };
+        window.openSupDetail = function (id) { supDetailId = id; renderSupDetail(); document.getElementById('sup-detail').classList.add('show'); };
+        window.closeSupDetail = function () { supDetailId = null; document.getElementById('sup-detail').classList.remove('show'); };
+        function renderSupDetail() {
+            const date = document.getElementById('sup-box-date').value || getTodayStr();
+            const r = supBoxData(date).find(x => x.id === supDetailId);
+            const body = document.getElementById('sup-detail-body');
+            if (!r) { body.innerHTML = '<div class="none">مفيش بيانات.</div>'; return; }
+            document.getElementById('sup-detail-title').textContent = '👷 ' + r.name + ' — ' + date;
+            const byTime = (a, b) => String(a.checkInTime || '').localeCompare(String(b.checkInTime || ''));
+            const goRows = r.go.slice().sort(byTime).map((l, i) => `<div class="row"><span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}</span><span class="mt">${esc(l.checkInTime || '')}${l.carNumber ? ' • 🚌 ' + esc(l.carNumber) : ''}</span></div>`).join('');
+            body.innerHTML =
+                `<div class="sec text-emerald-700"><span>🚌 الذهاب</span><span>${r.go.length}</span></div>` + (goRows || '<div class="none">مفيش حد اتسجل ذهاب.</div>');
+        }
+        document.addEventListener('click', (e) => { if (e.target && e.target.id === 'sup-detail') window.closeSupDetail(); });
 
         // لا يتم مسح أي بيانات عند تغيّر التاريخ: السجلات والدفعات والشات والأرشيف كلها بتتحفظ بتواريخها،
         // والشاشات اليومية بتعرض بيانات اليوم الحالي بس بالفلترة حسب التاريخ.
@@ -1979,13 +2080,14 @@
         // ==================== OWNER TABS & KPIs ====================
         window.switchOwnerTab = function(tabName) {
             uiOwnerTab = tabName; saveUi();
+            document.body.dataset.ownerTheme = tabName;
             stopOwnerCameraScanner();
             document.querySelectorAll('.owner-tab-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`owner-tab-${tabName}`).classList.remove('hidden');
 
             document.querySelectorAll('.owner-tab-btn').forEach(btn => {
                 if (btn.dataset.ownerTab === tabName) {
-                    btn.className = 'owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-blue-700 text-white shadow';
+                    btn.className = 'owner-tab-btn on px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-blue-700 text-white shadow';
                 } else {
                     btn.className = 'owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200';
                 }
@@ -2102,7 +2204,11 @@
             const totalsEl = document.getElementById('pd-totals');
             if (!totalsEl) return;
             const fromEl = document.getElementById('pd-from'), toEl = document.getElementById('pd-to');
-            if (!fromEl.value && !toEl.value) { fromEl.value = getTodayStr(); toEl.value = getTodayStr(); }
+            const todayStr = getTodayStr();
+            if (!fromEl.value && !toEl.value) { fromEl.value = todayStr; toEl.value = todayStr; window.__payAutoDay = todayStr; }
+            else if (window.__payAutoDay && window.__payAutoDay !== todayStr && fromEl.value === window.__payAutoDay && toEl.value === window.__payAutoDay) {
+                fromEl.value = todayStr; toEl.value = todayStr; window.__payAutoDay = todayStr;   // اليوم اتغير والفلتر لسه على الافتراضي
+            }
 
             // قايمة المشرفين من الدفعات نفسها
             const supSel = document.getElementById('pd-sup');
@@ -2140,7 +2246,7 @@
             const order = { cash: 0, ahmed: 1, qasim: 2, other: 3 };
             const glist = Object.values(groups).sort((a, b) => order[a.mk] - order[b.mk] || (b.sub + b.fare) - (a.sub + a.fare));
             document.getElementById('pd-holders').innerHTML = glist.length
-                ? `<tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">${th('الجهة')}${th('عدد الدفعات')}${th('اشتراكات')}${th('أجرة')}${th('الإجمالي')}</tr>`
+                ? `<tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">${th('مع مين')}${th('عدد الدفعات')}${th('من الاشتراكات')}${th('من الأجرة')}${th('إجمالي العهدة')}</tr>`
                     + glist.map(g => `<tr class="border-b border-slate-100"><td class="py-2.5 px-3"><span class="px-2 py-1 rounded-lg text-xs font-extrabold ${PAY_META[g.mk].chip}">${esc(g.label)}</span></td><td class="py-2.5 px-3">${g.n}</td><td class="py-2.5 px-3">${g.sub} ج.م</td><td class="py-2.5 px-3">${g.fare} ج.م</td><td class="py-2.5 px-3 font-black text-blue-700">${g.sub + g.fare} ج.م</td></tr>`).join('')
                 : '<tr><td class="py-4 text-center text-slate-400">لا توجد دفعات في الفترة دي.</td></tr>';
 
@@ -2164,6 +2270,9 @@
 
         // اسم قديم بيتنادى من الريفريش العام
         function renderOwnerLogs() { renderOwnerPayDetail(); }
+        // لازم تبقى global عشان الـ onchange اللي في الـ HTML تشتغل (كانت السبب إن الفلتر مش شغال)
+        window.renderOwnerPayDetail = renderOwnerPayDetail;
+        window.renderOwnerDaySummary = renderOwnerDaySummary;
 
         window.exportPayDetailCSV = function() {
             const rows = getFilteredPayments();
@@ -4010,17 +4119,25 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         };
 
         window.renderNote = function() {
-            const n = appState.note && appState.note.date === getTodayStr() ? appState.note : null;
+            // الملاحظة بتتشال بعد 24 ساعة من نشرها (الملاحظات القديمة اللي من غير وقت بتتحسب من تاريخها)
+            const NOTE_TTL = 24 * 60 * 60 * 1000;
+            const nt = appState.note;
+            const noteTs = nt ? (Number(nt.ts) || (nt.date ? Date.parse(nt.date + 'T00:00:00+02:00') : 0)) : 0;
+            const expired = !!nt && !(noteTs && (AkClock.now() - noteTs) < NOTE_TTL);
+            if (expired && currentUser && currentUser.role === 'owner' && cloudReady && !dirty) { appState.note = null; saveState(); }
+            const n = nt && !expired ? nt : null;
             const b = document.getElementById('sup-note-banner');
             if (b) { b.classList.toggle('hidden', !n); if (n) b.innerHTML = '📌 ' + esc(n.text) + ' <span class="text-xs text-amber-700">— ' + esc(n.by) + '</span>'; }
             const inp = document.getElementById('owner-note-input');
             if (inp && document.activeElement !== inp) inp.value = n ? n.text : '';
         };
 
+        setInterval(() => { try { if (currentUser && appState && appState.note) window.renderNote(); } catch (e) {} }, 60000);
+
         window.saveNote = function() {
             if (!currentUser || currentUser.role !== 'owner') return;
             const text = gv('owner-note-input');
-            appState.note = text ? { text, date: getTodayStr(), by: currentUser.name } : null;
+            appState.note = text ? { text, date: getTodayStr(), ts: AkClock.now(), by: currentUser.name } : null;
             saveState(); renderNote();
             toast(text ? 'تم نشر الملاحظة بنجاح' : 'تم مسح الملاحظة');
         };
