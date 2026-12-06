@@ -1361,6 +1361,12 @@
         let dirty = false;          // في تعديلات لسه ما اترفعتش للسيرفر
         let localVer = 0;
         let baseState = null;       // آخر نسخة متطابقة مع السيرفر (أساس الدمج)
+        // أساس الدمج لازم يكون نسخة مستقلة تمامًا عن appState. لو الاتنين بيشاوروا على نفس الكائنات،
+        // أي تسجيل جديد بيتكتب في الأساس كمان، فالدمج يفتكره "اتمسح من السيرفر" ويشيله.
+        const cloneState = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
+        // كل أكواد التسجيلات اللي شفناها فعلًا على السيرفر (للأمان فقط: أي تسجيل محلي عمره ما ظهر هناك لازم يتبعت)
+        const confirmedLogIds = new Set();
+        const noteConfirmed = (st) => { try { for (const l of ((st && st.logs) || [])) if (l && l.id) confirmedLogIds.add(l.id); } catch (e) {} };
         let stateLoaded = false;
         let retryTimer = null, reconciling = false, baseMapFor = null, baseLogMap = null;
         const eqJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -1495,7 +1501,7 @@
             cloudUser = { id: c.user.id, offline: true };
             cloudReady = false;
             appState = normalizeLoadedState(c.state);
-            baseState = c.base || null; dirty = !!c.dirty; stateLoaded = true;
+            baseState = c.base || null; noteConfirmed(baseState); dirty = !!c.dirty; stateLoaded = true;
             window.akHideOffline && window.akHideOffline();
             completeLogin(c.user);
             const ui = readSavedUi(c.user.id); if (ui) restoreUi(ui);
@@ -1528,6 +1534,9 @@
         const SUPABASE_URL = 'https://zkkkmgmjmyneftygzsjh.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro';
         const ROW_ID = 'main_workspace';
+        // بصمة آخر نسخة شفناها من السيرفر (updated_at + updated_by) — بنقارن بيها في الفحص الخفيف
+        let __seenStamp = null;
+        const stampOf = (r) => r ? String(r.updated_at || '') + '|' + String(r.updated_by || '') : null;
         // مهلة للطلبات: لو النت ضعيف الطلب يفشل بسرعة بدل ما يعلّق، والتسجيل يفضل محفوظ على الجهاز
         const tfetch = (url, opts = {}) => {
             const c = new AbortController();
@@ -1546,21 +1555,35 @@
             return hint + '(' + m + ')';
         }
 
+        // رفع واحد بس في المرة (من غير تداخل). لو جه طلب وقت الرفع بنكرره بعد ما يخلص.
+        let pushBusy = false, pushAgain = false;
         async function pushStateToCloud(stateObj) {
+            if (!cloudUser) return;
+            if (pushBusy) { pushAgain = true; return; }
+            pushBusy = true;
+            try { await pushStateToCloudInner(stateObj); }
+            finally { pushBusy = false; if (pushAgain) { pushAgain = false; scheduleCloudSync(); } }
+        }
+        async function pushStateToCloudInner(stateObj) {
             if (!cloudUser) return;
             if (!cloudReady) { startRetry(); return; }   // لسه محتاجين نرجّع الاتصال ونعمل دمج قبل الرفع
             const ver = localVer;
             try {
                 setSyncStatus('جاري المزامنة...', 'syncing');
-                let snap = null;
+                let snap = null, lastWrittenStamp = null;
                 for (let attempt = 0; attempt < 6; attempt++) {
                     // 1) اقرا آخر نسخة من السيرفر قبل الكتابة (عشان تسجيلات المشرفين التانيين متتمسحش)
                     const { data, error } = await sb.from('app_state').select('payload_json,updated_at').eq('id', ROW_ID).maybeSingle();
                     if (error) throw error;
                     if (data && data.payload_json) {
                         const remoteObj = normalizeLoadedState(JSON.parse(data.payload_json));
-                        const merged = normalizeLoadedState(mergeState(baseState || {}, appState, remoteObj));
-                        baseState = remoteObj;
+                        const m0 = mergeState(baseState || {}, appState, remoteObj);
+                        // شبكة أمان: أي تسجيل محلي عمره ما اتشاف على السيرفر ومش موجود بعد الدمج = ضاع بالغلط → نرجّعه
+                        const keptIds = new Set((m0.logs || []).map(x => x && x.id));
+                        const orphans = appState.logs.filter(l => l && l.id && !confirmedLogIds.has(l.id) && !keptIds.has(l.id));
+                        if (orphans.length) { console.warn('recovered unsynced logs:', orphans.length); m0.logs = orphans.concat(m0.logs || []); }
+                        const merged = normalizeLoadedState(m0);
+                        baseState = cloneState(remoteObj); noteConfirmed(remoteObj);
                         if (JSON.stringify(merged) !== JSON.stringify(appState)) {
                             isApplyingRemoteSnapshot = true;
                             appState = merged;
@@ -1574,11 +1597,12 @@
                     if (data) res = await sb.from('app_state').update(row).eq('id', ROW_ID).eq('updated_at', data.updated_at).select('id');
                     else res = await sb.from('app_state').insert({ id: ROW_ID, ...row }).select('id');
                     if (res.error && !/duplicate|unique|23505/i.test(res.error.message + (res.error.code || ''))) throw res.error;
-                    if (!res.error && res.data && res.data.length) { snap = snap; break; }
+                    if (!res.error && res.data && res.data.length) { lastWrittenStamp = stampOf(row); break; }
                     snap = null;   // حد كتب في نفس اللحظة → نعيد القراءة والدمج
                 }
                 if (!snap) throw new Error('conflict: تعذّر الحفظ بسبب تعديل متزامن، هنعيد المحاولة');
-                baseState = normalizeLoadedState(JSON.parse(snap));
+                baseState = normalizeLoadedState(JSON.parse(snap)); noteConfirmed(baseState);
+                __seenStamp = lastWrittenStamp;   // احنا آخر كاتب، مفيش داعي نسحب نسختنا تاني
                 if (ver === localVer) dirty = false;
                 persistLocal();
                 if (!dirty) setSyncStatus('مزامنة حية نشطة', 'live');
@@ -1602,11 +1626,11 @@
         function applyRemoteState(text, mergeLocal) {
             try {
                 const remoteObj = normalizeLoadedState(JSON.parse(text));
-                if (dirty && !mergeLocal) return;   // في تعديلات محلية لسه هتترفع، منكتبش فوقها
+                if (dirty && !mergeLocal) return false;   // في تعديلات محلية لسه هتترفع، منكتبش فوقها
                 const next = (dirty && mergeLocal)
                     ? normalizeLoadedState(mergeState(baseState || {}, appState, remoteObj))
                     : remoteObj;
-                baseState = remoteObj; stateLoaded = true;
+                baseState = cloneState(remoteObj); noteConfirmed(remoteObj); stateLoaded = true;
                 if (JSON.stringify(next) !== JSON.stringify(appState)) {
                     isApplyingRemoteSnapshot = true;
                     appState = next;
@@ -1614,9 +1638,11 @@
                     isApplyingRemoteSnapshot = false;
                 }
                 persistLocal();
+                return true;
             } catch (e) {
                 isApplyingRemoteSnapshot = false;
                 console.error('Snapshot parse error:', e);
+                return false;
             }
         }
 
@@ -1625,29 +1651,39 @@
             const hadPending = dirty;
             try {
                 setSyncStatus('جاري الاتصال...', 'syncing');
-                const { data, error } = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
+                const { data, error } = await sb.from('app_state').select('payload_json,updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
                 if (error) throw error;
                 cloudReady = true;
-                if (data && data.payload_json) applyRemoteState(data.payload_json, true);
+                if (data && data.payload_json) { if (applyRemoteState(data.payload_json, true) && !dirty) __seenStamp = stampOf(data); }
                 else await pushStateToCloud(appState);
                 if (dirty && cloudReady) await pushStateToCloud(appState);   // رفع اللي اتسجل أوفلاين بعد الدمج
 
                 if (!cloudChannel) {
                     cloudChannel = sb.channel('app_state_live')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
-                            (p) => { if (p.new && p.new.payload_json) applyRemoteState(p.new.payload_json); })
+                            (p) => { if (p.new && p.new.payload_json && applyRemoteState(p.new.payload_json)) __seenStamp = stampOf(p.new); })
                         .subscribe((st) => {
                             if (st === 'SUBSCRIBED' && cloudReady && !dirty) setSyncStatus('مزامنة حية نشطة', 'live');
                             else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') console.warn('realtime:', st);
                         });
                 }
-                if (!window.__poll) window.__poll = setInterval(async () => {
-                    if (!cloudReady || !cloudUser || Date.now() - (window.__lastSave || 0) < 4000) return;
+                if (!window.__poll) { let pollN = 0; window.__poll = setInterval(async () => {
+                    if (!cloudReady || !cloudUser || dirty || Date.now() - (window.__lastSave || 0) < 4000) return;
                     try {
-                        const r = await sb.from('app_state').select('payload_json').eq('id', ROW_ID).maybeSingle();
-                        if (r.data && r.data.payload_json) applyRemoteState(r.data.payload_json);
+                        // فحص خفيف: بنسأل السيرفر "فيه تغيير؟" (عمودين صغيرين بس، بدون البيانات)
+                        // ومرة كل ~5 دقايق بنسحب كله كشبكة أمان حتى لو الفحص فاتته حاجة
+                        pollN++;
+                        const forceFull = pollN % 38 === 0;
+                        if (!forceFull) {
+                            const h = await sb.from('app_state').select('updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
+                            if (h.error || !h.data) return;
+                            if (__seenStamp !== null && stampOf(h.data) === __seenStamp) return;   // مفيش تغيير
+                        }
+                        // فيه تغيير فعلًا → نسحب البيانات كاملة
+                        const r = await sb.from('app_state').select('payload_json,updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
+                        if (r.data && r.data.payload_json && applyRemoteState(r.data.payload_json)) __seenStamp = stampOf(r.data);
                     } catch (e) { /* النت ضعيف — نحاول في الدورة الجاية */ }
-                }, 8000);
+                }, 8000); }
                 if (cloudReady && !dirty) {
                     setSyncStatus('مزامنة حية نشطة', 'live');
                     stopRetry();
@@ -1661,7 +1697,7 @@
                     const c = readOffline();
                     if (c && c.uid === cloudUser.id && c.state) {
                         appState = normalizeLoadedState(c.state);
-                        baseState = c.base || null; dirty = dirty || !!c.dirty; stateLoaded = true;
+                        baseState = c.base || null; noteConfirmed(baseState); dirty = dirty || !!c.dirty; stateLoaded = true;
                         refreshActiveViewsAfterSync();
                     }
                 }
@@ -1740,7 +1776,7 @@
             const oc = readOffline();
             if (oc && oc.uid === authUser.id && oc.dirty && oc.state) {
                 appState = normalizeLoadedState(oc.state);
-                baseState = oc.base || null; dirty = true; stateLoaded = true;
+                baseState = oc.base || null; noteConfirmed(baseState); dirty = true; stateLoaded = true;
             }
             if (isRestore) { if (savedUi) { try { restoreUi(savedUi); } catch (e) {} } setTimeout(() => window.akBootDone && window.akBootDone(), 1800); }
             const syncedOk = await initLiveCloudSync();
@@ -1908,7 +1944,7 @@
             cloudReady = false;
             try { await (localOnly ? sb.auth.signOut({ scope: 'local' }) : sb.auth.signOut()); } catch (e) {}
             try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(UI_KEY); if (!keepPending) localStorage.removeItem(OFF_KEY); } catch (e) {}
-            dirty = false; baseState = null; stateLoaded = false;
+            dirty = false; baseState = null; confirmedLogIds.clear(); stateLoaded = false;
             appState = createDefaultState();
             { const pa = document.getElementById('pending-alert'); if (pa) pa.classList.add('hidden'); }
             stopOwnerCameraScanner();
