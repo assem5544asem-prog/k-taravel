@@ -61,6 +61,15 @@
         .supbox .nm { font-weight: 900; font-size: 14px; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .supbox .sb { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 2px; }
         .supbox .cn { min-width: 46px; height: 46px; padding: 0 8px; border-radius: 50%; background: linear-gradient(135deg, #4ade80, #16a34a); color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 8px rgba(22,163,74,.35); }
+        .paychip { display: inline-block; white-space: nowrap; line-height: 1.6; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; vertical-align: middle; }
+        .pd-tbl th, .pd-tbl td { white-space: nowrap; vertical-align: middle; }
+        .pd-tbl td.wrapok { white-space: normal; min-width: 110px; }
+        .uchip { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; background: #f1f5f9; color: #475569; border: 1.5px solid #e2e8f0; cursor: pointer; min-height: 34px; }
+        .uchip.on { background: #047857; color: #fff; border-color: #047857; }
+        .timebox { text-align: right; cursor: pointer; transition: transform .1s, border-color .15s; }
+        .timebox:active { transform: scale(.97); }
+        #sup-detail .row .tag { font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 8px; background: #dbeafe; color: #1d4ed8; margin-inline-start: 6px; white-space: nowrap; }
+        #sup-detail .row .st-ok { color: #047857; } #sup-detail .row .st-wait { color: #b45309; }
         #sup-detail { position: fixed; inset: 0; z-index: 105; display: none; align-items: flex-end; justify-content: center; background: rgba(15,23,42,.55); }
         #sup-detail.show { display: flex; }
         #sup-detail .sheet { width: 100%; max-width: 640px; max-height: 85vh; background: #fff; border-radius: 26px 26px 0 0; display: flex; flex-direction: column; direction: rtl; animation: pickUp .22s ease-out; }
@@ -452,7 +461,9 @@
         </div>
 
         <div class="bg-white rounded-2xl p-3 sm:p-4 border border-emerald-200 shadow-sm">
-            <div class="text-sm font-black text-emerald-800 mb-2">👥 عدد الناس في كل ميعاد</div>
+            <div class="text-sm font-black text-emerald-800">👥 عدد الناس في كل ميعاد</div>
+            <p class="text-[11px] font-bold text-slate-500 mb-2">اضغط على الميعاد عشان تشوف الناس اللي فيه.</p>
+            <div id="owner-time-uni" class="flex flex-wrap gap-1.5 mb-3"></div>
             <div id="owner-sum-times" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
         </div>
 
@@ -530,23 +541,23 @@
 
                 <div>
                     <div class="text-xs font-extrabold text-slate-500 mb-2">🧮 النوع × طريقة الدفع</div>
-                    <div class="overflow-x-auto"><table class="w-full text-right border-collapse"><tbody id="pd-matrix" class="text-xs sm:text-sm font-bold"></tbody></table></div>
+                    <div class="overflow-x-auto"><table class="pd-tbl w-full text-right border-collapse min-w-[440px]"><tbody id="pd-matrix" class="text-xs sm:text-sm font-bold"></tbody></table></div>
                 </div>
 
                 <div>
                     <div class="mb-2"><div class="text-sm sm:text-base font-black text-slate-900">💼 العهدة</div></div>
-                    <div class="overflow-x-auto"><table class="w-full text-right border-collapse"><tbody id="pd-holders" class="text-xs sm:text-sm font-bold"></tbody></table></div>
+                    <div class="overflow-x-auto"><table class="pd-tbl w-full text-right border-collapse min-w-[520px]"><tbody id="pd-holders" class="text-xs sm:text-sm font-bold"></tbody></table></div>
                 </div>
 
                 <div id="pd-days-wrap" class="hidden">
                     <div class="text-xs font-extrabold text-slate-500 mb-2">📅 حسب اليوم</div>
-                    <div class="overflow-x-auto"><table class="w-full text-right border-collapse"><tbody id="pd-days" class="text-xs sm:text-sm font-bold"></tbody></table></div>
+                    <div class="overflow-x-auto"><table class="pd-tbl w-full text-right border-collapse min-w-[440px]"><tbody id="pd-days" class="text-xs sm:text-sm font-bold"></tbody></table></div>
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-2"><div><div class="text-sm sm:text-base font-black text-slate-900">🧾 السجل بتفاصيل</div></div><div id="pd-count" class="text-[11px] font-bold text-slate-400"></div></div>
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
-                        <table class="w-full text-right border-collapse min-w-[560px]">
+                        <table class="pd-tbl w-full text-right border-collapse min-w-[680px]">
                             <thead><tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">
                                 <th class="py-2.5 px-3">التاريخ</th><th class="py-2.5 px-3">الوقت</th><th class="py-2.5 px-3">اسم الطالب</th><th class="py-2.5 px-3">نوع الدفعة</th><th class="py-2.5 px-3">طريقة الدفع</th><th class="py-2.5 px-3">استلمها</th><th class="py-2.5 px-3">المبلغ</th>
                             </tr></thead>
@@ -669,65 +680,16 @@
                     <button type="button" onclick="exportAllSubscribersData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">📥 حفظ بيانات كل الطلبة</button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="sm:col-span-2 flex gap-2">
                         <input id="subf-search" type="text" oninput="onSubsFilter()" onkeydown="if(event.key==='Enter'){event.preventDefault();runSubSearch();}" placeholder="🔍 ابحث بالاسم أو الهاتف أو كود QR..."
                             class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
                         <button type="button" onclick="runSubSearch()" class="px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">🔍 بحث</button>
                     </div>
                     <select id="subf-faculty" onchange="onSubsFilter(true)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600"><option value="">كل الكليات</option></select>
-                    <select id="subf-sort" onchange="onSubsFilter(true)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                        <option value="new">الترتيب: الأحدث</option>
-                        <option value="name">الترتيب: الاسم</option>
-                        <option value="paid_desc">الترتيب: الأكثر دفعًا</option>
-                        <option value="due_desc">الترتيب: الأكثر متبقي فلوس</option>
-                        <option value="times_desc">الترتيب: الأكثر حضورًا</option>
-                    </select>
-
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-1">💰 المدفوع (من – إلى)</label>
-                        <div class="flex gap-2">
-                            <input id="subf-paid-min" type="number" min="0" oninput="onSubsFilter()" placeholder="من" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                            <input id="subf-paid-max" type="number" min="0" oninput="onSubsFilter()" placeholder="إلى" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-1">📅 جه كام مرة (من – إلى)</label>
-                        <div class="flex gap-2">
-                            <input id="subf-times-min" type="number" min="0" oninput="onSubsFilter()" placeholder="من" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                            <input id="subf-times-max" type="number" min="0" oninput="onSubsFilter()" placeholder="إلى" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold outline-none focus:border-blue-600" />
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-1">🗓️ بيجي كام يوم في الأسبوع</label>
-                        <select id="subf-perweek" onchange="onSubsFilter(true)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                            <option value="">الكل</option>
-                            <option value="1">يوم واحد</option>
-                            <option value="2">يومين</option>
-                            <option value="3">3 أيام</option>
-                            <option value="4">4 أيام</option>
-                            <option value="5">5 أيام</option>
-                            <option value="6">6 أيام أو أكتر</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-1">📆 بيجي يوم</label>
-                        <select id="subf-weekday" onchange="onSubsFilter(true)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                            <option value="">كل الأيام</option>
-                            <option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-1">🧾 حالة السداد</label>
-                        <select id="subf-pay-status" onchange="onSubsFilter(true)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white outline-none focus:border-blue-600">
-                            <option value="">كل الحالات</option>
-                            <option value="full">مسدد بالكامل</option>
-                            <option value="due">عليه متبقي</option>
-                        </select>
-                    </div>
                 </div>
 
-                                <div id="subscribers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                <div id="subscribers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
             </div>
         </div>
 
@@ -981,6 +943,14 @@
     </section>
 
     <!-- ==================== STUDENT QR CARD MODAL ==================== -->
+
+    <div id="sub-profile" class="hidden fixed inset-0 overflow-y-auto bg-slate-50" style="z-index:45;direction:rtl">
+        <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-3 py-3 flex items-center gap-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)">
+            <button type="button" onclick="closeSubProfile()" class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-black cursor-pointer">➡️ رجوع</button>
+            <div id="sub-profile-title" class="font-black text-slate-900 text-base truncate"></div>
+        </div>
+        <div id="sub-profile-body" class="max-w-2xl mx-auto p-3 sm:p-4 pb-24 space-y-3"></div>
+    </div>
     <div id="student-card-modal" onclick="if(event.target===this) closeStudentCardModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
@@ -2039,15 +2009,65 @@
                 </tr>`
                 : '<tr><td colspan="8" class="py-6 text-center text-slate-400">لا توجد حركة في هذا اليوم.</td></tr>';
 
+            window.__timeDayLogs = dayLogs;
+            renderTimeSlots();
+            if (timeDetailIdx !== null) renderTimeDetail();
+        }
+
+        // ---------- عدد الناس في كل ميعاد + فلتر الجامعة + تفاصيل الميعاد ----------
+        let timeUni = '', timeDetailIdx = null, timeKeysList = [];
+        const logUni = (l) => (l.university || '').trim();
+        function timeLogsFiltered() {
+            const all = window.__timeDayLogs || [];
+            return timeUni ? all.filter(l => logUni(l) === timeUni) : all;
+        }
+        function timeChipsHtml() {
+            const all = window.__timeDayLogs || [];
+            const unis = (typeof APPROVED_UNIVERSITIES !== 'undefined' ? APPROVED_UNIVERSITIES.slice() : []);
+            all.forEach(l => { const u = logUni(l); if (u && !unis.includes(u)) unis.push(u); });
+            const chip = (val, label, n) => `<button type="button" class="uchip${timeUni === val ? ' on' : ''}" onclick="setTimeUni(${JSON.stringify(val).replace(/"/g, '&quot;')})">${esc(label)} <span style="opacity:.75">(${n})</span></button>`;
+            return chip('', 'كل الجامعات', all.length) + unis.map(u => chip(u, u, all.filter(l => logUni(l) === u).length)).join('');
+        }
+        function renderTimeSlots() {
+            const wrap = document.getElementById('owner-sum-times'); if (!wrap) return;
+            const chips = document.getElementById('owner-time-uni'); if (chips) chips.innerHTML = timeChipsHtml();
             const byTime = {};
-            dayLogs.forEach(l => { const k = l.returnTime || '-'; const o = byTime[k] = byTime[k] || { total: 0, back: 0 }; o.total++; if (l.returned) o.back++; });
+            timeLogsFiltered().forEach(l => { const k = l.returnTime || '-'; const o = byTime[k] = byTime[k] || { total: 0, back: 0 }; o.total++; if (l.returned) o.back++; });
             const keys = Object.keys(byTime).sort((a, b) => byTime[b].total - byTime[a].total);
-            document.getElementById('owner-sum-times').innerHTML = keys.length ? keys.map(k => `
-                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5">
+            timeKeysList = keys;
+            wrap.innerHTML = keys.length ? keys.map((k, i) => `
+                <button type="button" class="timebox rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 hover:border-emerald-500" onclick="openTimeDetail(${i})">
                     <div class="text-xs font-extrabold text-emerald-800">🕒 ${esc(k)}</div>
                     <div class="text-xl font-black text-emerald-900">${byTime[k].total} <span class="text-xs font-bold text-emerald-700">طالب</span></div>
                     <div class="text-[11px] font-bold text-emerald-700">رجع ${byTime[k].back} — فاضل ${byTime[k].total - byTime[k].back}</div>
-                </div>`).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">لا توجد مواعيد مسجلة في هذا اليوم.</div>';
+                </button>`).join('') : `<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">${timeUni ? 'لا يوجد طلبة من ' + esc(timeUni) + ' في هذا اليوم.' : 'لا توجد مواعيد مسجلة في هذا اليوم.'}</div>`;
+        }
+        window.setTimeUni = function (u) {
+            timeUni = u || '';
+            // لو المستخدم فاتح تفاصيل ميعاد، نحافظ عليه بالاسم مش بالترتيب
+            const keyBefore = timeDetailIdx !== null ? timeKeysList[timeDetailIdx] : null;
+            renderTimeSlots();
+            if (keyBefore !== null) { const ni = timeKeysList.indexOf(keyBefore); timeDetailIdx = ni; renderTimeDetail(keyBefore); }
+        };
+        window.openTimeDetail = function (i) {
+            supDetailId = null; timeDetailIdx = i;
+            renderTimeDetail(); document.getElementById('sup-detail').classList.add('show');
+        };
+        function renderTimeDetail(forceKey) {
+            const body = document.getElementById('sup-detail-body'); if (!body) return;
+            const key = forceKey !== undefined ? forceKey : timeKeysList[timeDetailIdx];
+            const date = (document.getElementById('owner-sum-date') || {}).value || getTodayStr();
+            document.getElementById('sup-detail-title').textContent = '🕒 ميعاد ' + (key === undefined ? '' : key) + ' — ' + date;
+            const chips = `<div class="flex flex-wrap gap-1.5 mb-2">${timeChipsHtml()}</div>`;
+            const rows = timeLogsFiltered().filter(l => (l.returnTime || '-') === key);
+            if (!rows.length) { body.innerHTML = chips + '<div class="none">مفيش حد في الميعاد ده' + (timeUni ? ' من ' + esc(timeUni) : '') + '.</div>'; return; }
+            const back = rows.filter(l => l.returned).length;
+            const list = rows.slice().sort((a, b) => String(a.studentName || '').localeCompare(String(b.studentName || ''), 'ar')).map((l, i) => `
+                <div class="row">
+                    <span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}${logUni(l) ? `<span class="tag">${esc(logUni(l))}</span>` : ''}</span>
+                    <span class="mt ${l.returned ? 'st-ok' : 'st-wait'}">${l.returned ? '✅ رجع' : '⏳ لم يرجع'}${l.supervisorName ? ' • ' + esc(l.supervisorName) : ''}</span>
+                </div>`).join('');
+            body.innerHTML = chips + `<div class="sec text-emerald-700"><span>👥 ${rows.length} طالب</span><span>رجع ${back} — فاضل ${rows.length - back}</span></div>` + list;
         }
 
 
@@ -2095,7 +2115,7 @@
             renderOwnerDaySummary();
         };
         window.openSupDetail = function (id) { supDetailId = id; renderSupDetail(); document.getElementById('sup-detail').classList.add('show'); };
-        window.closeSupDetail = function () { supDetailId = null; document.getElementById('sup-detail').classList.remove('show'); };
+        window.closeSupDetail = function () { supDetailId = null; timeDetailIdx = null; document.getElementById('sup-detail').classList.remove('show'); };
         function renderSupDetail() {
             const date = document.getElementById('sup-box-date').value || getTodayStr();
             const r = supBoxData(date).find(x => x.id === supDetailId);
@@ -2283,7 +2303,7 @@
             const glist = Object.values(groups).sort((a, b) => order[a.mk] - order[b.mk] || (b.sub + b.fare) - (a.sub + a.fare));
             document.getElementById('pd-holders').innerHTML = glist.length
                 ? `<tr class="border-b border-slate-200 text-slate-500 text-xs font-extrabold bg-slate-50">${th('مع مين')}${th('عدد الدفعات')}${th('من الاشتراكات')}${th('من الأجرة')}${th('إجمالي العهدة')}</tr>`
-                    + glist.map(g => `<tr class="border-b border-slate-100"><td class="py-2.5 px-3"><span class="px-2 py-1 rounded-lg text-xs font-extrabold ${PAY_META[g.mk].chip}">${esc(g.label)}</span></td><td class="py-2.5 px-3">${g.n}</td><td class="py-2.5 px-3">${g.sub} ج.م</td><td class="py-2.5 px-3">${g.fare} ج.م</td><td class="py-2.5 px-3 font-black text-blue-700">${g.sub + g.fare} ج.م</td></tr>`).join('')
+                    + glist.map(g => `<tr class="border-b border-slate-100"><td class="py-2.5 px-3"><span class="paychip ${PAY_META[g.mk].chip}">${esc(g.label)}</span></td><td class="py-2.5 px-3">${g.n}</td><td class="py-2.5 px-3">${g.sub} ج.م</td><td class="py-2.5 px-3">${g.fare} ج.م</td><td class="py-2.5 px-3 font-black text-blue-700">${g.sub + g.fare} ج.م</td></tr>`).join('')
                 : '<tr><td class="py-4 text-center text-slate-400">لا توجد دفعات في الفترة دي.</td></tr>';
 
             // ---- حسب اليوم (لو الفترة أكتر من يوم) ----
@@ -2300,7 +2320,7 @@
             const LIM = 400;
             document.getElementById('pd-count').textContent = rows.length > LIM ? `المعروض أول ${LIM} من ${rows.length} (التصدير بيشمل الكل)` : `${rows.length} دفعة`;
             document.getElementById('pd-list').innerHTML = rows.length
-                ? rows.slice(0, LIM).map(r => `<tr><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.date)}</td><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.time)}</td><td class="py-2.5 px-3 font-black text-slate-900">${esc(r.name)}${r.note ? `<div class="text-[11px] font-bold text-amber-700">📝 ${esc(r.note)}</div>` : ''}</td><td class="py-2.5 px-3">${r.kind}</td><td class="py-2.5 px-3"><span class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${PAY_META[r.mk].chip}">${esc(PAY_META[r.mk].label)}</span></td><td class="py-2.5 px-3">${esc(r.by)}</td><td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">${r.amount} ج.م</td></tr>`).join('')
+                ? rows.slice(0, LIM).map(r => `<tr><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.date)}</td><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.time)}</td><td class="py-2.5 px-3 font-black text-slate-900 wrapok">${esc(r.name)}${r.note ? `<div class="text-[11px] font-bold text-amber-700">📝 ${esc(r.note)}</div>` : ''}</td><td class="py-2.5 px-3">${r.kind}</td><td class="py-2.5 px-3"><span class="paychip ${PAY_META[r.mk].chip}">${esc(PAY_META[r.mk].label)}</span></td><td class="py-2.5 px-3">${esc(r.by)}</td><td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">${r.amount} ج.م</td></tr>`).join('')
                 : '<tr><td colspan="7" class="py-6 text-center text-slate-400">لا توجد دفعات مطابقة.</td></tr>';
         }
 
@@ -2788,8 +2808,7 @@
 
         window.resetSubFilters = function() {
             subsShown = SUBS_PAGE;
-            ['subf-search', 'subf-paid-min', 'subf-paid-max', 'subf-times-min', 'subf-times-max', 'subf-faculty', 'subf-perweek', 'subf-weekday', 'subf-pay-status'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            const so = document.getElementById('subf-sort'); if (so) so.value = 'new';
+            ['subf-search', 'subf-faculty'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             renderSubscribersTable();
         };
 
@@ -2797,106 +2816,130 @@
             const grid = document.getElementById('subscribers-grid');
             if (!grid) return;
             populateSubFacultyFilter();
-            const attMap = buildAttendanceMap();
             const val = (id) => (document.getElementById(id)?.value || '').trim();
-            const num = (id) => { const v = val(id); return v === '' ? null : Number(v); };
             const q = val('subf-search').toLowerCase();
-            const fac = val('subf-faculty'), pSt = val('subf-pay-status'), sort = val('subf-sort') || 'new';
-            const perWeek = val('subf-perweek'), weekday = val('subf-weekday');
-            const pMin = num('subf-paid-min'), pMax = num('subf-paid-max'), tMin = num('subf-times-min'), tMax = num('subf-times-max');
+            const fac = val('subf-faculty');
 
-            let rows = appState.subscribers.map(x => ({ s: x, st: subStats(x, attMap) })).filter(({ s: x, st }) => {
+            const rows = appState.subscribers.filter(x => {
                 if (q && ![x.name, x.phone, x.guardianPhone, x.qrCode, x.faculty].some(v => String(v || '').toLowerCase().includes(q))) return false;
                 if (fac === '__none__') { if ((x.faculty || '').trim()) return false; }
                 else if (fac && (x.faculty || '').trim() !== fac) return false;
-                if (pMin !== null && st.paid < pMin) return false;
-                if (pMax !== null && st.paid > pMax) return false;
-                if (tMin !== null && st.att.times < tMin) return false;
-                if (tMax !== null && st.att.times > tMax) return false;
-                if (perWeek) {
-                    if (!st.att.times) return false;
-                    const r = Math.round(st.att.perWeek);
-                    if (perWeek === '6' ? r < 6 : r !== Number(perWeek)) return false;
-                }
-                if (weekday !== '' && !st.att.usual.includes(Number(weekday))) return false;
-                if (pSt === 'full' && !(st.price > 0 && st.paid >= st.price)) return false;
-                if (pSt === 'due' && !(st.price > 0 && st.paid < st.price)) return false;
                 return true;
             });
-
-            if (sort === 'name') rows.sort((a, b) => (a.s.name || '').localeCompare(b.s.name || '', 'ar'));
-            else if (sort === 'paid_desc') rows.sort((a, b) => b.st.paid - a.st.paid);
-            else if (sort === 'due_desc') rows.sort((a, b) => b.st.due - a.st.due);
-            else if (sort === 'times_desc') rows.sort((a, b) => b.st.att.times - a.st.att.times);
 
             const countLine = document.getElementById('subs-count-line');
             if (countLine) countLine.textContent = `المعروض ${rows.length} من إجمالي ${appState.subscribers.length} مشترك`;
 
+            if (subProfileId) renderSubProfile();
+
             if (!appState.subscribers.length) { grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-sm font-bold">لا يوجد طلاب مشتركين مسجلين حالياً.</div>'; return; }
-            if (!rows.length) { grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-sm font-bold">لا يوجد مشتركين مطابقين للبحث أو الفلاتر.</div>'; return; }
+            if (!rows.length) { grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-sm font-bold">لا يوجد مشتركين مطابقين للبحث أو الفلتر.</div>'; return; }
 
-            const SHORT = { 6: 'سبت', 0: 'أحد', 1: 'اثنين', 2: 'ثلاثاء', 3: 'أربعاء', 4: 'خميس', 5: 'جمعة' };
             const moreN = Math.max(0, rows.length - subsShown);
-            grid.innerHTML = rows.slice(0, subsShown).map(({ s: x, st }) => {
-                const a = st.att;
-                const payPct = st.price > 0 ? Math.min(100, Math.round(st.paid / st.price * 100)) : 0;
-                const payBadge = st.price <= 0 ? '<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">السعر غير محدد</span>'
-                    : st.paid >= st.price ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✅ مسدد بالكامل</span>'
-                    : `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-extrabold">متبقي ${st.due} ج.م</span>`;
-                const payBar = st.price > 0 && st.paid >= st.price ? 'bg-emerald-500' : 'bg-blue-600';
-                const dayChips = WEEK_ORDER.map(d => {
-                    const c = a.wd[d], usual = a.usual.includes(d);
-                    return `<span class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${usual ? 'bg-blue-700 text-white' : (c ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-300')}">${SHORT[d]}${c ? ' ' + c : ''}</span>`;
-                }).join('');
-                return `
-                <div class="rounded-2xl border border-slate-200 bg-white hover:shadow-md transition flex flex-col overflow-hidden">
-                    <div class="p-4 space-y-3">
-                        <div class="flex items-start gap-3">
-                            <div class="w-11 h-11 shrink-0 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center text-lg font-black">${esc((x.name || '?').trim().charAt(0))}</div>
-                            <div class="min-w-0 flex-1">
-                                <div class="font-black text-slate-900 text-base truncate">${esc(x.name)}</div>
-                                <div class="flex flex-wrap gap-1.5 mt-1">
-                                    <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-extrabold">🎓 ${esc(x.university)}</span>
-                                    ${x.faculty ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(x.faculty)}</span>` : ''}
-                                    ${x.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">الفرقة ${esc(x.year)}</span>` : ''}
-                                </div>
-                            </div>
-                            <span class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 font-mono text-[11px] font-bold text-slate-700">${esc(x.qrCode)}</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-bold text-slate-600">
-                            <div>📞 <span dir="ltr">${esc(x.phone)}</span></div>
-                            <div>${x.guardianPhone ? `👪 <span dir="ltr">${esc(x.guardianPhone)}</span>` : '<span class="text-slate-300">👪 —</span>'}</div>
-                            ${x.dropoff ? `<div class="col-span-2">🚏 نزول: ${esc(x.dropoff)}</div>` : ''}
-                            ${daysChips(x.days)}
-                        </div>
-
-                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-                            <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-700">
-                                <span>💰 ${st.paid} ${st.price > 0 ? '/ ' + st.price : ''} ج.م</span>${payBadge}
-                            </div>
-                            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${payBar}" style="width:${payPct}%"></div></div>
-                        </div>
-
-                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                            <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-700">
-                                <span>📅 جه ${a.times} مرة</span>
-                                <span class="text-slate-500">${a.times ? `حوالي ${a.perWeek.toFixed(1)} يوم/أسبوع` : 'لسه مجاش'}</span>
-                            </div>
-                            <div class="flex flex-wrap gap-1">${dayChips}</div>
-                            <div class="text-[11px] font-bold text-slate-500">${a.usual.length ? 'أيامه المعتادة: ' + a.usual.map(d => AR_DAYS[d]).join('، ') : (a.times ? 'مفيش أيام معتادة لسه' : '')}${a.last ? ` — آخر حضور: ${esc(a.last)}` : ''}</div>
-                        </div>
-                    </div>
-                    <div class="mt-auto border-t border-slate-100 bg-slate-50/70 p-2.5 flex flex-wrap items-center gap-1.5">
+            // القايمة: الاسم بس. باقي البيانات في صفحة التفاصيل لما تدوس على الطالب.
+            grid.innerHTML = rows.slice(0, subsShown).map(x => `
+                <div class="rounded-2xl border border-slate-200 bg-white hover:border-violet-400 hover:shadow-md transition overflow-hidden">
+                    <button type="button" onclick="openSubProfile('${esc(x.id)}')" class="w-full flex items-center gap-3 text-right px-3 py-3 cursor-pointer active:bg-slate-50">
+                        <span class="w-10 h-10 shrink-0 rounded-2xl bg-violet-100 text-violet-800 flex items-center justify-center text-lg font-black">${esc((x.name || '?').trim().charAt(0))}</span>
+                        <span class="min-w-0 flex-1 font-black text-slate-900 text-base truncate">${esc(x.name)}</span>
+                        <span class="shrink-0 text-slate-400 text-xl font-black">‹</span>
+                    </button>
+                    <div class="border-t border-slate-100 bg-slate-50/70 p-2 flex flex-wrap items-center gap-1.5">
                         ${telBtn(x.phone, 'الطالب')}${telBtn(x.guardianPhone, 'ولي الأمر')}
-                        <button onclick="openAddPayment('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
-                        <button onclick="openEditStudent('sub','${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
-                        <button onclick="openStudentCardModal('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
-                        <button onclick="deleteSubscriber('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
+                        <button onclick="openAddPayment('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
+                        <button onclick="openEditStudent('sub','${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
+                        <button onclick="openStudentCardModal('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
+                        <button onclick="deleteSubscriber('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
                     </div>
-                </div>`;
-            }).join('') + (moreN ? `<div class="col-span-full text-center py-3"><button type="button" onclick="showMoreSubs()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold cursor-pointer">عرض ${Math.min(moreN, SUBS_PAGE)} كمان (فاضل ${moreN})</button></div>` : '');
+                </div>`).join('')
+                + (moreN ? `<div class="col-span-full text-center py-3"><button type="button" onclick="showMoreSubs()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold cursor-pointer">عرض ${Math.min(moreN, SUBS_PAGE)} كمان (فاضل ${moreN})</button></div>` : '');
         }
+
+        // ---------- صفحة تفاصيل المشترك ----------
+        let subProfileId = null;
+        function renderSubProfile() {
+            const wrap = document.getElementById('sub-profile'); if (!wrap) return;
+            const x = appState.subscribers.find(s => s.id === subProfileId);
+            if (!x) { closeSubProfile(true); return; }
+            const st = subStats(x, buildAttendanceMap()), a = st.att;
+            const SHORT = { 6: 'سبت', 0: 'أحد', 1: 'اثنين', 2: 'ثلاثاء', 3: 'أربعاء', 4: 'خميس', 5: 'جمعة' };
+            const payPct = st.price > 0 ? Math.min(100, Math.round(st.paid / st.price * 100)) : 0;
+            const payBadge = st.price <= 0 ? '<span class="paychip bg-slate-100 text-slate-600">السعر غير محدد</span>'
+                : st.paid >= st.price ? '<span class="paychip bg-emerald-100 text-emerald-800">✅ مسدد بالكامل</span>'
+                : `<span class="paychip bg-rose-100 text-rose-700">متبقي ${st.due} ج.م</span>`;
+            const payBar = st.price > 0 && st.paid >= st.price ? 'bg-emerald-500' : 'bg-blue-600';
+            const dayChips = WEEK_ORDER.map(d => {
+                const c = a.wd[d], usual = a.usual.includes(d);
+                return `<span class="paychip ${usual ? 'bg-blue-700 text-white' : (c ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-300')}">${SHORT[d]}${c ? ' ' + c : ''}</span>`;
+            }).join('');
+            const line = (label, v) => v ? `<div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 last:border-0"><span class="text-xs font-extrabold text-slate-500 shrink-0">${label}</span><span class="text-sm font-black text-slate-900 text-left min-w-0 break-words">${v}</span></div>` : '';
+            const pays = (x.payments || []).slice().reverse();
+            document.getElementById('sub-profile-title').textContent = x.name || '';
+            document.getElementById('sub-profile-body').innerHTML = `
+                <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-violet-100 text-violet-800 flex items-center justify-center text-2xl font-black">${esc((x.name || '?').trim().charAt(0))}</div>
+                        <div class="min-w-0"><div class="font-black text-slate-900 text-lg break-words">${esc(x.name)}</div>
+                        <div class="flex flex-wrap gap-1.5 mt-1">
+                            ${x.university ? `<span class="paychip bg-blue-50 text-blue-700">🎓 ${esc(x.university)}</span>` : ''}
+                            ${x.year ? `<span class="paychip bg-indigo-50 text-indigo-700">الفرقة ${esc(x.year)}</span>` : ''}
+                        </div></div>
+                    </div>
+                    ${line('الكلية', esc(x.faculty))}
+                    ${line('كود QR', `<span class="font-mono">${esc(x.qrCode)}</span>`)}
+                    ${line('📞 تليفون الطالب', x.phone ? `<span dir="ltr">${esc(x.phone)}</span>` : '')}
+                    ${line('👪 تليفون ولي الأمر', x.guardianPhone ? `<span dir="ltr">${esc(x.guardianPhone)}</span>` : '')}
+                    ${line('🚏 مكان النزول', esc(x.dropoff))}
+                    ${line('📅 أيام الاشتراك', (x.days && x.days.length) ? esc(x.days.join('، ')) : '')}
+                    ${line('تاريخ الاشتراك', esc(x.createdAt ? String(x.createdAt).slice(0, 10) : ''))}
+                    ${line('ملاحظة', esc(x.note))}
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+                    <div class="text-sm font-black text-slate-900">💰 الفلوس</div>
+                    <div class="flex items-center justify-between gap-2 text-sm font-extrabold text-slate-700">
+                        <span>${st.paid} ${st.price > 0 ? '/ ' + st.price : ''} ج.م</span>${payBadge}
+                    </div>
+                    <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${payBar}" style="width:${payPct}%"></div></div>
+                    ${pays.length ? `<div class="pt-2 space-y-1 max-h-64 overflow-y-auto">${pays.map(p => `<div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 bg-slate-50 rounded-xl px-3 py-2"><span class="whitespace-nowrap">${esc(p.date || '')} ${esc(p.time || '')}</span><span class="text-slate-500 truncate">${esc(p.method || '')}${p.by ? ' • ' + esc(p.by) : ''}</span><span class="font-black text-emerald-700 whitespace-nowrap">${Number(p.amount) || 0} ج.م</span></div>`).join('')}</div>` : '<div class="text-xs font-bold text-slate-400 pt-1">مفيش دفعات مسجلة.</div>'}
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2 text-sm font-black text-slate-900">
+                        <span>📅 الحضور: جه ${a.times} مرة</span>
+                        <span class="text-xs font-bold text-slate-500">${a.times ? `حوالي ${a.perWeek.toFixed(1)} يوم/أسبوع` : 'لسه مجاش'}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${dayChips}</div>
+                    <div class="text-xs font-bold text-slate-500">${a.usual.length ? 'أيامه المعتادة: ' + a.usual.map(d => AR_DAYS[d]).join('، ') : (a.times ? 'مفيش أيام معتادة لسه' : '')}${a.last ? ` — آخر حضور: ${esc(a.last)}` : ''}</div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-3 flex flex-wrap items-center gap-2">
+                    ${telBtn(x.phone, 'الطالب')}${telBtn(x.guardianPhone, 'ولي الأمر')}
+                    <button onclick="openAddPayment('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
+                    <button onclick="openEditStudent('sub','${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
+                    <button onclick="openStudentCardModal('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
+                    <button onclick="deleteSubscriber('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
+                </div>`;
+        }
+        window.openSubProfile = function (id) {
+            const wasOpen = !!subProfileId;
+            subProfileId = id;
+            renderSubProfile();
+            const wrap = document.getElementById('sub-profile');
+            if (!subProfileId) return;
+            wrap.classList.remove('hidden'); wrap.scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+            if (!wasOpen) { try { history.pushState({ subProfile: 1 }, ''); } catch (e) {} }
+        };
+        window.closeSubProfile = function (fromState) {
+            if (!subProfileId && document.getElementById('sub-profile').classList.contains('hidden')) return;
+            subProfileId = null;
+            document.getElementById('sub-profile').classList.add('hidden');
+            document.body.style.overflow = '';
+            if (fromState !== true) { try { if (history.state && history.state.subProfile) history.back(); } catch (e) {} }
+        };
+        window.addEventListener('popstate', function () { if (subProfileId) window.closeSubProfile(true); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && subProfileId && !document.getElementById('ak-picker').classList.contains('show')) window.closeSubProfile(); });
 
         // ==================== CAMERA QR SCANNERS ====================
         // يقفل تراكات الكاميرا فعليًا (عشان الكاميرا تتطفي ومتستهلكش بطارية)
@@ -4347,6 +4390,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
         }
         function close() { box.classList.remove('show'); cur = null; }
         function choose(i) {
+            if (Date.now() - lastOpen < 400) return;   // تجاهل لمسة عرضية لحظة ما القائمة تظهر
             var sel = cur; if (!sel) return;
             if (sel.selectedIndex !== i) {
                 sel.selectedIndex = i;
@@ -4355,19 +4399,47 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             }
             close();
         }
-        function handler(e) {
+        // تتبّع اللمسة: القائمة متفتحش غير لو كانت نقرة حقيقية (قصيرة ومن غير سحب/سكرول)
+        var tStart = null, tMoved = false, TAP_MOVE = 10, TAP_MAX_MS = 450;
+        function blockNative(e) {
             var sel = e.target && e.target.closest ? e.target.closest('select') : null;
-            if (!usable(sel)) return;
+            if (!usable(sel)) return null;
             e.preventDefault(); e.stopPropagation();
-            if (e.type === 'mousedown' || e.type === 'touchend' || e.type === 'click') open(sel);
+            return sel;
         }
-        ['mousedown', 'touchend', 'click'].forEach(function (t) { document.addEventListener(t, handler, { capture: true, passive: false }); });
+        document.addEventListener('touchstart', function (e) {
+            var t = e.touches && e.touches[0];
+            tStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), multi: e.touches.length > 1 } : null;
+            tMoved = false;
+        }, { capture: true, passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (!tStart) return;
+            var t = e.touches && e.touches[0];
+            if (e.touches.length > 1) { tMoved = true; return; }
+            if (t && (Math.abs(t.clientX - tStart.x) > TAP_MOVE || Math.abs(t.clientY - tStart.y) > TAP_MOVE)) tMoved = true;
+        }, { capture: true, passive: true });
+        document.addEventListener('touchend', function (e) {
+            var sel = blockNative(e);
+            var ok = tStart && !tMoved && !tStart.multi && (Date.now() - tStart.time) < TAP_MAX_MS;
+            tStart = null;
+            if (sel && ok) open(sel);
+        }, { capture: true, passive: false });
+        document.addEventListener('touchcancel', function () { tStart = null; tMoved = false; }, { capture: true, passive: true });
+        // للماوس (الكمبيوتر) فقط - اللمس بيتعامل معاه فوق
+        document.addEventListener('mousedown', function (e) {
+            var sel = blockNative(e); if (sel) open(sel);
+        }, { capture: true, passive: false });
+        document.addEventListener('click', function (e) {
+            // منع أي click وهمي بعد اللمس، وفتح القائمة لو جت من كيبورد
+            var sel = blockNative(e);
+            if (sel && e.detail === 0) open(sel);
+        }, { capture: true, passive: false });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && box.classList.contains('show')) { close(); return; }
             var sel = e.target;
             if ((e.key === 'Enter' || e.key === ' ') && usable(sel) && document.activeElement === sel) { e.preventDefault(); open(sel); }
         }, true);
-        box.addEventListener('click', function (e) { if (e.target === box) close(); });
+        box.addEventListener('click', function (e) { if (e.target === box && Date.now() - lastOpen > 400) close(); });
         document.getElementById('ak-picker-x').addEventListener('click', close);
         q.addEventListener('input', function () { render(q.value); });
     })();
