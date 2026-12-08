@@ -52,6 +52,17 @@ nav{bottom:10px;inset-inline:10px;border-radius:22px;box-shadow:0 6px 24px #0006
 .pass{display:grid;gap:12px;justify-items:center}.pass b{font-size:22px}.pass small{color:#dbe4ff;font-weight:700}
 #qr{background:#fff;color:#0f1d40;border:0;border-radius:24px;padding:18px;box-shadow:0 0 0 6px #ffffff33}#qr img,#qr canvas{max-width:100%;height:auto}
 #mysched,#myplace{font-size:13px;padding:14px}#mysched h2,#myplace h2{font-size:15px}#mysched .fun,#myplace .fun{font-size:11px}#mysched .row{padding:8px;margin:0}#place{font-size:13px}
+/* v3: compact cards + ticket QR */
+#mysched,#myplace{padding:8px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;box-shadow:none}
+#mysched h2,#myplace h2{font-size:12px;margin:0;white-space:nowrap}#mysched .fun,#myplace .fun{display:none}
+#mysched .row{padding:0;background:none;font-size:12px}#place{font-size:12px}
+main:has(#mysched:not([hidden])){gap:8px}
+#card{background:#fff;color:#0f1d40;padding:0;overflow:hidden;border:0}#card>h2,#card>.fun{display:none}
+.pass{gap:0}.pass b{width:100%;background:linear-gradient(120deg,#163a8a,#0b1a45);color:#fff;padding:16px;border-bottom:5px solid #d32b3a;font-size:20px}
+#qr{margin:22px 12px;padding:14px;border-radius:18px;box-shadow:none;border:3px solid #163a8a}
+.pass small{width:100%;color:#163a8a;border-top:2px dashed #b8c4de;padding:14px;font-size:15px;position:relative}
+.pass small::before,.pass small::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#12296a}
+.pass small::before{right:-11px}.pass small::after{left:-11px}
 </style>
 </head>
 <body>
@@ -61,7 +72,7 @@ nav{bottom:10px;inset-inline:10px;border-radius:22px;box-shadow:0 6px 24px #0006
 <button id="install" hidden>📲 نزّل التطبيق على موبايلك</button>
 <section data-p="0"><h2>مواعيد الذهاب</h2><p class="fun">اللي هيتأخر هيروح الجامعة بالدعاء 🤲</p><div id="go"></div></section>
 <section data-p="0"><h2>مواعيد العودة</h2><p class="fun">أحلى مواعيد في اليوم كله، ومحدش بيتأخر عليها 🏃</p><div class="back" id="ret"></div><small>المواعيد ممكن تتغير، أكد مع المشرف.</small></section>
-<section id="login" data-p="1" hidden><h2>دخول الطالب</h2><form id="f"><input id="phone" type="tel" placeholder="رقم موبايلك المسجل" required><input id="code" placeholder="الكود المطبوع على كارت QR" required><button>عرض بياناتي</button></form><button id="out" hidden>خروج</button><div id="msg" role="status"></div></section>
+<section id="login" data-p="1" hidden><h2>دخول الطالب</h2><form id="f"><input id="phone" type="tel" placeholder="رقم موبايلك المسجل" required><input id="code" placeholder="الكود المطبوع على كارت QR" required><button>عرض بياناتي</button></form><div id="msg" role="status"></div></section>
 
 <section id="card" data-p="1" hidden><h2>كود QR بتاعي</h2><p class="fun">أحلى من صورة البطاقة بتاعتك بكتير 😌</p><div class="pass"><b id="sname">AK TRAVEL</b><div id="qr">سجّل دخولك الأول</div><small id="scode">وريه للمشرف وانت راكب</small></div></section>
 <section id="mysched" data-p="1" hidden><h2>جدولي</h2><div id="sched">سجّل دخولك الأول.</div></section>
@@ -96,9 +107,9 @@ function show(s){
  if(price){const bar=el('div','','bar'),i=el('i');i.style.width=Math.min(100,paid/price*100)+'%';bar.append(i);$('money').append(bar);row('money',paid>=price?'خالص يا معلم! ارفع راسك 😎':'لسه شوية.. وإحنا مش بننسى 😅')}
  if(price)row('money',paid>price?'ليك رصيد: '+(paid-price)+' ج.م':'الباقي: '+(price-paid)+' ج.م');
  (s.payments||[]).forEach(x=>row('money',[x.date,x.amount+' ج.م',x.method].filter(Boolean).join(' | ')));
- $('f').hidden=true;$('out').hidden=false;
+ 
  $('sname').textContent=s.name;$('scode').textContent='كود: '+s.qrCode+' | وريه للمشرف';
- $('login').querySelector('h2').textContent='حسابك';$('myplace').after($('login'));
+ $('login').remove();
 }
 async function login(phone,code){
  $('msg').textContent='بيحمّل...';
@@ -107,13 +118,12 @@ async function login(phone,code){
   if(!r.ok)throw 0;
   const s=await r.json();
   if(!s){$('msg').textContent='الرقم أو الكود غلط.';return}
-  show(s);$('msg').textContent='';
+  show(s);
   try{localStorage.setItem('ak_me',JSON.stringify({at:Date.now(),s}))}catch(_){}
   try{localStorage.setItem('ak_login',JSON.stringify({phone,code}))}catch(_){}
  }catch(_){$('msg').textContent='مش قادر أجيب البيانات دلوقتي، جرّب تاني.'}
 }
 $('f').onsubmit=e=>{e.preventDefault();login($('phone').value,$('code').value)};
-$('out').onclick=()=>{try{localStorage.removeItem('ak_login');localStorage.removeItem('ak_me')}catch(_){}location.reload()};
 const API="https://zkkkmgmjmyneftygzsjh.supabase.co/rest/v1/student_page?id=eq.1&select=data",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro";
 function trips(d){
  $('go').textContent='';$('ret').textContent='';
