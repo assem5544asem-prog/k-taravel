@@ -6,12 +6,12 @@
 <script>
 const URL_="https://zkkkmgmjmyneftygzsjh.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro",H={apikey:KEY,'Content-Type':'application/json'};
 const $=i=>document.getElementById(i);
-for(let i=0;i<4;i++){$('list').insertAdjacentHTML('beforeend',`<fieldset><legend>أتوبيس ${i+1}</legend><input id="l${i}" placeholder="اسم الأتوبيس" required><input id="t${i}" placeholder="ميعاد الذهاب"><select id="p${i}"><option value="0">صورة 1</option><option value="1">صورة 2</option><option value="2">صورة 3</option></select></fieldset>`);}
+for(let i=0;i<4;i++){$('list').insertAdjacentHTML('beforeend',`<fieldset><legend>أتوبيس ${i+1}</legend><input id="l${i}" placeholder="اسم الأتوبيس" required><input id="t${i}" placeholder="ميعاد الذهاب"><select id="p${i}"><option value="0">صورة 1</option><option value="1">صورة 2</option><option value="2">صورة 3</option><option value="3">أتوبيس مجهول (رسمة)</option></select><label><input type="checkbox" id="x${i}" style="width:auto"> إلغاء الأتوبيس ده</label></fieldset>`);}
 fetch(URL_+'/rest/v1/student_page?id=eq.1&select=data',{headers:H,cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>{const d=(r[0]||{}).data||{};
-for(let i=0;i<4;i++){const g=(d.go||[])[i]||{};$('l'+i).value=g.label||'أتوبيس '+(i+1);$('t'+i).value=g.time||'';$('p'+i).value=g.photo??i%3}
+for(let i=0;i<4;i++){const g=(d.go||[])[i]||{};$('l'+i).value=g.label||'أتوبيس '+(i+1);$('t'+i).value=g.time||'';$('p'+i).value=g.photo??i%3;$('x'+i).checked=!!g.off}
 $('ret').value=(d.ret||['02:00 م','04:00 م','05:30 م']).join(', ');$('save').disabled=false;$('msg').textContent=''}).catch(()=>$('msg').textContent='مش قادر أوصل للبيانات. اتأكد إنك شغلت ملف setup.sql وحدّث الصفحة.');
 $('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='بينشر...';
-const data={go:[0,1,2,3].map(i=>({label:$('l'+i).value,time:$('t'+i).value,photo:+$('p'+i).value})),ret:$('ret').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
+const data={go:[0,1,2,3].map(i=>({label:$('l'+i).value,time:$('t'+i).value,photo:+$('p'+i).value,off:$('x'+i).checked})),ret:$('ret').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
 try{const r=await fetch(URL_+'/rest/v1/rpc/save_student_page',{method:'POST',headers:H,body:JSON.stringify({pin:$('pin').value,new_data:data})});
 $('msg').textContent=r.ok&&await r.json()===true?'اتنشر ✅':'ما اتنشرش: راجع كلمة السر'}catch(_){$('msg').textContent='ما اتنشرش: راجع النت'}};
 </script></body></html>
