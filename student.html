@@ -48,6 +48,10 @@ nav{bottom:10px;inset-inline:10px;border-radius:22px;box-shadow:0 6px 24px #0006
 #hello{background:radial-gradient(circle at 50% 30%,#2456c9,#0b1a45)}#hello span{animation:drive 1.4s ease-out}
 @keyframes drive{from{transform:translateX(60vw)}}
 @media(prefers-reduced-motion:reduce){#hello span{animation:none}}
+#card{background:linear-gradient(145deg,#163a8a,#0b1a45);color:#fff;text-align:center;border-top:6px solid #d32b3a}#card h2,#card .fun{color:#fff}
+.pass{display:grid;gap:12px;justify-items:center}.pass b{font-size:22px}.pass small{color:#dbe4ff;font-weight:700}
+#qr{background:#fff;color:#0f1d40;border:0;border-radius:24px;padding:18px;box-shadow:0 0 0 6px #ffffff33}#qr img,#qr canvas{max-width:100%;height:auto}
+#mysched,#myplace{font-size:13px;padding:14px}#mysched h2,#myplace h2{font-size:15px}#mysched .fun,#myplace .fun{font-size:11px}#mysched .row{padding:8px;margin:0}#place{font-size:13px}
 </style>
 </head>
 <body>
@@ -57,13 +61,14 @@ nav{bottom:10px;inset-inline:10px;border-radius:22px;box-shadow:0 6px 24px #0006
 <button id="install" hidden>📲 نزّل التطبيق على موبايلك</button>
 <section data-p="0"><h2>مواعيد الذهاب</h2><p class="fun">اللي هيتأخر هيروح الجامعة بالدعاء 🤲</p><div id="go"></div></section>
 <section data-p="0"><h2>مواعيد العودة</h2><p class="fun">أحلى مواعيد في اليوم كله، ومحدش بيتأخر عليها 🏃</p><div class="back" id="ret"></div><small>المواعيد ممكن تتغير، أكد مع المشرف.</small></section>
-<section data-p="1" hidden><h2>دخول الطالب</h2><form id="f"><input id="phone" type="tel" placeholder="رقم موبايلك المسجل" required><input id="code" placeholder="الكود المطبوع على كارت QR" required><button>عرض بياناتي</button></form><button id="out" hidden>خروج</button><div id="msg" role="status"></div></section>
-<section data-p="1" hidden><h2>فلوسي</h2><p class="fun">لحظة صراحة.. خد نفس عميق 💸</p><div id="money">سجّل دخولك الأول.</div></section>
-<section data-p="1" hidden><h2>كود QR بتاعي</h2><p class="fun">أحلى من صورة البطاقة بتاعتك بكتير 😌</p><div id="qr">سجّل دخولك الأول</div></section>
-<section data-p="1" hidden><h2>جدولي</h2><div id="sched">سجّل دخولك الأول.</div></section>
-<section data-p="1" hidden><h2>مكان النزول</h2><p class="fun">متنامش وتصحى في الموقف 😴</p><b id="place">—</b></section>
+<section id="login" data-p="1" hidden><h2>دخول الطالب</h2><form id="f"><input id="phone" type="tel" placeholder="رقم موبايلك المسجل" required><input id="code" placeholder="الكود المطبوع على كارت QR" required><button>عرض بياناتي</button></form><button id="out" hidden>خروج</button><div id="msg" role="status"></div></section>
+
+<section id="card" data-p="1" hidden><h2>كود QR بتاعي</h2><p class="fun">أحلى من صورة البطاقة بتاعتك بكتير 😌</p><div class="pass"><b id="sname">AK TRAVEL</b><div id="qr">سجّل دخولك الأول</div><small id="scode">وريه للمشرف وانت راكب</small></div></section>
+<section id="mysched" data-p="1" hidden><h2>جدولي</h2><div id="sched">سجّل دخولك الأول.</div></section>
+<section id="myplace" data-p="1" hidden><h2>مكان النزول</h2><p class="fun">متنامش وتصحى في الموقف 😴</p><b id="place">—</b></section>
 
 <section data-p="2" hidden><h2>أرقام المشرفين</h2><p class="fun">للضرورة.. مش عشان تسأل "فين الأتوبيس" وانت لسه في البيت 📞</p><div id="sups"></div></section>
+<section data-p="3" hidden><h2>فلوسي</h2><p class="fun">لحظة صراحة.. خد نفس عميق 💸</p><div id="money">سجّل دخولك من صفحة "حسابي" الأول.</div></section>
 <section data-p="3" hidden><h2>الدفع (إنستاباي أو فودافون كاش)</h2><p class="fun">الأتوبيس بيمشي بالسولار مش بالحب ❤️⛽</p><div id="pay"></div><small>بعد التحويل ابعت صورة الإيصال للمشرف على واتساب.</small></section>
 </main>
 <nav><button class="on">المواعيد</button><button>حسابي</button><button>المشرفين</button><button>الدفع</button></nav>
@@ -92,6 +97,8 @@ function show(s){
  if(price)row('money',paid>price?'ليك رصيد: '+(paid-price)+' ج.م':'الباقي: '+(price-paid)+' ج.م');
  (s.payments||[]).forEach(x=>row('money',[x.date,x.amount+' ج.م',x.method].filter(Boolean).join(' | ')));
  $('f').hidden=true;$('out').hidden=false;
+ $('sname').textContent=s.name;$('scode').textContent='كود: '+s.qrCode+' | وريه للمشرف';
+ $('login').querySelector('h2').textContent='حسابك';$('myplace').after($('login'));
 }
 async function login(phone,code){
  $('msg').textContent='بيحمّل...';
