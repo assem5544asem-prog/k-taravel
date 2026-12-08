@@ -75,6 +75,20 @@ main:has(#mysched:not([hidden])){gap:8px}
 #go .trip.on{display:flex}#go .trip img{width:100%;aspect-ratio:auto;object-fit:contain;align-self:stretch;pointer-events:none}
 #go .trip div{flex:0;background:none;font-size:22px;gap:12px;padding:18px 12px}#go .trip span+span{font-size:19px;padding:6px 16px}
 .holiday{text-align:center;font-size:22px;font-weight:900;padding:40px 10px;color:#163a8a}
+/* v6: fit one phone screen */
+header{padding:4px;border-radius:0 0 18px 18px;display:flex;align-items:center;justify-content:center;gap:12px}header img{height:44px}#who{font-size:14px}
+main{gap:8px;padding:8px}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+nav{padding:5px;bottom:6px}nav button{min-height:40px;padding:6px 2px}
+#install{min-height:34px;padding:4px;margin:0;font-size:13px}
+section[data-p="0"],section[data-p="3"]{padding:8px 10px;border-radius:16px}
+section[data-p="0"] h2,section[data-p="3"] h2{font-size:15px;margin:0 0 4px}
+section[data-p="0"] .fun,section[data-p="3"] .fun,section[data-p="0"] small,section[data-p="3"] small{display:none}
+#bars{margin-bottom:4px}#go .trip{aspect-ratio:auto;height:38vh;max-height:none;min-height:210px;border-radius:14px}
+#go .trip img{flex:1;min-height:0;height:0}#go .trip div{font-size:15px;gap:4px;padding:6px}#go .trip span+span{font-size:14px;padding:2px 12px;line-height:1.5}
+.back b{padding:5px 2px;font-size:14px}
+#money{display:grid;grid-template-columns:1fr 1fr;gap:4px}#money .row{margin:0;padding:5px 8px;font-size:12px}#money .bar{grid-column:1/-1;height:8px;margin:0}
+#pay .row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;margin:0 0 5px;font-size:13px}
+#pay button{width:auto;min-height:34px;margin:0;padding:4px 10px;font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
