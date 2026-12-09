@@ -1561,7 +1561,14 @@
         const ROW_ID = 'main_workspace';
         // بصمة آخر نسخة شفناها من السيرفر (updated_at + updated_by) — بنقارن بيها في الفحص الخفيف
         let __seenStamp = null;
-        const stampOf = (r) => r ? String(r.updated_at || '') + '|' + String(r.updated_by || '') : null;
+        // [egress] نطبّع التوقيت لرقم (ms) عشان صيغة السيرفر (+00:00) وصيغة الجهاز (Z) يتطابقوا
+        const stampOf = (r) => {
+            if (!r) return null;
+            const t = Date.parse(r.updated_at);
+            return String(isFinite(t) ? t : (r.updated_at || '')) + '|' + String(r.updated_by || '');
+        };
+        const __selfStamps = new Set();   // بصمات كتاباتنا احنا — مش محتاجين نسحبها تاني
+        let __rtOk = false;               // الـ Realtime شغال؟
         // مهلة للطلبات: لو النت ضعيف الطلب يفشل بسرعة بدل ما يعلّق، والتسجيل يفضل محفوظ على الجهاز
         const tfetch = (url, opts = {}) => {
             const c = new AbortController();
@@ -1598,8 +1605,18 @@
                 let snap = null, lastWrittenStamp = null;
                 for (let attempt = 0; attempt < 6; attempt++) {
                     // 1) اقرا آخر نسخة من السيرفر قبل الكتابة (عشان تسجيلات المشرفين التانيين متتمسحش)
-                    const { data, error } = await sb.from('app_state').select('payload_json,updated_at').eq('id', ROW_ID).maybeSingle();
-                    if (error) throw error;
+                    // [egress] لو السيرفر لسه على نفس النسخة اللي شفناها: نكتفي بفحص خفيف بدل سحب الملف كله
+                    let data = null;
+                    if (attempt === 0 && __seenStamp !== null && baseState) {
+                        const h = await sb.from('app_state').select('updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
+                        if (h.error) throw h.error;
+                        if (h.data && stampOf(h.data) === __seenStamp) data = h.data;
+                    }
+                    if (!data) {
+                        const full = await sb.from('app_state').select('payload_json,updated_at').eq('id', ROW_ID).maybeSingle();
+                        if (full.error) throw full.error;
+                        data = full.data;
+                    }
                     if (data && data.payload_json) {
                         const remoteObj = normalizeLoadedState(JSON.parse(data.payload_json));
                         const m0 = mergeState(baseState || {}, appState, remoteObj);
@@ -1619,6 +1636,7 @@
                     const row = { payload_json: snap, updated_at: AkClock.iso(), updated_by: currentUser?.name || cloudUser.id };
                     // 2) كتابة مشروطة: تنجح بس لو محدش عدّل الصف بعد ما قريناه
                     let res;
+                    __selfStamps.add(stampOf(row)); if (__selfStamps.size > 20) __selfStamps.delete(__selfStamps.values().next().value);
                     if (data) res = await sb.from('app_state').update(row).eq('id', ROW_ID).eq('updated_at', data.updated_at).select('id');
                     else res = await sb.from('app_state').insert({ id: ROW_ID, ...row }).select('id');
                     if (res.error && !/duplicate|unique|23505/i.test(res.error.message + (res.error.code || ''))) throw res.error;
@@ -1671,6 +1689,21 @@
             }
         }
 
+        // [egress] سحب النسخة كاملة فقط لما تكون فعلًا اتغيّرت (بدل ما كل تعديل يتبعت كامل لكل الأجهزة)
+        let __pullBusy = false, __pullAgain = false;
+        async function pullRemoteIfChanged() {
+            if (__pullBusy) { __pullAgain = true; return; }
+            if (!cloudReady || !cloudUser || dirty) return;
+            __pullBusy = true;
+            try {
+                const r = await sb.from('app_state').select('payload_json,updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
+                if (r.data && r.data.payload_json && stampOf(r.data) !== __seenStamp && !__selfStamps.has(stampOf(r.data))) {
+                    if (applyRemoteState(r.data.payload_json)) __seenStamp = stampOf(r.data);
+                }
+            } catch (e) {}
+            finally { __pullBusy = false; if (__pullAgain) { __pullAgain = false; pullRemoteIfChanged(); } }
+        }
+
         async function initLiveCloudSync() {
             if (!cloudUser) return false;
             const hadPending = dirty;
@@ -1686,19 +1719,32 @@
                 if (!cloudChannel) {
                     cloudChannel = sb.channel('app_state_live')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
-                            (p) => { if (p.new && p.new.payload_json && applyRemoteState(p.new.payload_json)) __seenStamp = stampOf(p.new); })
+                            (p) => {
+                                const n = p.new; if (!n) return;
+                                const stp = stampOf(n);
+                                if (stp === __seenStamp || __selfStamps.has(stp)) return;   // [egress] ده اللي كتبناه احنا أو شفناه قبل كده
+                                if (n.payload_json) { if (applyRemoteState(n.payload_json)) __seenStamp = stp; }
+                                else pullRemoteIfChanged();   // الـ Realtime بيبعت بصمة بس (بعد تشغيل ملف SQL)
+                            })
                         .subscribe((st) => {
+                            __rtOk = (st === 'SUBSCRIBED');
                             if (st === 'SUBSCRIBED' && cloudReady && !dirty) setSyncStatus('مزامنة حية نشطة', 'live');
                             else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') console.warn('realtime:', st);
                         });
                 }
-                if (!window.__poll) { let pollN = 0; window.__poll = setInterval(async () => {
+                if (!window.__poll) { let pollN = 0; window.__pollSkip = 99;
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden) window.__pollSkip = 99; });
+                    window.__poll = setInterval(async () => {
                     if (!cloudReady || !cloudUser || dirty || Date.now() - (window.__lastSave || 0) < 4000) return;
+                    // [egress] التاب مخفي → نوقف الفحص. والـ Realtime شغال → نفحص كل ~32 ثانية بدل 8
+                    if (document.hidden) return;
+                    if (__rtOk && ++window.__pollSkip < 4) return;
+                    window.__pollSkip = 0;
                     try {
                         // فحص خفيف: بنسأل السيرفر "فيه تغيير؟" (عمودين صغيرين بس، بدون البيانات)
                         // ومرة كل ~5 دقايق بنسحب كله كشبكة أمان حتى لو الفحص فاتته حاجة
                         pollN++;
-                        const forceFull = pollN % 38 === 0;
+                        const forceFull = pollN % (__rtOk ? 60 : 38) === 0;
                         if (!forceFull) {
                             const h = await sb.from('app_state').select('updated_at,updated_by').eq('id', ROW_ID).maybeSingle();
                             if (h.error || !h.data) return;
