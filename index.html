@@ -1718,13 +1718,13 @@
 
                 if (!cloudChannel) {
                     cloudChannel = sb.channel('app_state_live')
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` },
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_signal', filter: `id=eq.${ROW_ID}` },   // [egress] جدول إشارة صغير بدل الملف كله
                             (p) => {
                                 const n = p.new; if (!n) return;
                                 const stp = stampOf(n);
                                 if (stp === __seenStamp || __selfStamps.has(stp)) return;   // [egress] ده اللي كتبناه احنا أو شفناه قبل كده
                                 if (n.payload_json) { if (applyRemoteState(n.payload_json)) __seenStamp = stp; }
-                                else pullRemoteIfChanged();   // الـ Realtime بيبعت بصمة بس (بعد تشغيل ملف SQL)
+                                else if (!document.hidden) { clearTimeout(window.__pullT); window.__pullT = setTimeout(pullRemoteIfChanged, 2000); }   // الـ Realtime بيبعت بصمة بس (بعد تشغيل ملف SQL)
                             })
                         .subscribe((st) => {
                             __rtOk = (st === 'SUBSCRIBED');
