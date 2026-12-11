@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="student.webmanifest"><link rel="apple-touch-icon" href="student-192.png"><meta name="theme-color" content="#163a8a">
+<link rel="manifest" href="student.webmanifest"><link rel="apple-touch-icon" href="student-192.png"><meta name="theme-color" content="#163a8a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a1038" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 <title>AK TRAVEL — صفحة الطالب</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -88,6 +88,19 @@ nav button.on{background:var(--g);color:#fff}
 @media(max-height:680px){.hsub,#joke{display:none}}
 @media(max-height:560px){.hfeat{display:none}}
 @media(max-width:359px){main{padding:8px}section{padding:12px;border-radius:20px}h2{font-size:17px}#money{grid-template-columns:1fr}.back b{font-size:14px}nav button{font-size:11px}#who{font-size:14px}}
+.upd{text-align:center}.upd:empty{display:none}
+#log .row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+#qr{background:#fff;color:#101a5c}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#e8ecff;--mut:#a3aed6;--line:#2c366b;--bg:#0c1230}
+section,nav{background:#161e45;box-shadow:none}
+input{background:#0c1230;border-color:#37437f}
+h2,.holiday,.pass small{color:#9db4ff}
+#bars i{background:#2c366b}
+.pass small{border-top-color:#37437f}
+#hello{background:linear-gradient(180deg,#070b24,#16227a 60%,#2b3f9e)}
+.cl{opacity:.15}
+}
 </style>
 </head>
 <body>
@@ -105,6 +118,7 @@ nav button.on{background:var(--g);color:#fff}
 
 <section data-p="2" hidden><h2>أرقام المشرفين</h2><p class="fun">للضرورة.. مش عشان تسأل "فين الأتوبيس" وانت لسه في البيت 📞</p><div id="sups"></div></section>
 <section data-p="3" hidden><h2>فلوسي</h2><p class="fun">لحظة صراحة.. خد نفس عميق 💸</p><div id="money">سجّل دخولك من صفحة "QR" الأول.</div></section>
+<section data-p="3" hidden><h2>سجل الدفعات</h2><div id="log">سجّل دخولك من صفحة "QR" الأول.</div><small class="upd"></small></section>
 <section data-p="3" hidden><h2>الدفع (إنستاباي أو فودافون كاش)</h2><p class="fun">الأتوبيس بيمشي بالسولار مش بالحب ❤️⛽</p><div id="pay"></div><small>بعد التحويل ابعت صورة الإيصال للمشرف على واتساب.</small></section>
 </main>
 <nav><button class="on"><i>🕒</i>المواعيد</button><button><i>🎫</i>QR</button><button><i>📞</i>المشرفين</button><button><i>💳</i>الدفع</button></nav>
@@ -131,10 +145,12 @@ function show(s){
  row('money','المدفوع: '+paid+' ج.م');
  if(price){const bar=el('div','','bar'),i=el('i');i.style.width=Math.min(100,paid/price*100)+'%';bar.append(i);$('money').append(bar);row('money',paid>=price?'خالص يا معلم! ارفع راسك 😎':'لسه شوية.. وإحنا مش بننسى 😅')}
  if(price)row('money',paid>price?'ليك رصيد: '+(paid-price)+' ج.م':'الباقي: '+(price-paid)+' ج.م');
- (s.payments||[]).forEach(x=>row('money',[x.date,x.amount+' ج.م',x.method].filter(Boolean).join(' | ')));
+  $('log').textContent='';
+  (s.payments||[]).forEach(x=>{const r=el('div','','row');r.append(el('span',[x.date,x.method==='cash'?'كاش':x.method].filter(Boolean).join(' | ')),el('span',x.amount+' ج.م'));$('log').append(r)});
+  if(!(s.payments||[]).length)$('log').textContent='مفيش دفعات متسجلة لسه.';
  
  $('sname').textContent=s.name;$('scode').textContent='كود: '+s.qrCode+' | وريه للمشرف';
- $('login').remove();
+ $('login')?.remove();
 }
 async function login(phone,code){
  $('msg').textContent='بيحمّل...';
@@ -143,7 +159,7 @@ async function login(phone,code){
   if(!r.ok)throw 0;
   const s=await r.json();
   if(!s){$('msg').textContent='الرقم أو الكود غلط.';return}
-  show(s);
+  show(s);stamp(Date.now());
   try{localStorage.setItem('ak_me',JSON.stringify({at:Date.now(),s}))}catch(_){}
   try{localStorage.setItem('ak_login',JSON.stringify({phone,code}))}catch(_){}
  }catch(_){$('msg').textContent='مش قادر أجيب البيانات دلوقتي، جرّب تاني.'}
@@ -173,7 +189,21 @@ $('install').onclick=async()=>{
  if(ask){ask.prompt();const c=await ask.userChoice;if(c.outcome==='accepted')$('install').hidden=true;ask=null}
  else alert(ios?'من Safari دوس زرار المشاركة، وبعدين "إضافة إلى الشاشة الرئيسية"':'من قائمة المتصفح (⋮) اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('student-sw.js',{scope:'student.html'}).catch(()=>{});
-try{const l=JSON.parse(localStorage.getItem('ak_login'));const m=JSON.parse(localStorage.getItem('ak_me'));if(m&&Date.now()-m.at<432e5)show(m.s);else if(l)login(l.phone,l.code)}catch(_){}
+// البيانات المحفوظة تظهر فورًا من غير نت، وتتحدث لوحدها لما النت يرجع
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
+const stamp=at=>document.querySelectorAll('.upd').forEach(e=>e.textContent=at?'آخر تحديث: '+new Date(at).toLocaleString('ar-EG'):'');
+async function refresh(){
+ const c=read('ak_login');if(!c)return;
+ try{
+  const r=await fetch(API.split('/rest/')[0]+'/rest/v1/rpc/get_student',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:c.phone,p_code:c.code})});
+  if(!r.ok)return;
+  const s=await r.json();
+  if(!s){localStorage.removeItem('ak_me');localStorage.removeItem('ak_login');location.reload();return}
+  const at=Date.now();show(s);stamp(at);localStorage.setItem('ak_me',JSON.stringify({at,s}));
+ }catch(_){}
+}
+const me=read('ak_me');if(me&&me.s){show(me.s);stamp(me.at)}
+refresh();addEventListener('online',refresh);
 const JOKES=["الأتوبيس وصل.. وانت لسه بتدور على الشراب التاني 🧦","محاضرة 8 الصبح؟ ربنا يقويك ويقوي المنبه 🔔","اركب ونام براحتك، بس متشخرش على اللي جنبك 😴","المذاكرة في الأتوبيس زي الدايت في العزومة.. نية حلوة بس 📚","لو قلت للمشرف أنا على أول الشارع وانت لسه بتغسل وشك، هو عارف 👀","أهلاً بالغالي! الكرسي اللي ورا السواق مش ورث على فكرة 💺","أهلاً يا بشمهندس المستقبل! الأتوبيس مستنيك.. بس مش للأبد 😅","صباح الفل! لو لسه في السرير، الأتوبيس مش هيعدي ياخدك من تحت البطانية 🛌","نورت AK! الشباك محجوز للي ييجي بدري، مش للي عنده واسطة 😎","إيه ده، صحيت لوحدك؟ دي معجزة تستاهل تتسجل 👏","خمس دقايق كمان؟ الجملة دي ضيعت أجيال كاملة ⏰"];
 let j=Math.floor(Math.random()*JOKES.length);
 const joke=()=>$('joke').textContent=JOKES[j++%JOKES.length];joke();
