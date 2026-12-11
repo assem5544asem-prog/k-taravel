@@ -1,17 +1,28 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AK — مواعيد الأتوبيسات</title>
-<style>body{font-family:sans-serif;max-width:480px;margin:auto;padding:14px}input,select,button{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:15px}fieldset{margin:10px 0;border-radius:10px}</style></head><body>
+<style>body{font-family:sans-serif;max-width:480px;margin:auto;padding:14px}input,select,button{width:100%;box-sizing:border-box;padding:10px;margin:4px 0;font-size:15px}fieldset{margin:10px 0;border-radius:10px}.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.days label{display:flex;align-items:center;gap:4px;font-size:14px;border:1px solid #ccc;border-radius:8px;padding:6px}.days input{width:auto;margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips span{background:#e8f5ee;border:1px solid #8cc9a6;border-radius:99px;padding:4px 10px;font-size:14px}.chips button{width:auto;display:inline;padding:0 4px;margin:0 0 0 4px;border:0;background:none;color:#c00;font-size:16px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}</style></head><body>
 <h2>مواعيد الأتوبيسات (لصاحب الشركة)</h2><form id="f"><div id="list"></div>
+<fieldset><legend>🎄 أيام الإجازة (مفيش أتوبيسات)</legend>
+<p style="font-size:13px;margin:0">إجازة أسبوعية كل أسبوع:</p><div class="days" id="wd"></div>
+<p style="font-size:13px;margin:10px 0 0">إجازة في تاريخ معين (زي الكريسماس):</p>
+<div class="row2"><input type="date" id="hd"><input id="hn" placeholder="الاسم (اختياري)"></div>
+<button type="button" id="hadd">إضافة التاريخ</button><div class="chips" id="hl"></div></fieldset>
 <label>مواعيد العودة (افصل بينهم بفاصلة ,)<input id="ret"></label>
 <input id="pin" type="password" placeholder="كلمة سر صاحب الشركة" required><button id="save" disabled>نشر للطلاب</button><p id="msg">بيحمّل...</p></form>
 <script>
 const URL_="https://zkkkmgmjmyneftygzsjh.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra2ttZ21qbXluZWZ0eWd6c2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM1MzgsImV4cCI6MjExMTM3OTUzOH0.Eef3eSzknNPT7Xe2FlJ00tAWf2dm6q5FBrQUyJxqzro",H={apikey:KEY,'Content-Type':'application/json'};
 const $=i=>document.getElementById(i);
+let HD=[];
+const WD=[[6,'السبت'],[0,'الأحد'],[1,'الإثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة']];
+WD.forEach(([n,t])=>$('wd').insertAdjacentHTML('beforeend',`<label><input type="checkbox" class="wdc" value="${n}"> ${t}</label>`));
+function drawHD(){HD.sort((a,b)=>a.d.localeCompare(b.d));const box=$('hl');box.textContent='';HD.forEach((h,i)=>{const s=document.createElement('span');s.textContent=h.d+(h.n?' — '+h.n:'');const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','حذف');b.onclick=()=>{HD.splice(i,1);drawHD()};s.append(b);box.append(s)})}
+$('hadd').onclick=()=>{const d=$('hd').value;if(!d)return;if(!HD.some(h=>h.d===d))HD.push({d,n:$('hn').value.trim()});$('hd').value='';$('hn').value='';drawHD()};
 for(let i=0;i<4;i++){$('list').insertAdjacentHTML('beforeend',`<fieldset><legend>أتوبيس ${i+1}</legend><input id="l${i}" placeholder="اسم الأتوبيس" required><input id="t${i}" placeholder="ميعاد الذهاب"><select id="p${i}"><option value="0">صورة 1</option><option value="1">صورة 2</option><option value="2">صورة 3</option><option value="3">أتوبيس مجهول (رسمة)</option></select><label><input type="checkbox" id="x${i}" style="width:auto"> إلغاء الأتوبيس ده</label></fieldset>`);}
 fetch(URL_+'/rest/v1/student_page?id=eq.1&select=data',{headers:H,cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>{const d=(r[0]||{}).data||{};
 for(let i=0;i<4;i++){const g=(d.go||[])[i]||{};$('l'+i).value=g.label||'أتوبيس '+(i+1);$('t'+i).value=g.time||'';$('p'+i).value=g.photo??i%3;$('x'+i).checked=!!g.off}
+const hs=d.holidays||{};document.querySelectorAll('.wdc').forEach(c=>c.checked=(hs.days||[]).includes(+c.value));HD=(hs.dates||[]).filter(h=>h&&h.d);drawHD();
 $('ret').value=(d.ret||['02:00 م','04:00 م','05:30 م']).join(', ');$('save').disabled=false;$('msg').textContent=''}).catch(()=>$('msg').textContent='مش قادر أوصل للبيانات. اتأكد إنك شغلت ملف setup.sql وحدّث الصفحة.');
 $('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='بينشر...';
-const data={go:[0,1,2,3].map(i=>({label:$('l'+i).value,time:$('t'+i).value,photo:+$('p'+i).value,off:$('x'+i).checked})),ret:$('ret').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
+const data={go:[0,1,2,3].map(i=>({label:$('l'+i).value,time:$('t'+i).value,photo:+$('p'+i).value,off:$('x'+i).checked})),holidays:{days:[...document.querySelectorAll('.wdc:checked')].map(c=>+c.value),dates:HD},ret:$('ret').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
 try{const r=await fetch(URL_+'/rest/v1/rpc/save_student_page',{method:'POST',headers:H,body:JSON.stringify({pin:$('pin').value,new_data:data})});
 $('msg').textContent=r.ok&&await r.json()===true?'اتنشر ✅':'ما اتنشرش: راجع كلمة السر'}catch(_){$('msg').textContent='ما اتنشرش: راجع النت'}};
 </script></body></html>
