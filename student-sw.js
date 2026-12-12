@@ -1,9 +1,9 @@
-const CACHE='ak-student-v2';
+const CACHE='ak-student-v3';
 const QR='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
 const FILES=['student.html','student.webmanifest','student-192.png','student-512.png',QR];
 self.addEventListener('install',e=>e.waitUntil(
  caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'}))))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.delete('ak-student').then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.delete('ak-student-v2').then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);
  const asset=u.origin===location.origin||q.url===QR||u.hostname.startsWith('fonts.');
