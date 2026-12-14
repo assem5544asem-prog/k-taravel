@@ -1037,6 +1037,21 @@
         </form>
     </div>
 
+    <div id="fare-modal" onclick="if(event.target===this) closeFareModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" style="direction:rtl;z-index:108">
+        <form onsubmit="saveFare(event)" class="bg-white rounded-2xl p-4 w-full max-w-sm space-y-3" autocomplete="off">
+            <div id="fare-title" class="text-base font-black text-slate-900"></div>
+            <div id="fare-info" class="text-xs font-bold text-slate-500"></div>
+            <div><label id="fare-label" for="fare-amount" class="block text-[11px] font-extrabold text-slate-700 mb-1"></label>
+                <input id="fare-amount" type="number" step="0.5" min="0" inputmode="decimal" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-black outline-none focus:border-blue-600" /></div>
+            <div><label for="fare-method" class="block text-[11px] font-extrabold text-slate-700 mb-1">طريقة الدفع</label>
+                <select id="fare-method" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select></div>
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-700 text-white text-sm font-black cursor-pointer">حفظ</button>
+                <button type="button" onclick="closeFareModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-black cursor-pointer">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
     <div id="pay-modal" onclick="if(event.target===this) closePayModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
         <form onsubmit="savePayment(event)" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between"><span class="font-black text-slate-900">إضافة دفعة اشتراك</span><button type="button" onclick="closePayModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black cursor-pointer">إغلاق ✕</button></div>
@@ -2073,8 +2088,9 @@
             dayLogs.forEach(l => {
                 const r = get(l.supervisorId || ('n:' + (l.supervisorName || '')), l.supervisorName);
                 if ((l.tripType || inferTripType(l.returnTime)) === 'عودة فقط') r.retOnly++; else r.go++;
-                const amt = Number(l.paidAmount) || 0;
-                if (amt > 0) { if (isCash(l.payMethod)) { r.fareCash += amt; r.fareN++; } else { addInsta(l.payMethod, amt); } }
+                let hasCash = false;
+                fareParts(l).forEach(f => { if (isCash(f.method)) { r.fareCash += f.amount; hasCash = true; } else addInsta(f.method, f.amount); });
+                if (hasCash) r.fareN++;
             });
 
             const rows = Object.values(map).map(r => ({ ...r, cash: r.subCash + r.fareCash, total: r.isOwner ? r.insta : r.subCash + r.fareCash }))
@@ -2224,7 +2240,7 @@
             if (!r) { body.innerHTML = '<div class="none">مفيش بيانات.</div>'; return; }
             document.getElementById('sup-detail-title').textContent = '👷 ' + r.name + ' — ' + date;
             const byTime = (a, b) => String(a.checkInTime || '').localeCompare(String(b.checkInTime || ''));
-            const goRows = r.go.slice().sort(byTime).map((l, i) => `<div class="row"><span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}</span><span class="mt">${esc(l.checkInTime || '')}${l.carNumber ? ' • 🚌 ' + esc(l.carNumber) : ''}</span></div>`).join('');
+            const goRows = r.go.slice().sort(byTime).map((l, i) => `<div class="row"><span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}${l.studentType === 'guest' && currentUser && currentUser.role === 'owner' ? ` <button type="button" onclick="openFareEdit('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">${Number(l.paidAmount) || 0} ج.م ✏️</button>` : ''}</span><span class="mt">${esc(l.checkInTime || '')}${l.carNumber ? ' • 🚌 ' + esc(l.carNumber) : ''}</span></div>`).join('');
             body.innerHTML =
                 `<div class="sec text-emerald-700"><span>🚌 الذهاب</span><span>${r.go.length}</span></div>` + (goRows || '<div class="none">مفيش حد اتسجل ذهاب.</div>');
         }
@@ -2326,6 +2342,89 @@
             renderOwnerPayDetail();
         };
 
+        // ===== أجرة الرحلة: الإضافات بتتحفظ منفصلة عشان كل مبلغ يتحسب بطريقة دفعه =====
+        function fareParts(l) {
+            const total = Number(l.paidAmount) || 0, adds = l.fareAdds || [];
+            const base = total - adds.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+            const parts = base > 0 ? [{ amount: base, method: l.payMethod, time: l.checkInTime || '' }] : [];
+            return parts.concat(adds.map(x => ({ amount: Number(x.amount) || 0, method: x.method, time: x.time || '' })));
+        }
+
+        let fareCtx = null;
+        function openFare(mode, id) {
+            const l = appState.logs.find(x => x.id === id);
+            if (!l || !currentUser) return;
+            if (mode === 'edit' && currentUser.role !== 'owner') return;
+            if (mode === 'add' && (l.supervisorId !== currentUser.id || l.date !== getTodayStr())) return;
+            fareCtx = { mode, id };
+            const now = Number(l.paidAmount) || 0;
+            document.getElementById('fare-title').textContent = (mode === 'add' ? 'إضافة فلوس للأجرة: ' : 'تعديل الأجرة: ') + l.studentName;
+            document.getElementById('fare-info').textContent = 'المسجل دلوقتي: ' + now + ' ج.م' + (mode === 'edit' && (l.fareAdds || []).length ? ' (فيها إضافات من المشرف، ولو غيرت المبلغ أو طريقة الدفع هيتحسب كله بالطريقة اللي تختارها)' : '');
+            document.getElementById('fare-label').textContent = mode === 'add' ? 'المبلغ الزيادة (ج.م)' : 'إجمالي الأجرة الصح (ج.م)';
+            const amt = document.getElementById('fare-amount');
+            amt.value = mode === 'add' ? '' : now;
+            const sel = document.getElementById('fare-method');
+            sel.innerHTML = document.getElementById('guest-pay-method').innerHTML;
+            const m = (l.payMethod || 'كاش').replace('تحويل', 'إنستا');
+            if ([...sel.options].some(o => o.value === m)) sel.value = m;
+            document.getElementById('fare-modal').classList.remove('hidden');
+        }
+        window.openFareAdd = (id) => openFare('add', id);
+        window.openFareEdit = (id) => openFare('edit', id);
+        window.closeFareModal = function () { fareCtx = null; document.getElementById('fare-modal').classList.add('hidden'); };
+
+        function setFareTotal(l, total, method) {
+            const oldMethod = (l.payMethod || 'كاش').replace('تحويل', 'إنستا');
+            if (total === (Number(l.paidAmount) || 0) && (total === 0 || method === oldMethod)) return;
+            l.fareEdit = { from: Number(l.paidAmount) || 0, to: total, by: currentUser.name, date: getTodayStr(), time: getNowTimeStr() };
+            l.fareAdds = [];
+            l.paidAmount = total;
+            l.payMethod = total > 0 ? method : '';
+        }
+
+        window.saveFare = function (e) {
+            e.preventDefault();
+            if (!fareCtx || !currentUser) return;
+            const l = appState.logs.find(x => x.id === fareCtx.id);
+            const raw = document.getElementById('fare-amount').value, v = Number(raw);
+            const method = document.getElementById('fare-method').value;
+            if (!l) { closeFareModal(); toast('التسجيل ده مش موجود.'); return; }
+            if (raw === '' || !(v >= 0) || (fareCtx.mode === 'add' && v === 0)) { toast('اكتب مبلغ صحيح.'); return; }
+            if (fareCtx.mode === 'add') {
+                const before = Number(l.paidAmount) || 0;
+                if (before === 0) l.payMethod = method;
+                l.fareAdds = (l.fareAdds || []).concat({ id: 'fa-' + Date.now(), amount: v, method, date: getTodayStr(), time: getNowTimeStr(), by: currentUser.name, byId: currentUser.id });
+                l.paidAmount = before + v;
+            } else {
+                if (currentUser.role !== 'owner') return;
+                setFareTotal(l, v, method);
+            }
+            const msg = fareCtx.mode === 'add' ? 'تمت الإضافة، الأجرة دلوقتي ' + l.paidAmount + ' ج.م' : 'تم تعديل الأجرة';
+            closeFareModal();
+            saveState();
+            refreshActiveViewsAfterSync();
+            if (document.getElementById('sup-detail').classList.contains('show')) renderSupDetail();
+            toast(msg);
+        };
+
+        window.toggleSubSuspend = function (id) {
+            if (!currentUser || currentUser.role !== 'owner') return;
+            const sub = appState.subscribers.find(x => x.id === id);
+            if (!sub) return;
+            const stop = !sub.suspended;
+            askConfirm(stop ? 'إيقاف المشترك؟' : 'تشغيل المشترك؟',
+                sub.name + (stop ? '\nالمشرف مش هيقدر يسجله لحد ما تشغله تاني.' : '\nالمشرف هيقدر يسجله تاني.'),
+                stop ? 'نعم، أوقف' : 'نعم، شغّل',
+                () => {
+                    const s2 = appState.subscribers.find(x => x.id === id);
+                    if (!s2) return;
+                    s2.suspended = stop;
+                    saveState();
+                    renderSubscribersTable();
+                    toast((stop ? 'تم إيقاف ' : 'تم تشغيل ') + s2.name);
+                }, stop ? '⏸️' : '▶️');
+        };
+
         function collectPayments() {
             const out = [];
             const tsOf = (id) => { const m = String(id || '').match(/(\d{10,})/); return m ? Number(m[1]) : 0; };
@@ -2334,10 +2433,9 @@
                 const amount = Number(p.amount) || 0; if (amount <= 0) return;
                 out.push({ date: p.date || '', time: p.time || '', ts: tsOf(p.id), name: sb.name || '-', kind: 'اشتراك', mk: payMethodKey(p.method), by: p.role === 'owner' ? 'المالك' : (p.by || nameOf(p.byId)), supId: p.byId || '', amount, note: p.note || '' });
             }));
-            appState.logs.forEach(l => {
-                const amount = Number(l.paidAmount) || 0; if (amount <= 0) return;
-                out.push({ date: l.date || '', time: l.checkInTime || '', ts: tsOf(l.id), name: l.studentName || '-', kind: 'أجرة', mk: payMethodKey(l.payMethod), by: l.supervisorName || nameOf(l.supervisorId), supId: l.supervisorId || '', amount, note: l.note || '' });
-            });
+            appState.logs.forEach(l => fareParts(l).forEach(f => {
+                out.push({ logId: l.id, date: l.date || '', time: f.time, ts: tsOf(l.id), name: l.studentName || '-', kind: 'أجرة', mk: payMethodKey(f.method), by: l.supervisorName || nameOf(l.supervisorId), supId: l.supervisorId || '', amount: f.amount, note: l.note || '' });
+            }));
             return out;
         }
 
@@ -2421,7 +2519,7 @@
             const LIM = 400;
             document.getElementById('pd-count').textContent = rows.length > LIM ? `المعروض أول ${LIM} من ${rows.length} (التصدير بيشمل الكل)` : `${rows.length} دفعة`;
             document.getElementById('pd-list').innerHTML = rows.length
-                ? rows.slice(0, LIM).map(r => `<tr><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.date)}</td><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.time)}</td><td class="py-2.5 px-3 font-black text-slate-900 wrapok">${esc(r.name)}${r.note ? `<div class="text-[11px] font-bold text-amber-700">📝 ${esc(r.note)}</div>` : ''}</td><td class="py-2.5 px-3">${r.kind}</td><td class="py-2.5 px-3"><span class="paychip ${PAY_META[r.mk].chip}">${esc(PAY_META[r.mk].label)}</span></td><td class="py-2.5 px-3">${esc(r.by)}</td><td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">${r.amount} ج.م</td></tr>`).join('')
+                ? rows.slice(0, LIM).map(r => `<tr><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.date)}</td><td class="py-2.5 px-3 whitespace-nowrap">${esc(r.time)}</td><td class="py-2.5 px-3 font-black text-slate-900 wrapok">${esc(r.name)}${r.note ? `<div class="text-[11px] font-bold text-amber-700">📝 ${esc(r.note)}</div>` : ''}</td><td class="py-2.5 px-3">${r.kind}</td><td class="py-2.5 px-3"><span class="paychip ${PAY_META[r.mk].chip}">${esc(PAY_META[r.mk].label)}</span></td><td class="py-2.5 px-3">${esc(r.by)}</td><td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">${r.amount} ج.م${r.logId && currentUser && currentUser.role === 'owner' ? ` <button type="button" onclick="openFareEdit('${esc(r.logId)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>` : ''}</td></tr>`).join('')
                 : '<tr><td colspan="7" class="py-6 text-center text-slate-400">لا توجد دفعات مطابقة.</td></tr>';
         }
 
@@ -2574,10 +2672,9 @@
                 const amt = Number(p.amount) || 0; if (amt <= 0) return;
                 addPay(p.method, { name: sb.name, amount: amt, time: p.time || '', kind: 'اشتراك' }, p.byId || ('n:' + (p.by || '')), p.by, p.role === 'owner');
             }));
-            dayLogs.forEach(l => {
-                const amt = Number(l.paidAmount) || 0; if (amt <= 0) return;
-                addPay(l.payMethod, { name: l.studentName, amount: amt, time: l.checkInTime || '', kind: 'أجرة' }, l.supervisorId || ('n:' + (l.supervisorName || '')), l.supervisorName, false);
-            });
+            dayLogs.forEach(l => fareParts(l).forEach(f => {
+                addPay(f.method, { name: l.studentName, amount: f.amount, time: f.time, kind: 'أجرة' }, l.supervisorId || ('n:' + (l.supervisorName || '')), l.supervisorName, false);
+            }));
             const sum = (arr) => arr.reduce((a, r) => a + r.amount, 0);
             const payRow = (r, showBy) => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><span class="min-w-0 text-slate-900 font-black break-words">${esc(r.name)} <span class="text-slate-400 font-bold">(${r.kind}${showBy ? ' — ' + esc(r.by) : ''})</span></span><span class="shrink-0 text-slate-500">${esc(r.time)} — <b class="text-slate-900">${r.amount} ج.م</b></span></div>`;
             const block = (label, color, arr, showBy) => `<details class="rounded-xl border border-slate-200 bg-white">
@@ -2820,7 +2917,8 @@
             } else {
                 const log = appState.logs.find(x => x.id === id);
                 if (!log) return;
-                Object.assign(log, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, year: f.year, dropoff: f.dropoff, university: f.university, paidAmount: paid, payMethod: paid > 0 ? gv('edit-method') : '' });
+                Object.assign(log, { studentName: f.name, phone: f.phone, guardianPhone: f.guardianPhone, faculty: f.faculty, year: f.year, dropoff: f.dropoff, university: f.university });
+                setFareTotal(log, paid, gv('edit-method'));
             }
             saveState();
             refreshActiveViewsAfterSync();
@@ -2944,12 +3042,14 @@
                     <button type="button" onclick="openSubProfile('${esc(x.id)}')" class="w-full flex items-center gap-3 text-right px-3 py-3 cursor-pointer active:bg-slate-50">
                         <span class="w-10 h-10 shrink-0 rounded-2xl bg-violet-100 text-violet-800 flex items-center justify-center text-lg font-black">${esc((x.name || '?').trim().charAt(0))}</span>
                         <span class="min-w-0 flex-1 font-black text-slate-900 text-base truncate">${esc(x.name)}</span>
+                        ${x.suspended ? '<span class="paychip bg-rose-100 text-rose-700">موقوف</span>' : ''}
                         <span class="shrink-0 text-slate-400 text-xl font-black">‹</span>
                     </button>
                     <div class="border-t border-slate-100 bg-slate-50/70 p-2 flex flex-wrap items-center gap-1.5">
                         ${telBtn(x.phone, 'الطالب')}${telBtn(x.guardianPhone, 'ولي الأمر')}
                         <button onclick="openAddPayment('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
                         <button onclick="openEditStudent('sub','${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
+                        ${currentUser && currentUser.role === 'owner' ? `<button type="button" onclick="toggleSubSuspend('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${x.suspended ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">${x.suspended ? '▶️ تشغيل' : '⏸️ إيقاف'}</button>` : ''}
                         <button onclick="openStudentCardModal('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
                         <button onclick="deleteSubscriber('${esc(x.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
                     </div>
@@ -2983,6 +3083,7 @@
                         <div class="w-14 h-14 shrink-0 rounded-2xl bg-violet-100 text-violet-800 flex items-center justify-center text-2xl font-black">${esc((x.name || '?').trim().charAt(0))}</div>
                         <div class="min-w-0"><div class="font-black text-slate-900 text-lg break-words">${esc(x.name)}</div>
                         <div class="flex flex-wrap gap-1.5 mt-1">
+                            ${x.suspended ? '<span class="paychip bg-rose-100 text-rose-700">موقوف</span>' : ''}
                             ${x.university ? `<span class="paychip bg-blue-50 text-blue-700">🎓 ${esc(x.university)}</span>` : ''}
                             ${x.year ? `<span class="paychip bg-indigo-50 text-indigo-700">الفرقة ${esc(x.year)}</span>` : ''}
                         </div></div>
@@ -3019,6 +3120,7 @@
                     ${telBtn(x.phone, 'الطالب')}${telBtn(x.guardianPhone, 'ولي الأمر')}
                     <button onclick="openAddPayment('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">💰 دفعة</button>
                     <button onclick="openEditStudent('sub','${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold cursor-pointer">✏️ تعديل</button>
+                    ${currentUser && currentUser.role === 'owner' ? `<button type="button" onclick="toggleSubSuspend('${esc(x.id)}')" class="px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${x.suspended ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">${x.suspended ? '▶️ تشغيل' : '⏸️ إيقاف'}</button>` : ''}
                     <button onclick="openStudentCardModal('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-extrabold cursor-pointer">بطاقة</button>
                     <button onclick="deleteSubscriber('${esc(x.id)}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold cursor-pointer">حذف</button>
                 </div>`;
@@ -3364,7 +3466,14 @@ function dupToday(match, trip) {
             const done = appState.logs.some(l => l.date === getTodayStr() && l.subscriberId === m.id);
             card.className = 'px-3 py-2 rounded-xl border ' + (done ? 'bg-amber-50 border-amber-300' : 'bg-blue-50 border-blue-200');
             card.innerHTML = `<div class="font-black text-slate-900 text-base leading-tight">${esc(m.name)}</div>${done ? '<div class="text-[11px] font-extrabold text-amber-800 mt-1">⚠️ مسجّل اليوم بالفعل</div>' : ''}`;
+            const stopped = appState.subscribers.some(s => s.id === m.id && s.suspended);
+            if (stopped) {
+                card.className = 'px-3 py-2 rounded-xl border bg-rose-50 border-rose-300';
+                card.innerHTML += '<div class="text-xs font-extrabold text-rose-700 mt-1">⛔ الاشتراك موقوف، مينفعش تسجله</div>';
+            }
             form.classList.remove('hidden');
+            const sb2 = document.getElementById('sub-submit-btn');
+            sb2.classList.toggle('opacity-40', stopped); sb2.setAttribute('aria-disabled', stopped);
             if (subNoteFor !== m.id) {
                 subNoteFor = m.id;
                 const todayLog = appState.logs.find(l => l.date === getTodayStr() && l.subscriberId === m.id);
@@ -3465,6 +3574,7 @@ function dupToday(match, trip) {
                 toast('يرجى اختيار طالب مشترك أولاً عبر QR أو رقم الهاتف.');
                 return;
             }
+            if (appState.subscribers.some(s => s.id === selectedSubscriberForTrip.id && s.suspended)) { toast('المشترك ده موقوف، كلم صاحب الشركة.'); return; }
             const returnTime = document.getElementById('sup-sub-return-time').value;
             if (!returnTime) { toast('اختر ميعاد العودة أولًا.'); document.getElementById('sup-sub-return-time').focus(); return; }
             const subBtn = document.getElementById('sub-submit-btn');
@@ -4169,7 +4279,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const rows = uni ? mine.filter(l => (l.university || '') === uni) : mine;
             const nm = document.getElementById('my-reg-name'); if (nm) nm.textContent = currentUser ? currentUser.name : '';
             document.getElementById('my-reg-count').textContent = uni ? rows.length + ' من ' + mine.length : mine.length;
-            list.innerHTML = rows.length ? rows.map(l => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><div class="min-w-0"><div class="text-slate-900 font-black text-sm truncate">${esc(l.studentName)}</div><div class="text-slate-500">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'} — ${esc(l.tripType || inferTripType(l.returnTime))}${l.returnTime && !FIXED_RETURN_OPTIONS.includes(l.returnTime) ? ' — ' + esc(l.returnTime) : ''}</div></div><div class="text-slate-500 shrink-0 text-left">${esc(l.university || '—')}<div>${esc(l.checkInTime || '')}</div></div></div>`).join('') : '<div class="py-3 text-center text-xs text-slate-400 font-bold">لا يوجد.</div>';
+            list.innerHTML = rows.length ? rows.map(l => `<div class="flex items-center justify-between gap-2 py-2 text-xs font-bold"><div class="min-w-0"><div class="text-slate-900 font-black text-sm truncate">${esc(l.studentName)}</div><div class="text-slate-500">${l.studentType === 'subscriber' ? 'مشترك' : 'أجرة'} — ${esc(l.tripType || inferTripType(l.returnTime))}${l.returnTime && !FIXED_RETURN_OPTIONS.includes(l.returnTime) ? ' — ' + esc(l.returnTime) : ''}</div></div><div class="text-slate-500 shrink-0 text-left">${esc(l.university || '—')}<div>${esc(l.checkInTime || '')}</div></div>${l.studentType === 'guest' ? `<button type="button" onclick="openFareAdd('${esc(l.id)}')" class="shrink-0 px-2.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer">${Number(l.paidAmount) || 0} ج.م<div>➕ فلوس</div></button>` : ''}</div>`).join('') : '<div class="py-3 text-center text-xs text-slate-400 font-bold">لا يوجد.</div>';
         };
 
         window.switchMorningMode = function(m) {
@@ -4225,8 +4335,8 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             appState.subscribers.forEach(sb => (sb.payments || []).forEach(p => {
                 if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) subAll.push({ name: sb.name, amount: Number(p.amount) || 0, time: p.time || '', method: p.method || '', kind: 'اشتراك' });
             }));
-            const fareAll = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0)
-                .map(l => ({ name: l.studentName, amount: Number(l.paidAmount) || 0, time: l.checkInTime || '', method: l.payMethod || '', kind: 'أجرة', type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة' }));
+            const fareAll = appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id)
+                .flatMap(l => fareParts(l).map(f => ({ logId: l.id, name: l.studentName, amount: f.amount, time: f.time, method: f.method || '', kind: 'أجرة', type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة' })));
             const subRows = subAll.filter(r => isCash(r.method));
             const fareRows = fareAll.filter(r => isCash(r.method));
             const instaRows = [...subAll, ...fareAll].filter(r => !isCash(r.method));
@@ -4241,7 +4351,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const total = sum(subRows) + sum(fareRows);
             box.innerHTML = `<div class="font-black text-slate-900">🧾 حسابي اليوم (${esc(currentUser.name)}) <span class="text-xs text-slate-400 font-bold">— كاش فقط</span></div>
                 ${section('subs', '🎫 اشتراكات', subRows.length + ' دفعة', sum(subRows), 'text-amber-700', subRows, 'sub')}
-                ${section('fares', '🚌 أجرة', fareRows.length + ' طالب', sum(fareRows), 'text-blue-700', fareRows, 'fare')}
+                ${section('fares', '🚌 أجرة', new Set(fareRows.map(r => r.logId)).size + ' طالب', sum(fareRows), 'text-blue-700', fareRows, 'fare')}
                 <div class="flex justify-between text-base font-black border-t border-slate-200 pt-2"><span>💵 الحساب الكلي (كاش)</span><span class="text-emerald-700">${total} ج.م</span></div>
                 ${instaRows.length ? section('insta', '📲 إنستا (مش محسوبة عليك)', instaRows.length + ' دفعة', sum(instaRows), 'text-slate-500', instaRows, 'insta') : ''}`;
         }
@@ -4254,7 +4364,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             appState.subscribers.forEach(sb => (sb.payments || []).forEach(p => {
                 if (p.date === today && (p.byId ? p.byId === currentUser.id : p.by === currentUser.name)) rows.push({ kind: 'اشتراك', name: sb.name, type: 'مشترك', time: p.time || '', method: p.method || 'كاش', amount: Number(p.amount) || 0 });
             }));
-            appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id && (Number(l.paidAmount) || 0) > 0).forEach(l => rows.push({ kind: 'أجرة', name: l.studentName, type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة', time: l.checkInTime || '', method: l.payMethod || 'كاش', amount: Number(l.paidAmount) || 0 }));
+            appState.logs.filter(l => l.date === today && l.supervisorId === currentUser.id).forEach(l => fareParts(l).forEach(f => rows.push({ kind: 'أجرة', name: l.studentName, type: l.studentType === 'subscriber' ? 'مشترك' : 'أجرة', time: f.time, method: f.method || 'كاش', amount: f.amount })));
             if (!rows.length) { toast('لا يوجد حساب اليوم لتصديره.'); return; }
             const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
             const lines = [['البند', 'الاسم', 'الصفة', 'الوقت', 'طريقة الدفع', 'المبلغ (ج.م)', 'محسوب عليك (كاش)'].map(q).join(',')];
