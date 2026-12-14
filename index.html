@@ -57,6 +57,10 @@
         select { cursor: pointer; }
         .supbox { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 18px; background: #fff; border: 1.5px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,.06); text-align: right; cursor: pointer; transition: transform .1s, border-color .15s; }
         .supbox:active { transform: scale(.97); }
+        .supbox.sel { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,.25); }
+        .supbox.all .cn { background: linear-gradient(135deg, #60a5fa, #1d4ed8); box-shadow: 0 3px 8px rgba(29,78,216,.35); }
+        .reg-q { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 800; outline: none; }
+        .reg-q:focus { border-color: #2563eb; }
         .supbox:hover { border-color: #16a34a; }
         .supbox .nm { font-weight: 900; font-size: 14px; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .supbox .sb { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 2px; }
@@ -2089,8 +2093,14 @@
                 const r = get(l.supervisorId || ('n:' + (l.supervisorName || '')), l.supervisorName);
                 if ((l.tripType || inferTripType(l.returnTime)) === 'عودة فقط') r.retOnly++; else r.go++;
                 let hasCash = false;
-                fareParts(l).forEach(f => { if (isCash(f.method)) { r.fareCash += f.amount; hasCash = true; } else addInsta(f.method, f.amount); });
-                if (hasCash) r.fareN++;
+                const cashHolders = new Set();
+                fareParts(l).forEach(f => {
+                    if (isCash(f.method)) {
+                        const h = f.byId ? get(f.byId, f.by) : r;
+                        h.fareCash += f.amount; cashHolders.add(h);
+                    } else addInsta(f.method, f.amount);
+                });
+                cashHolders.forEach(h => h.fareN++);
             });
 
             const rows = Object.values(map).map(r => ({ ...r, cash: r.subCash + r.fareCash, total: r.isOwner ? r.insta : r.subCash + r.fareCash }))
@@ -2218,7 +2228,13 @@
             if (!dEl.value) dEl.value = (sumEl && sumEl.value) || getTodayStr();
             const date = dEl.value;
             const list = supBoxData(date);
-            wrap.innerHTML = list.length ? list.map(r => `
+            const allGo = new Set(); list.forEach(r => r.go.forEach(l => allGo.add(l.id)));
+            const allBox = list.length ? `
+                <button type="button" class="supbox all" onclick="openSupDetail('__all__')">
+                    <div class="min-w-0"><div class="nm">👥 الكل</div><div class="sb">كل المشرفين</div></div>
+                    <div class="cn">${allGo.size}</div>
+                </button>` : '';
+            wrap.innerHTML = list.length ? allBox + list.map(r => `
                 <button type="button" class="supbox" onclick="openSupDetail('${esc(r.id)}')">
                     <div class="min-w-0"><div class="nm">${esc(r.name)}</div><div class="sb">عودة: ${r.ret.length}</div></div>
                     <div class="cn">${r.go.length}</div>
@@ -2231,18 +2247,41 @@
             renderOwnerSupBoxes();
             renderOwnerDaySummary();
         };
-        window.openSupDetail = function (id) { supDetailId = id; renderSupDetail(); document.getElementById('sup-detail').classList.add('show'); };
-        window.closeSupDetail = function () { supDetailId = null; timeDetailIdx = null; document.getElementById('sup-detail').classList.remove('show'); };
-        function renderSupDetail() {
+        let supDetailQ = '';
+        window.openSupDetail = function (id) { supDetailId = id; supDetailQ = ''; renderSupDetail(); document.getElementById('sup-detail').classList.add('show'); };
+        window.closeSupDetail = function () { supDetailId = null; supDetailQ = ''; timeDetailIdx = null; document.getElementById('sup-detail').classList.remove('show'); };
+        window.setSupDetailQ = function (v) { supDetailQ = v; renderSupDetailList(); };
+        function supDetailRec() {
             const date = document.getElementById('sup-box-date').value || getTodayStr();
-            const r = supBoxData(date).find(x => x.id === supDetailId);
-            const body = document.getElementById('sup-detail-body');
-            if (!r) { body.innerHTML = '<div class="none">مفيش بيانات.</div>'; return; }
-            document.getElementById('sup-detail-title').textContent = '👷 ' + r.name + ' — ' + date;
+            const all = supBoxData(date);
+            if (supDetailId === '__all__') {
+                const seen = new Set(), go = [];
+                all.forEach(r => r.go.forEach(l => { if (!seen.has(l.id)) { seen.add(l.id); go.push(l); } }));
+                return { id: '__all__', name: 'الكل', go, ret: [], date, isAll: true };
+            }
+            const r = all.find(x => x.id === supDetailId);
+            return r ? { ...r, date } : null;
+        }
+        function renderSupDetailList() {
+            const box = document.getElementById('sup-detail-list'); if (!box) return;
+            const r = supDetailRec(); if (!r) return;
+            const q = normAr(supDetailQ);
             const byTime = (a, b) => String(a.checkInTime || '').localeCompare(String(b.checkInTime || ''));
-            const goRows = r.go.slice().sort(byTime).map((l, i) => `<div class="row"><span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}${l.studentType === 'guest' && currentUser && currentUser.role === 'owner' ? ` <button type="button" onclick="openFareEdit('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">${Number(l.paidAmount) || 0} ج.م ✏️</button>` : ''}</span><span class="mt">${esc(l.checkInTime || '')}${l.carNumber ? ' • 🚌 ' + esc(l.carNumber) : ''}</span></div>`).join('');
-            body.innerHTML =
-                `<div class="sec text-emerald-700"><span>🚌 الذهاب</span><span>${r.go.length}</span></div>` + (goRows || '<div class="none">مفيش حد اتسجل ذهاب.</div>');
+            const rows = r.go.filter(l => !q || normAr(l.studentName).includes(q) || normAr(l.supervisorName).includes(q)).sort(byTime);
+            const isOwner = currentUser && currentUser.role === 'owner';
+            const goRows = rows.map((l, i) => `<div class="row"><span>${i + 1}. ${esc(l.studentName || '-')}${l.studentType === 'guest' ? ' <span class="mt">(أجرة)</span>' : ''}${r.isAll && l.supervisorName ? `<span class="tag">👷 ${esc(l.supervisorName)}</span>` : ''}${l.studentType === 'guest' && isOwner ? ` <button type="button" onclick="openFareEdit('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">${Number(l.paidAmount) || 0} ج.م ✏️</button>` : ''}</span><span class="mt">${esc(l.checkInTime || '')}${l.carNumber ? ' • 🚌 ' + esc(l.carNumber) : ''}</span></div>`).join('');
+            box.innerHTML = `<div class="sec text-emerald-700"><span>🚌 الذهاب</span><span>${q ? rows.length + ' من ' + r.go.length : r.go.length}</span></div>` + (goRows || `<div class="none">${q ? 'مفيش نتيجة للبحث.' : 'مفيش حد اتسجل ذهاب.'}</div>`);
+        }
+        function renderSupDetail() {
+            const body = document.getElementById('sup-detail-body');
+            const r = supDetailRec();
+            if (!r) { body.innerHTML = '<div class="none">مفيش بيانات.</div>'; return; }
+            document.getElementById('sup-detail-title').textContent = (r.isAll ? '👥 ' : '👷 ') + r.name + ' — ' + r.date;
+            if (!document.getElementById('sup-detail-q')) {
+                body.innerHTML = `<input id="sup-detail-q" type="search" class="reg-q" placeholder="🔍 بحث بالاسم..." autocomplete="off" oninput="setSupDetailQ(this.value)" /><div id="sup-detail-list"></div>`;
+            }
+            const qi = document.getElementById('sup-detail-q'); if (qi && qi.value !== supDetailQ) qi.value = supDetailQ;
+            renderSupDetailList();
         }
         document.addEventListener('click', (e) => { if (e.target && e.target.id === 'sup-detail') window.closeSupDetail(); });
 
@@ -2347,7 +2386,7 @@
             const total = Number(l.paidAmount) || 0, adds = l.fareAdds || [];
             const base = total - adds.reduce((a, x) => a + (Number(x.amount) || 0), 0);
             const parts = base > 0 ? [{ amount: base, method: l.payMethod, time: l.checkInTime || '' }] : [];
-            return parts.concat(adds.map(x => ({ amount: Number(x.amount) || 0, method: x.method, time: x.time || '' })));
+            return parts.concat(adds.map(x => ({ amount: Number(x.amount) || 0, method: x.method, time: x.time || '', byId: x.byId || '', by: x.by || '' })));
         }
 
         let fareCtx = null;
@@ -2355,7 +2394,7 @@
             const l = appState.logs.find(x => x.id === id);
             if (!l || !currentUser) return;
             if (mode === 'edit' && currentUser.role !== 'owner') return;
-            if (mode === 'add' && (l.supervisorId !== currentUser.id || l.date !== getTodayStr())) return;
+            if (mode === 'add' && l.date !== getTodayStr()) return;
             fareCtx = { mode, id };
             const now = Number(l.paidAmount) || 0;
             document.getElementById('fare-title').textContent = (mode === 'add' ? 'إضافة فلوس للأجرة: ' : 'تعديل الأجرة: ') + l.studentName;
@@ -2434,7 +2473,7 @@
                 out.push({ date: p.date || '', time: p.time || '', ts: tsOf(p.id), name: sb.name || '-', kind: 'اشتراك', mk: payMethodKey(p.method), by: p.role === 'owner' ? 'المالك' : (p.by || nameOf(p.byId)), supId: p.byId || '', amount, note: p.note || '' });
             }));
             appState.logs.forEach(l => fareParts(l).forEach(f => {
-                out.push({ logId: l.id, date: l.date || '', time: f.time, ts: tsOf(l.id), name: l.studentName || '-', kind: 'أجرة', mk: payMethodKey(f.method), by: l.supervisorName || nameOf(l.supervisorId), supId: l.supervisorId || '', amount: f.amount, note: l.note || '' });
+                out.push({ logId: l.id, date: l.date || '', time: f.time, ts: tsOf(l.id), name: l.studentName || '-', kind: 'أجرة', mk: payMethodKey(f.method), by: f.byId ? (f.by || nameOf(f.byId)) : (l.supervisorName || nameOf(l.supervisorId)), supId: f.byId || l.supervisorId || '', amount: f.amount, note: l.note || '' });
             }));
             return out;
         }
@@ -3963,6 +4002,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                     <div class="flex items-center gap-2">
                         ${!l.returned ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
+                        ${l.studentType === 'guest' ? `<button type="button" onclick="openFareAdd('${esc(l.id)}')" title="إضافة فلوس للأجرة" class="shrink-0 h-10 px-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer leading-tight">${Number(l.paidAmount) || 0} ج.م<div>➕ فلوس</div></button>` : ''}
                         ${!l.returned
                             ? `<button onclick="markStudentReturned('${l.id}')" class="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black cursor-pointer">تسجيل العودة</button>`
                             : (goOnlyLog(l)
@@ -4271,6 +4311,10 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             toast('تم تغيير الميعاد بنجاح');
         };
 
+        function normAr(s) {
+            return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+        }
         window.renderMyRegs = function() {
             const list = document.getElementById('my-reg-list');
             if (!list || !currentUser) return;
