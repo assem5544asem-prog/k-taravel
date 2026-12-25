@@ -503,6 +503,8 @@
                 class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"> 🔑 الحسابات </button>
             <button data-owner-tab="chat" onclick="switchOwnerTab('chat')"
                 class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"> 💬 الشات </button>
+            <button data-owner-tab="students" id="owner-students-btn" onclick="switchOwnerTab('students')" style="display:none"
+                class="owner-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"> 🚌 مواعيد الطلاب </button>
         </div>
 
         <!-- TAB 1: LOGS & PAYMENTS -->
@@ -791,6 +793,11 @@
 
                 <div id="supervisors-accounts-list" class="space-y-2"></div>
             </div>
+        </div>
+
+        <!-- صفحة مواعيد الطلاب (قاسم فقط) -->
+        <div id="owner-tab-students" class="owner-tab-panel hidden">
+            <iframe id="owner-students-frame" title="مواعيد الطلاب" style="width:100%;height:80vh;border:0;border-radius:16px;background:#fff"></iframe>
         </div>
 
         <!-- TAB 6: OWNER TEAM CHAT -->
@@ -1924,6 +1931,7 @@
                 : `${currentUser.name} (مشرف)`;
             setNavBtn('nav-to-sup-btn', isOwnerAcc && r === 'owner');
             setNavBtn('nav-to-owner-btn', isOwnerAcc && r === 'supervisor');
+    document.getElementById('owner-students-btn').style.display = isQasim() ? '' : 'none';
             if (r === 'owner') {
                 document.getElementById('owner-dashboard').classList.remove('hidden');
                 document.getElementById('supervisor-dashboard').classList.add('hidden');
@@ -2290,7 +2298,13 @@
         function purgeDailyData() { /* محفوظ دائمًا — لا مسح تلقائي */ }
 
         // ==================== OWNER TABS & KPIs ====================
-        window.switchOwnerTab = function(tabName) {
+        const isQasim = () => !!currentUser && currentUser.role === 'owner' && /قاسم|qasim|qassem|kasem|kassem/i.test(`${currentUser.name || ''} ${currentUser.username || ''}`);
+
+window.switchOwnerTab = function(tabName) {
+    if (tabName === 'students') {
+        if (!isQasim()) tabName = 'logs';
+        else { const f = document.getElementById('owner-students-frame'); if (!f.getAttribute('src')) f.src = 'owner.html'; }
+    }
             uiOwnerTab = tabName; saveUi();
             document.body.dataset.ownerTheme = tabName;
             stopOwnerCameraScanner();
