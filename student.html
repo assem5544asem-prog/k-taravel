@@ -90,7 +90,7 @@ nav button.on{background:var(--g);color:#fff}
 @media(max-width:359px){main{padding:8px}section{padding:12px;border-radius:20px}h2{font-size:17px}#money{grid-template-columns:1fr}.back b{font-size:14px}nav button{font-size:11px}#who{font-size:14px}}
 .upd{text-align:center}.upd:empty{display:none}
 #log .row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
-#qr{background:#fff;color:#101a5c}
+#qr{background:#fff;color:#101a5c;color-scheme:only light}
 @media(prefers-color-scheme:dark){
 :root{color-scheme:dark;--ink:#e8ecff;--mut:#a3aed6;--line:#2c366b;--bg:#0c1230}
 section,nav{background:#161e45;box-shadow:none}
@@ -157,11 +157,19 @@ const RET=["02:00 م","04:00 م","05:30 م"];
 // =======================
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+/* الهامش الأبيض جزء من الصورة نفسها عشان الوضع الليلي ما يغيرهوش */
+function whiteQR(text){
+ const tmp=document.createElement('div');
+ new QRCode(tmp,{text,width:600,height:600,colorDark:'#000000',colorLight:'#ffffff'});
+ const c=document.createElement('canvas');c.width=c.height=720;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,720,720);x.drawImage(tmp.querySelector('canvas'),60,60);
+ const img=new Image(224,224);img.alt='QR';img.src=c.toDataURL('image/png');$('qr').append(img);
+}
 function show(s){
  $('who').textContent='أهلاً '+s.name;$('hgreet').textContent=greet()+' يا '+s.name.split(' ')[0];$('hgreet').dataset.n=1;
  $('place').textContent=s.dropoff||'مش متسجل';
  $('qr').textContent='';
- if(window.QRCode)new QRCode($('qr'),{text:s.qrCode,width:200,height:200});else $('qr').textContent=s.qrCode;
+ if(window.QRCode)whiteQR(s.qrCode);else $('qr').textContent=s.qrCode;
  const row=(box,t)=>$(box).append(el('div',t,'row'));
  $('sched').textContent='';$('money').textContent='';
  row('sched','أيامي: '+((s.days||[]).join('، ')||'مش متسجلة'));
