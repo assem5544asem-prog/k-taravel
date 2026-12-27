@@ -4014,7 +4014,7 @@ let carNo = '', wentNow = false, finalTime = returnTime;
                     </div>
                     ${l.note ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">📝 ${esc(l.note)}</div>` : ''}
                     <div class="flex items-center gap-2">
-                        ${!l.returned ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
+                        ${(!l.returned || goOnlyLog(l)) ? `<button onclick="openChangeTime('${l.id}')" title="تغيير الميعاد" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 text-lg cursor-pointer">⏰</button>` : ''}
                         ${l.phone ? `<a href="tel:${esc(l.phone)}" title="اتصال بالطالب" class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-emerald-100 text-lg">📞</a>` : ''}
                         ${l.studentType === 'guest' ? `<button type="button" onclick="openFareAdd('${esc(l.id)}')" title="إضافة فلوس للأجرة" class="shrink-0 h-10 px-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer leading-tight">${Number(l.paidAmount) || 0} ج.م<div>➕ فلوس</div></button>` : ''}
                         ${!l.returned
@@ -4316,8 +4316,24 @@ let carNo = '', wentNow = false, finalTime = returnTime;
             const l = appState.logs.find(x => x.id === gv('time-log-id'));
             const t = gv('time-new');
             if (!l || !t) return;
+            const wasGoOnly = goOnlyLog(l);
             l.returnTime = t;
-            l.tripType = l.tripType === 'عودة فقط' ? 'عودة فقط' : inferTripType(t);
+            l.tripType = (l.tripType === 'عودة فقط' && t !== 'ذهاب فقط') ? 'عودة فقط' : inferTripType(t);
+            if (t === 'ذهاب فقط') {
+                // بقى ذهاب فقط: يتعلّم إنه روّح تلقائيًا ومن غير عربية (زي وقت التسجيل)
+                if (!wasGoOnly || !l.returned) {
+                    l.returned = true;
+                    l.carNumber = null;
+                    l.returnTimeActual = getNowTimeStr();
+                    l.returnedBy = currentUser?.name || 'مشرف';
+                }
+            } else if (wasGoOnly) {
+                // كان ذهاب فقط وبقى له رجوع: نشيل علامة الرجوع التلقائية
+                l.returned = false;
+                l.carNumber = null;
+                l.returnTimeActual = null;
+                l.returnedBy = null;
+            }
             saveState();
             populateReturnPageTimeFilter();
             refreshActiveViewsAfterSync();
