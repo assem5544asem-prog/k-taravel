@@ -2990,7 +2990,7 @@ window.switchOwnerTab = function(tabName) {
                     QR: ${sub.qrCode}
                 </div>
                 <div class="text-xs font-extrabold text-emerald-700">إجمالي المدفوع: ${Number(sub.totalPaid) || 0} ج.م${Number(sub.subscriptionPrice) > 0 ? ' من ' + Number(sub.subscriptionPrice) + ' ج.م' : ''}</div>
-                <div class="text-xs font-extrabold text-blue-700">${(() => { const a = attendStats(buildAttendanceMap()[sub.id]); return a.times ? `الحضور: ${daysWord(a.times)} — حوالي ${a.perWeek.toFixed(1)} يوم/أسبوع` + (a.usual.length ? ' — ' + a.usual.map(d => AR_DAYS[d]).join('، ') : '') : 'لا يوجد حضور'; })()}</div>
+                <div class="text-xs font-extrabold text-blue-700">${(() => { const a = attendStats(buildAttendanceMap()[sub.id]); return a.times ? `عدد مرات الحضور: ${timesWord(a.times)} — حوالي ${a.perWeek.toFixed(1)} يوم/أسبوع` + (a.usual.length ? ' — ' + a.usual.map(d => AR_DAYS[d]).join('، ') : '') : 'لا يوجد حضور'; })()}</div>
                 ${(sub.payments || []).slice(-5).reverse().map(p => `<div class="text-xs text-slate-500">${p.date} — ${p.amount} ج.م (${esc(p.by)})</div>`).join('')}
             `;
             document.getElementById('student-card-modal').classList.remove('hidden');
@@ -3000,7 +3000,7 @@ window.switchOwnerTab = function(tabName) {
             document.getElementById('student-card-modal').classList.add('hidden');
         };
 
-        const daysWord = (n) => n === 1 ? 'يوم' : n === 2 ? 'يومين' : (n >= 3 && n <= 10) ? n + ' أيام' : n + ' يوم';
+        const timesWord = (n) => n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : (n >= 3 && n <= 10) ? n + ' مرات' : n + ' مرة';
         const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
         const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // الأسبوع يبدأ من السبت
 
@@ -3162,7 +3162,7 @@ window.switchOwnerTab = function(tabName) {
 
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
                     <div class="flex items-center justify-between gap-2 text-sm font-black text-slate-900">
-                        <span>📅 الحضور: ${a.times ? daysWord(a.times) : 'لا يوجد حضور'}</span>
+                        <span>📅 عدد مرات الحضور: ${a.times ? timesWord(a.times) : 'لا يوجد حضور'}</span>
                         <span class="text-xs font-bold text-slate-500">${a.times ? `حوالي ${a.perWeek.toFixed(1)} يوم/أسبوع` : ''}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5">${dayChips}</div>
