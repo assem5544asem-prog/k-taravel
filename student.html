@@ -101,6 +101,36 @@ h2,.holiday,.pass small{color:#9db4ff}
 #hello{background:linear-gradient(180deg,#070b24,#16227a 60%,#2b3f9e)}
 .cl{opacity:.15}
 }
+/* أزرار التنقل */
+nav{gap:6px;padding:7px}
+nav button{min-height:56px;font-size:15px;font-weight:900;background:#eef2ff;color:#101a5c;border:2px solid #2f55e0}
+nav button.on{background:var(--g);color:#fff;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+@media(prefers-color-scheme:dark){nav button{background:#0c1230;color:#fff;border-color:#9db4ff}nav button.on{background:var(--g);border-color:var(--gold)}}
+@media(max-width:359px){nav button{font-size:13px}}
+#paybtn{min-height:58px;font-size:17px;font-weight:900}#pay .row b{user-select:all;-webkit-user-select:all}
+/* الشكل الحديث */
+:root{--g:linear-gradient(135deg,#4338ca,#2563eb 55%,#06b6d4);--blue:#3b4fe0;--bg:#f4f5fb}
+header{margin:8px 10px 0;border-radius:22px;padding-block:12px;box-shadow:0 10px 24px #3b4fe044}
+section{border-radius:28px;border:1px solid #101a5c12;box-shadow:0 12px 32px -18px #101a5c55}
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:20px;border-radius:9px;background:var(--g)}
+.back b{background:var(--g);border-radius:22px;padding:16px 4px}
+.btn,button{border-radius:99px}
+nav{background:#101a5c;border-radius:99px;box-shadow:0 12px 28px -8px #101a5c99}
+nav button,nav button.on{border:0;box-shadow:none;border-radius:99px}
+nav button{background:#ffffff1a;color:#fff}
+nav button.on{background:#fff;color:#101a5c;transform:scale(1.05)}
+#paybtn{background:var(--g);box-shadow:0 12px 26px -8px #2563eb}
+#pay .row{background:linear-gradient(135deg,#101a5c,#3b4fe0);color:#fff;border-radius:24px;padding:20px}
+#pay .row b{font-size:19px;letter-spacing:.3px}
+#pay button{background:#fff;color:#101a5c}
+@media(prefers-color-scheme:dark){
+:root{--bg:#090d1f}
+section{background:#141a35;border-color:#ffffff14}
+nav{background:#1b2347}
+nav button{background:#ffffff14;color:#fff;border:0}
+nav button.on{background:#fff;color:#101a5c}
+h2{color:#a9bcff}}
 </style>
 </head>
 <body>
@@ -119,7 +149,7 @@ h2,.holiday,.pass small{color:#9db4ff}
 <section data-p="2" hidden><h2>أرقام المشرفين</h2><p class="fun">للضرورة.. مش عشان تسأل "فين الأتوبيس" وانت لسه في البيت</p><div id="sups"></div></section>
 <section data-p="3" hidden><h2>فلوسي</h2><p class="fun">لحظة صراحة.. خد نفس عميق</p><div id="money">سجّل دخولك من صفحة "QR" الأول.</div></section>
 <section data-p="3" hidden><h2>سجل الدفعات</h2><div id="log">سجّل دخولك من صفحة "QR" الأول.</div><small class="upd"></small></section>
-<section data-p="3" hidden><h2>الدفع (إنستاباي أو فودافون كاش)</h2><p class="fun">الأتوبيس بيمشي بالسولار مش بالحب</p><div id="pay"></div><small>بعد التحويل ابعت صورة الإيصال للمشرف على واتساب.</small></section>
+<section data-p="3" hidden><h2>الدفع (إنستاباي أو فودافون كاش)</h2><p class="fun">الأتوبيس بيمشي بالسولار مش بالحب</p><button id="paybtn" type="button" aria-expanded="false" aria-controls="pay">ادفع إنستاباي أو فودافون كاش</button><div id="pay" hidden></div><small>بعد التحويل ابعت صورة الإيصال للمشرف على واتساب.</small></section>
 </main>
 <nav><button class="on">المواعيد</button><button>QR</button><button>المشرفين</button><button>الدفع</button></nav>
 <script>
@@ -245,9 +275,10 @@ SUPS.forEach(p=>{
  const a=el('div','','row'),two=el('div','','two');
  two.append(link('اتصال','tel:'+p.phone),link('واتساب','https://wa.me/2'+p.phone));
  a.append(el('b',p.name+' — '+p.phone),two);$('sups').append(a)});
+$('paybtn').onclick=()=>{const open=$('pay').hidden;$('pay').hidden=!open;$('paybtn').setAttribute('aria-expanded',open);$('paybtn').textContent=open?'إخفاء الأرقام':'ادفع إنستاباي أو فودافون كاش'};
 PEOPLE.forEach(p=>{
  const b=el('div','','row'),c=el('button','نسخ الرقم');
- c.onclick=()=>navigator.clipboard.writeText(p.phone).then(()=>c.textContent='اتنسخ',()=>c.textContent='انسخه يدوي');
+ c.onclick=()=>navigator.clipboard.writeText(p.phone).then(()=>{c.textContent='اتنسخ';setTimeout(()=>c.textContent='نسخ الرقم',2000)},()=>c.textContent='انسخه يدوي');
  b.append(el('b',p.name+' — '+p.phone),c);$('pay').append(b)});
 
 let cur=0,pct=0,held=false,t0=0,x0=0;
@@ -266,6 +297,21 @@ $('go').onpointerleave=()=>held=false;
 $('go').onpointerup=e=>{held=false;const dx=e.clientX-x0,r=$('go').getBoundingClientRect();
  if(Math.abs(dx)>40)move(dx>0?1:-1);else if(Date.now()-t0<300)move(e.clientX<r.left+r.width/2?1:-1)};
 story();
+</script>
+<script>
+// تقليب الصفحات بالسحب
+(()=>{
+const m=document.querySelector('main'),tabs=[...document.querySelectorAll('nav button')];
+let p=null;
+m.addEventListener('touchstart',e=>{const t=e.touches[0];p=e.touches.length>1||e.target.closest('#go,input')?null:{x:t.clientX,y:t.clientY}},{passive:true});
+m.addEventListener('touchcancel',()=>p=null);
+m.addEventListener('touchend',e=>{
+ if(!p)return;const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;p=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const n=tabs.findIndex(b=>b.classList.contains('on'))+(dx>0?1:-1);
+ if(tabs[n]){tabs[n].click();m.scrollTop=0}
+});
+})();
 </script>
 </body>
 </html>
