@@ -196,7 +196,7 @@ function show(s){
 async function login(phone,code){
  $('msg').textContent='بيحمّل...';
  try{
-  const r=await fetch(API.split('/rest/')[0]+'/rest/v1/rpc/get_student',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_code:code})});
+  const r=await get(API.split('/rest/')[0]+'/rest/v1/rpc/get_student',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_code:code})});
   if(!r.ok)throw 0;
   const s=await r.json();
   if(!s){$('msg').textContent='الرقم أو الكود غلط.';return}
@@ -231,8 +231,19 @@ function trips(d){
 let saved={go:['الأول','التاني','التالت','الرابع'].map((n,i)=>({label:'الأتوبيس '+n,time:'',photo:i%3})),ret:RET,holidays:{days:[],dates:[]}};
 try{saved=JSON.parse(localStorage.getItem('ak_trips'))||saved}catch(_){}
 trips(saved);
-let at=0;try{at=+localStorage.getItem('ak_trips_at')||0}catch(_){}
-if(Date.now()-at>36e5)fetch(API,{headers:{apikey:KEY},cache:'no-store'}).then(r=>r.json()).then(r=>{const d=r[0]&&r[0].data;if(r[0])localStorage.setItem('ak_trips_at',Date.now());if(d&&d.go){trips(d);localStorage.setItem('ak_trips',JSON.stringify(d))}}).catch(()=>{});
+// مهلة 10 ثواني لأي طلب، عشان الصفحة متفضلش معلقة على النت الضعيف
+function get(url,opt={}){const c=new AbortController();setTimeout(()=>c.abort(),10000);return fetch(url,{...opt,signal:c.signal})}
+// المواعيد والإجازات: تتجاب من السيرفر لو النسخة المحفوظة عدى عليها 5 دقايق
+function loadTrips(){
+ let at=0;try{at=+localStorage.getItem('ak_trips_at')||0}catch(_){}
+ if(Date.now()-at<=3e5)return;
+ get(API,{headers:{apikey:KEY},cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>{
+  const d=r&&r[0]&&r[0].data;if(!d||!d.go)return;
+  saved=d;trips(d);
+  try{localStorage.setItem('ak_trips',JSON.stringify(d));localStorage.setItem('ak_trips_at',Date.now())}catch(_){}
+ }).catch(()=>{});
+}
+loadTrips();
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 let ask=null;
@@ -249,7 +260,7 @@ const stamp=at=>document.querySelectorAll('.upd').forEach(e=>e.textContent=at?'�
 async function refresh(){
  const c=read('ak_login');if(!c)return;
  try{
-  const r=await fetch(API.split('/rest/')[0]+'/rest/v1/rpc/get_student',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:c.phone,p_code:c.code})});
+  const r=await get(API.split('/rest/')[0]+'/rest/v1/rpc/get_student',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:c.phone,p_code:c.code})});
   if(!r.ok)return;
   const s=await r.json();
   if(!s){localStorage.removeItem('ak_me');localStorage.removeItem('ak_login');location.reload();return}
@@ -257,7 +268,11 @@ async function refresh(){
  }catch(_){}
 }
 const me=read('ak_me');if(me&&me.s){show(me.s);stamp(me.at)}
-refresh();addEventListener('online',refresh);
+refresh();
+// تحديث لما النت يرجع أو الطالب يرجع للتطبيق
+const update=()=>{trips(saved);loadTrips();refresh()};
+addEventListener('online',update);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 const JOKES=["الأتوبيس وصل.. وانت لسه بتدور على الشراب التاني","محاضرة 8 الصبح؟ ربنا يقويك ويقوي المنبه","اركب ونام براحتك، بس متشخرش على اللي جنبك","المذاكرة في الأتوبيس زي الدايت في العزومة.. نية حلوة بس","لو قلت للمشرف أنا على أول الشارع وانت لسه بتغسل وشك، هو عارف","أهلاً بالغالي! الكرسي اللي ورا السواق مش ورث على فكرة","أهلاً يا بشمهندس المستقبل! الأتوبيس مستنيك.. بس مش للأبد","صباح الفل! لو لسه في السرير، الأتوبيس مش هيعدي ياخدك من تحت البطانية","نورت AK! الشباك محجوز للي ييجي بدري، مش للي عنده واسطة","إيه ده، صحيت لوحدك؟ دي معجزة تستاهل تتسجل","خمس دقايق كمان؟ الجملة دي ضيعت أجيال كاملة"];
 let j=Math.floor(Math.random()*JOKES.length);
 const joke=()=>$('joke').textContent=JOKES[j++%JOKES.length];joke();
